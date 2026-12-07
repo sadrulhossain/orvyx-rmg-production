@@ -15,7 +15,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 
 ## Foundation additions
 
-Not in the code base yet. Each is needed by the phase shown and is either done first on its own or inside that phase.
+Not in the code base yet. Each is built inside the phase that first needs it (decided 2026-12-07 for filters and CSV in RP1).
 
 | Addition | First needed |
 |----------|--------------|
