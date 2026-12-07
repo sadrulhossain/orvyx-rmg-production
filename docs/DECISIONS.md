@@ -34,3 +34,9 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 011 - Master data
 2026-12-07. Records are matched by a unique `code` (uppercase; lowercase for units and certification keys). Records in use are set inactive rather than deleted. Standard certifications are seeded from config, cannot be deleted and keep their key. Merchandisers edit master data; general managers and planners read it. CSV import and export: buyers, materials, sizes, colours; at most 5,000 rows and 2 MB a file.
+
+## 012 - Orders and the order plan
+2026-12-07. An order takes its style's buyer and a copy of the bill of materials. Quantities, materials and certification needs can change while the order is draft or confirmed; after planning, remove the plan first. Saving the plan is what makes an order planned: requirement = consumption x pieces x (1 + wastage), rounded up to 4 places, and batches of the plan's size per colour and size. Material received is typed in per order (there is no store); a wrong entry is deleted, not edited. Closing needs `orders.close`.
+
+## 013 - Attachments
+2026-12-07. One `documents` table serves styles and orders. Files live under `private/` on the uploads volume, so the existing volume and backup cover them; nginx answers 404 there and the only way in is the authenticated download. `UPLOADS_MAX_MB` defaults to 20 because tech packs are large; it also raises the image limit on the server.

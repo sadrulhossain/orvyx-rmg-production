@@ -13,7 +13,9 @@ use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class BuyerController extends Controller
 {
@@ -64,6 +66,11 @@ class BuyerController extends Controller
     public function destroy(Buyer $buyer): Response
     {
         Gate::authorize('delete', $buyer);
+
+        if (DB::table('styles')->where('buyer_id', $buyer->id)->exists()
+            || DB::table('orders')->where('buyer_id', $buyer->id)->exists()) {
+            throw ValidationException::withMessages(['buyer' => 'Cannot delete: it is used by styles or orders. Set it inactive instead.']);
+        }
 
         $buyer->delete();
 

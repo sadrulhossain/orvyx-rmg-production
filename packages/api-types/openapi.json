@@ -1219,6 +1219,217 @@
                 }
             }
         },
+        "/v1/styles/{style}/documents": {
+            "post": {
+                "operationId": "document.storeForStyle",
+                "summary": "Attach a file to a style",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "style",
+                        "in": "path",
+                        "required": true,
+                        "description": "The style ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreDocumentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DocumentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/documents": {
+            "post": {
+                "operationId": "document.storeForOrder",
+                "summary": "Attach a file to an order",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreDocumentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`DocumentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/DocumentResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/documents/{document}/download": {
+            "get": {
+                "operationId": "document.download",
+                "summary": "Download an attachment",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/documents/{document}": {
+            "delete": {
+                "operationId": "document.destroy",
+                "summary": "Delete an attachment",
+                "tags": [
+                    "Document"
+                ],
+                "parameters": [
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "description": "The document ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/health": {
             "get": {
                 "operationId": "v1.health",
@@ -2371,6 +2582,1376 @@
                 }
             }
         },
+        "/v1/orders/{order}/lines": {
+            "put": {
+                "operationId": "order.lines",
+                "summary": "Replace the colour and size breakdown",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveOrderLinesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/bom": {
+            "put": {
+                "operationId": "order.bom",
+                "summary": "Replace the order's bill of materials",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/bom/copy": {
+            "post": {
+                "operationId": "order.copyBom",
+                "summary": "Replace the order's bill of materials with the style's current one",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/packing": {
+            "put": {
+                "operationId": "order.packing",
+                "summary": "Set how the order is packed into cartons",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavePackingRuleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/status": {
+            "patch": {
+                "operationId": "order.status",
+                "description": "Follows config/statuses.php. `planned` is set by saving the order plan; closing needs `orders.close`.",
+                "summary": "Move the order to another status",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "confirmed",
+                                            "planned",
+                                            "in_production",
+                                            "packed",
+                                            "delivered",
+                                            "closed",
+                                            "cancelled"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders": {
+            "get": {
+                "operationId": "orders.index",
+                "summary": "List orders",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "confirmed",
+                                "planned",
+                                "in_production",
+                                "packed",
+                                "delivered",
+                                "closed",
+                                "cancelled",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OrderResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "orders.store",
+                "description": "Takes the style's buyer and a copy of its bill of materials.",
+                "summary": "Create an order",
+                "tags": [
+                    "Order"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreOrderRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}": {
+            "get": {
+                "operationId": "orders.show",
+                "summary": "Show an order with its breakdown, bill of materials and files",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "orders.update",
+                "summary": "Update the order's details and certification needs",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrderRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "orders.destroy",
+                "summary": "Delete a draft order",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/catalogs/orders": {
+            "get": {
+                "operationId": "v1.orderCatalog",
+                "summary": "The fixed lists the style and order screens choose from, as key and label",
+                "tags": [
+                    "OrderCatalog"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "garment_types": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "order_statuses": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "packing_methods": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "document_kinds": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "max_upload_mb": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "garment_types",
+                                                "order_statuses",
+                                                "packing_methods",
+                                                "document_kinds",
+                                                "max_upload_mb"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/plan": {
+            "get": {
+                "operationId": "orderPlan.show",
+                "description": "Key dates, each material's requirement against what has been received, and the receipts. `plan` is null until saved.",
+                "summary": "Show the order plan",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": "string"
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
+                                                    ]
+                                                },
+                                                "default_batch_size": {
+                                                    "type": "string"
+                                                },
+                                                "batches": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "receipts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "string"
+                                                            },
+                                                            "received_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "material_id",
+                                                            "material_code",
+                                                            "quantity",
+                                                            "received_on",
+                                                            "note"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "plan",
+                                                "default_batch_size",
+                                                "batches",
+                                                "materials",
+                                                "receipts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "orderPlan.save",
+                "summary": "Create or rebuild the plan: requirements and batches",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SavePlanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": "string"
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
+                                                    ]
+                                                },
+                                                "default_batch_size": {
+                                                    "type": "string"
+                                                },
+                                                "batches": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "receipts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "string"
+                                                            },
+                                                            "received_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "material_id",
+                                                            "material_code",
+                                                            "quantity",
+                                                            "received_on",
+                                                            "note"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "plan",
+                                                "default_batch_size",
+                                                "batches",
+                                                "materials",
+                                                "receipts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "orderPlan.destroy",
+                "summary": "Remove the plan of an order that has not started",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/batches": {
+            "get": {
+                "operationId": "orderPlan.batches",
+                "summary": "List the order's batches, 15 per page",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "number": {
+                                                        "type": "integer"
+                                                    },
+                                                    "colour": {
+                                                        "type": "string"
+                                                    },
+                                                    "size": {
+                                                        "type": "string"
+                                                    },
+                                                    "quantity": {
+                                                        "type": "integer"
+                                                    },
+                                                    "shade_lot": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "number",
+                                                    "colour",
+                                                    "size",
+                                                    "quantity",
+                                                    "shade_lot"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/receipts": {
+            "post": {
+                "operationId": "orderPlan.receive",
+                "summary": "Record material received for the order",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreMaterialReceiptRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string"
+                                                },
+                                                "plan": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "batch_size": {
+                                                            "type": "integer"
+                                                        },
+                                                        "material_need_by": {
+                                                            "type": "string"
+                                                        },
+                                                        "cutting_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "sewing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "finishing_start": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "batch_size",
+                                                        "material_need_by",
+                                                        "cutting_start",
+                                                        "sewing_start",
+                                                        "finishing_start"
+                                                    ]
+                                                },
+                                                "default_batch_size": {
+                                                    "type": "string"
+                                                },
+                                                "batches": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "materials": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "receipts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "material_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "quantity": {
+                                                                "type": "string"
+                                                            },
+                                                            "received_on": {
+                                                                "type": "string"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "material_id",
+                                                            "material_code",
+                                                            "quantity",
+                                                            "received_on",
+                                                            "note"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "plan",
+                                                "default_batch_size",
+                                                "batches",
+                                                "materials",
+                                                "receipts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/receipts/{receipt}": {
+            "delete": {
+                "operationId": "orderPlan.removeReceipt",
+                "summary": "Delete a receipt entered by mistake",
+                "tags": [
+                    "OrderPlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "receipt",
+                        "in": "path",
+                        "required": true,
+                        "description": "The receipt ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/permissions": {
             "get": {
                 "operationId": "v1.permission",
@@ -2937,6 +4518,81 @@
                 }
             }
         },
+        "/v1/shortages": {
+            "get": {
+                "operationId": "shortage.index",
+                "description": "Planned and running orders whose received quantity is below the requirement, the earliest need-by date first.\n`search` matches the order number and the material.",
+                "summary": "List material shortages",
+                "tags": [
+                    "Shortage"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/sizes/export": {
             "get": {
                 "operationId": "size.export",
@@ -3254,6 +4910,337 @@
                         "in": "path",
                         "required": true,
                         "description": "The size ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/styles/{style}/bom": {
+            "put": {
+                "operationId": "style.bom",
+                "description": "Orders keep the copy they took when they were created.",
+                "summary": "Replace the bill of materials",
+                "tags": [
+                    "Style"
+                ],
+                "parameters": [
+                    {
+                        "name": "style",
+                        "in": "path",
+                        "required": true,
+                        "description": "The style ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveBomRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StyleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StyleResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "bom_lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/styles": {
+            "get": {
+                "operationId": "styles.index",
+                "summary": "List styles",
+                "tags": [
+                    "Style"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `StyleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StyleResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "styles.store",
+                "summary": "Create a style",
+                "tags": [
+                    "Style"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreStyleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StyleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StyleResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "bom_lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/styles/{style}": {
+            "get": {
+                "operationId": "styles.show",
+                "summary": "Show a style with its bill of materials and files",
+                "tags": [
+                    "Style"
+                ],
+                "parameters": [
+                    {
+                        "name": "style",
+                        "in": "path",
+                        "required": true,
+                        "description": "The style ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StyleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StyleResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "bom_lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "styles.update",
+                "summary": "Update a style",
+                "tags": [
+                    "Style"
+                ],
+                "parameters": [
+                    {
+                        "name": "style",
+                        "in": "path",
+                        "required": true,
+                        "description": "The style ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStyleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StyleResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StyleResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "bom_lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "styles.destroy",
+                "summary": "Delete a style that has no orders",
+                "tags": [
+                    "Style"
+                ],
+                "parameters": [
+                    {
+                        "name": "style",
+                        "in": "path",
+                        "required": true,
+                        "description": "The style ID",
                         "schema": {
                             "type": "integer"
                         }
@@ -4181,6 +6168,59 @@
                 ],
                 "title": "AuditLogResource"
             },
+            "BomLineResource": {
+                "type": "object",
+                "properties": {
+                    "material_id": {
+                        "type": "integer"
+                    },
+                    "material_code": {
+                        "type": "string"
+                    },
+                    "material_name": {
+                        "type": "string"
+                    },
+                    "unit_code": {
+                        "type": "string"
+                    },
+                    "colour_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "size_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "consumption": {
+                        "type": "string"
+                    },
+                    "wastage_percent": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "material_id",
+                    "material_code",
+                    "material_name",
+                    "unit_code",
+                    "colour_id",
+                    "size_id",
+                    "consumption",
+                    "wastage_percent",
+                    "notes"
+                ],
+                "title": "BomLineResource"
+            },
             "BuyerResource": {
                 "type": "object",
                 "properties": {
@@ -4294,6 +6334,42 @@
                     "is_active"
                 ],
                 "title": "ColourResource"
+            },
+            "DocumentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "kind_label": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "kind_label",
+                    "name",
+                    "size",
+                    "created_at"
+                ],
+                "title": "DocumentResource"
             },
             "MaterialCategoryResource": {
                 "type": "object",
@@ -4444,6 +6520,144 @@
                 ],
                 "title": "MenuResource"
             },
+            "OrderResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "buyer_id": {
+                        "type": "integer"
+                    },
+                    "buyer_name": {
+                        "type": "string"
+                    },
+                    "style_id": {
+                        "type": "integer"
+                    },
+                    "style_code": {
+                        "type": "string"
+                    },
+                    "buyer_po": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "order_date": {
+                        "type": "string"
+                    },
+                    "delivery_date": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "editable": {
+                        "type": "boolean"
+                    },
+                    "certification_codes": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "colour_id",
+                                "size_id",
+                                "quantity"
+                            ]
+                        }
+                    },
+                    "bom_lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BomLineResource"
+                        }
+                    },
+                    "packing_rule": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "method": {
+                                "type": "string"
+                            },
+                            "pieces_per_carton": {
+                                "type": "integer"
+                            },
+                            "size_ratio": {
+                                "type": "array",
+                                "items": {}
+                            },
+                            "instructions": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "method",
+                            "pieces_per_carton",
+                            "size_ratio",
+                            "instructions"
+                        ]
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "buyer_id",
+                    "buyer_name",
+                    "style_id",
+                    "style_code",
+                    "buyer_po",
+                    "order_date",
+                    "delivery_date",
+                    "status",
+                    "status_label",
+                    "notes",
+                    "quantity",
+                    "editable"
+                ],
+                "title": "OrderResource"
+            },
             "ReorderMenusRequest": {
                 "type": "object",
                 "properties": {
@@ -4489,6 +6703,187 @@
                     "permissions"
                 ],
                 "title": "RoleResource"
+            },
+            "SaveBomRequest": {
+                "type": "object",
+                "description": "The whole bill of materials of a style or an order.",
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "material_id": {
+                                    "type": "integer"
+                                },
+                                "colour_id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "size_id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "consumption": {
+                                    "type": "number"
+                                },
+                                "wastage_percent": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "description": "Left out: the material's own wastage applies."
+                                },
+                                "notes": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
+                                }
+                            },
+                            "required": [
+                                "material_id",
+                                "consumption"
+                            ]
+                        },
+                        "maxItems": 200
+                    }
+                },
+                "required": [
+                    "lines"
+                ],
+                "title": "SaveBomRequest"
+            },
+            "SaveOrderLinesRequest": {
+                "type": "object",
+                "description": "The whole colour and size breakdown of an order.",
+                "properties": {
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000000
+                                }
+                            },
+                            "required": [
+                                "colour_id",
+                                "size_id",
+                                "quantity"
+                            ]
+                        },
+                        "maxItems": 1000
+                    }
+                },
+                "required": [
+                    "lines"
+                ],
+                "title": "SaveOrderLinesRequest"
+            },
+            "SavePackingRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "solid",
+                            "size_ratio",
+                            "assorted"
+                        ]
+                    },
+                    "pieces_per_carton": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10000
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "quantity"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "instructions": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "method",
+                    "pieces_per_carton",
+                    "size_ratio"
+                ],
+                "title": "SavePackingRuleRequest"
+            },
+            "SavePlanRequest": {
+                "type": "object",
+                "properties": {
+                    "batch_size": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "material_need_by": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "cutting_start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "sewing_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "finishing_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "batch_size",
+                    "material_need_by",
+                    "cutting_start"
+                ],
+                "title": "SavePlanRequest"
             },
             "SettingResource": {
                 "type": "object",
@@ -4631,6 +7026,32 @@
                 ],
                 "title": "StoreColourRequest"
             },
+            "StoreDocumentRequest": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "tech_pack",
+                            "measurement",
+                            "purchase_order",
+                            "inspection",
+                            "other"
+                        ]
+                    },
+                    "file": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Both the name and the content must be of an accepted type."
+                    }
+                },
+                "required": [
+                    "kind",
+                    "file"
+                ],
+                "title": "StoreDocumentRequest"
+            },
             "StoreMaterialCategoryRequest": {
                 "type": "object",
                 "properties": {
@@ -4652,6 +7073,34 @@
                     "name"
                 ],
                 "title": "StoreMaterialCategoryRequest"
+            },
+            "StoreMaterialReceiptRequest": {
+                "type": "object",
+                "properties": {
+                    "material_id": {
+                        "type": "integer"
+                    },
+                    "quantity": {
+                        "type": "number"
+                    },
+                    "received_on": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "material_id",
+                    "quantity",
+                    "received_on"
+                ],
+                "title": "StoreMaterialReceiptRequest"
             },
             "StoreMaterialRequest": {
                 "type": "object",
@@ -4700,6 +7149,56 @@
                 ],
                 "title": "StoreMaterialRequest"
             },
+            "StoreOrderRequest": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 40
+                    },
+                    "buyer_po": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "order_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "delivery_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "certification_codes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true
+                    },
+                    "style_id": {
+                        "type": "integer",
+                        "description": "The buyer follows the style."
+                    }
+                },
+                "required": [
+                    "number",
+                    "order_date",
+                    "delivery_date",
+                    "style_id"
+                ],
+                "title": "StoreOrderRequest"
+            },
             "StoreRoleRequest": {
                 "type": "object",
                 "properties": {
@@ -4731,7 +7230,7 @@
                         "type": "string",
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
-                        "description": "Maximum file size: 5120 kilobytes."
+                        "description": "Maximum file size: 20480 kilobytes."
                     }
                 },
                 "required": [
@@ -4765,6 +7264,52 @@
                     "name"
                 ],
                 "title": "StoreSizeRequest"
+            },
+            "StoreStyleRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 30
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "buyer_id": {
+                        "type": "integer"
+                    },
+                    "garment_type": {
+                        "type": "string",
+                        "enum": [
+                            "woven_shirt",
+                            "knit_tshirt",
+                            "polo",
+                            "sweater",
+                            "pants",
+                            "jeans",
+                            "jacket"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "code",
+                    "name",
+                    "buyer_id",
+                    "garment_type"
+                ],
+                "title": "StoreStyleRequest"
             },
             "StoreUnitConversionRequest": {
                 "type": "object",
@@ -4841,6 +7386,65 @@
                     "password"
                 ],
                 "title": "StoreUserRequest"
+            },
+            "StyleResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "buyer_id": {
+                        "type": "integer"
+                    },
+                    "buyer_name": {
+                        "type": "string"
+                    },
+                    "garment_type": {
+                        "type": "string"
+                    },
+                    "garment_type_label": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "bom_lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BomLineResource"
+                        }
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DocumentResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "buyer_id",
+                    "buyer_name",
+                    "garment_type",
+                    "garment_type_label",
+                    "description",
+                    "is_active"
+                ],
+                "title": "StyleResource"
             },
             "UnitConversionResource": {
                 "type": "object",
@@ -5068,6 +7672,46 @@
                 },
                 "title": "UpdateMenuRequest"
             },
+            "UpdateOrderRequest": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 40
+                    },
+                    "buyer_po": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "order_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "delivery_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "certification_codes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "title": "UpdateOrderRequest"
+            },
             "UpdateProfileRequest": {
                 "type": "object",
                 "properties": {
@@ -5273,6 +7917,46 @@
                     }
                 },
                 "title": "UpdateSizeRequest"
+            },
+            "UpdateStyleRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 30
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "buyer_id": {
+                        "type": "integer"
+                    },
+                    "garment_type": {
+                        "type": "string",
+                        "enum": [
+                            "woven_shirt",
+                            "knit_tshirt",
+                            "polo",
+                            "sweater",
+                            "pants",
+                            "jeans",
+                            "jacket"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "UpdateStyleRequest"
             },
             "UpdateUnitConversionRequest": {
                 "type": "object",

@@ -7,6 +7,9 @@ import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
+import { OrderDetailPage } from './pages/OrderDetail'
+import { ShortagesPage } from './pages/Shortages'
+import { StyleDetailPage } from './pages/StyleDetail'
 import { NotFound } from './pages/errors'
 import { ProfilePage } from './pages/Profile'
 import { SettingsPage } from './pages/Settings'
@@ -49,6 +52,30 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission={`${settings.key}.view`}>
             <SettingsPage config={settings} />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'styles/:id',
+        element: (
+          <RequirePermission permission="styles.view">
+            <StyleDetailPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'orders/:id',
+        element: (
+          <RequirePermission permission="orders.view">
+            <OrderDetailPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'shortages',
+        element: (
+          <RequirePermission permission="material_readiness.view">
+            <ShortagesPage />
           </RequirePermission>
         ),
       },

@@ -11,6 +11,7 @@ use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -64,6 +65,10 @@ class CertificationController extends Controller
 
         if (array_key_exists($certification->code, config('certifications.defaults'))) {
             throw ValidationException::withMessages(['certification' => 'A standard certification cannot be deleted; set it inactive instead.']);
+        }
+
+        if (DB::table('order_certifications')->where('certification_code', $certification->code)->exists()) {
+            throw ValidationException::withMessages(['certification' => 'Cannot delete: it is used by styles or orders. Set it inactive instead.']);
         }
 
         $certification->delete();

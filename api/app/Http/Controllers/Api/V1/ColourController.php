@@ -13,7 +13,9 @@ use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ColourController extends Controller
 {
@@ -64,6 +66,12 @@ class ColourController extends Controller
     public function destroy(Colour $colour): Response
     {
         Gate::authorize('delete', $colour);
+
+        if (DB::table('style_bom_lines')->where('colour_id', $colour->id)->exists()
+            || DB::table('order_bom_lines')->where('colour_id', $colour->id)->exists()
+            || DB::table('order_lines')->where('colour_id', $colour->id)->exists()) {
+            throw ValidationException::withMessages(['colour' => 'Cannot delete: it is used by styles or orders. Set it inactive instead.']);
+        }
 
         $colour->delete();
 
