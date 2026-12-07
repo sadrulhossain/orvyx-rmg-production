@@ -107,6 +107,9 @@ server {
     # JSON plus the OAuth login page. No form-action: Chrome applies it to the redirect chain after the login POST.
     add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
 
+    # Attachments are served only by the API, after a permission check.
+    location ^~ /uploads/private/ { return 404; }
+
     # Static only: nothing in uploads is ever executed.
     location ^~ /uploads/ {
         alias ${UPLOADS_CONTAINER_PATH}/;

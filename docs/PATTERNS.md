@@ -29,6 +29,11 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - `Services/MediaService`: `store($file, '<dir>')` returns the path kept in the model; `describe($path)` goes in the Resource; `delete($old)` on replace or remove.
 - Images upload through their own multipart endpoint `POST|DELETE <resource>/{id}/image`, validated with `MediaService::imageRules()`.
 - Files live at `<dir>/<random>/original.<ext>`; the queued `Jobs/GenerateWebpVariants` adds `<width>.webp`.
+- Files that are not public images go through `DocumentStore` (private folder, authenticated download), never a public disk path.
+
+## Lines and detail pages
+- A parent's child rows are saved as a whole with `SyncLines::sync($parent->lines(), $rows, $key)`, so only real changes are audited.
+- A module with its own record page sets `detail: true` in its CrudConfig; the page reuses `CrudForm` and `useSave`.
 
 ## Config and environment
 - `env()` is read only in `config/*.php`.

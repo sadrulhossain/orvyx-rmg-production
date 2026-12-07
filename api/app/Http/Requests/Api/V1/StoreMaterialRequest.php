@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Api\V1;
 
 use App\Models\Material;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class StoreMaterialRequest extends FormRequest
@@ -31,7 +33,16 @@ class StoreMaterialRequest extends FormRequest
             'code' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9_.\/-]*$/', Rule::unique('materials', 'code')->ignore($existing?->getKey())],
             'name' => ['required', 'string', 'max:150'],
             'material_category_id' => ['required', 'integer', 'exists:material_categories,id'],
-            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'unit_id' => ['required', 'integer', 'exists:units,id', function (string $attribute, mixed $value, Closure $fail) use ($existing): void {
+                if ($existing === null || (int) $value === (int) $existing->getAttribute('unit_id')) {
+                    return;
+                }
+
+                if (DB::table('style_bom_lines')->where('material_id', $existing->getKey())->exists()
+                    || DB::table('order_bom_lines')->where('material_id', $existing->getKey())->exists()) {
+                    $fail('The material is on a bill of materials, so its unit cannot change.');
+                }
+            }],
             'composition' => ['nullable', 'string', 'max:150'],
             'specification' => ['nullable', 'string', 'max:500'],
             'wastage_percent' => ['numeric', 'between:0,100', 'decimal:0,2'],

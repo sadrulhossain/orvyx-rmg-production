@@ -16,7 +16,7 @@ each service lists its own `environment:` (no `env_file`). Commit only `*.exampl
 | ADMIN_DEV_PORT | node, nginx | 38301 | not published; nginx proxies to them |
 | POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD | postgres, php* | orvyx_rmg_production / orvyx_rmg_production / change-me | php gets them as DB_DATABASE / DB_USERNAME / DB_PASSWORD; tests use `<POSTGRES_DB>_testing` |
 | UPLOADS_CONTAINER_PATH | php*, nginx, Dockerfile | /var/www/uploads | disk root and volume mount point; nginx serves `/uploads/` |
-| UPLOADS_MAX_MB | php*, nginx | 5 | validation, php.ini upload limits and nginx `client_max_body_size` |
+| UPLOADS_MAX_MB | php*, nginx | 20 | validation, php.ini upload limits and nginx `client_max_body_size` |
 | CORS_ALLOWED_ORIGINS | php | empty (closed) | comma separated exact origins allowed to call the API from a browser; credentials are never allowed |
 | TRUSTED_PROXY_CIDR | nginx | 172.16.0.0/12 | the only source whose `X-Forwarded-For` the api vhost believes (`set_real_ip_from`), so throttles see the visitor, not the proxy. Production: the load-balancer range only |
 | OAUTH_ADMIN_CLIENT_ID | node (admin SPA) | fixed UUID | public PKCE client id; must equal `OAUTH_ADMIN_CLIENT_ID` in `api/.env` (the redirect URI is `<admin origin>/auth/callback`) |

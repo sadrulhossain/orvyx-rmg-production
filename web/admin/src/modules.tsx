@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { orderConfig, styleConfig } from './orders'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -14,6 +15,8 @@ export function permissionOption(name: string) {
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
 export const modules: CrudConfig[] = [
+  orderConfig,
+  styleConfig,
   ...masterData,
   {
     key: 'users',

@@ -13,7 +13,9 @@ use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class SizeController extends Controller
 {
@@ -64,6 +66,12 @@ class SizeController extends Controller
     public function destroy(Size $size): Response
     {
         Gate::authorize('delete', $size);
+
+        if (DB::table('style_bom_lines')->where('size_id', $size->id)->exists()
+            || DB::table('order_bom_lines')->where('size_id', $size->id)->exists()
+            || DB::table('order_lines')->where('size_id', $size->id)->exists()) {
+            throw ValidationException::withMessages(['size' => 'Cannot delete: it is used by styles or orders. Set it inactive instead.']);
+        }
 
         $size->delete();
 

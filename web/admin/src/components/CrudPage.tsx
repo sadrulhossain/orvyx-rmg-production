@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -13,6 +14,7 @@ import { ListToolbar, type ListFilter } from './ListToolbar'
 import { ImagePanel } from './ImagePanel'
 import { DataTable, type Column } from './DataTable'
 import { FormField, type FieldOption, type FieldType } from './FormField'
+import { fetchOptions } from '../lib/options'
 import { toast } from './Toast'
 import { IconButton } from './IconButton'
 
@@ -40,7 +42,7 @@ export interface CrudField {
   hint?: string
   options?: FieldOption[]
   /** Options fetched from the API instead (roles for a user, permissions for a role); `map` turns one item of `data` into an option. */
-  optionsFrom?: { endpoint: string; map: (item: never) => FieldOption; /** Keeps only some of the fetched items. */ filter?: (item: never) => boolean }
+  optionsFrom?: { endpoint: string; /** The list is `data[pluck]` rather than `data`. */ pluck?: string; map: (item: never) => FieldOption; /** Keeps only some of the fetched items. */ filter?: (item: never) => boolean }
   /** Field is shown (and sent) only when this returns true; `row` is null on create. */
   when?: (values: Record<string, unknown>, row: Row | null) => boolean
   /** Starting value on create. */
@@ -83,6 +85,8 @@ export interface CrudConfig {
   filters?: ListFilter[]
   /** `${endpoint}/export` and `${endpoint}/import` exist. Import needs create and update. */
   csv?: boolean
+  /** Rows open a page of their own at `${path}/${id}`, also right after creating one. */
+  detail?: boolean
 }
 
 /** Forms with rich text or many fields get a wider dialog. */
@@ -94,7 +98,9 @@ function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
 
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const can = useAuth((s) => s.can)
+  const open = (row: Row) => void navigate(`${config.path}/${row.id}`)
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState<Record<string, string>>({})
   // A changed search, filter or order starts again at the first page.
@@ -170,6 +176,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const meta = list.data?.meta
   const actions = (row: Row): ReactNode => (
     <span className="inline-flex gap-2">
+      {config.detail && <IconButton variant="row" icon="eye" label="Open" onClick={() => open(row)} />}
       {visibleActions(row).map((a) => (
         <IconButton key={a.label} variant="row" icon={a.icon} label={a.label} onClick={() => runAction(a, row)} />
       ))}
@@ -209,7 +216,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           empty={Object.keys(params).length > 0 ? 'No matches.' : undefined}
           sort={query.sort}
           onSort={(sort) => setParam('sort', sort)}
-          actions={canUpdate || canDelete || (config.rowActions?.length ?? 0) > 0 ? actions : undefined}
+          actions={config.detail || canUpdate || canDelete || (config.rowActions?.length ?? 0) > 0 ? actions : undefined}
           onDropRow={config.reorder && canUpdate ? onDropRow : undefined}
         />
       )}
@@ -230,9 +237,10 @@ export function CrudPage({ config }: { config: CrudConfig }) {
             key={editing === 'new' ? 'new' : editing.id}
             config={config}
             row={editing === 'new' ? null : editing}
-            onDone={() => {
+            onDone={(saved) => {
               setEditing(null)
               void refresh()
+              if (config.detail && editing === 'new') open(saved)
             }}
             onCancel={() => setEditing(null)}
           />
@@ -263,7 +271,8 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   )
 }
 
-function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
+/** The create or edit form of a module; detail pages reuse it. */
+export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: (saved: Row) => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ?? {}) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -275,9 +284,9 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
       row
         ? api.request('PATCH', `${config.endpoint}/${row.id}`, { body: payload(visible, values) })
         : api.request('POST', config.endpoint, { body: payload(visible, values) }),
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast.success(`${config.noun} saved`)
-      onDone()
+      onDone((response as { data: Row }).data)
     },
     onError: (error) => {
       setErrors(fieldErrors(error))
@@ -329,10 +338,10 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
 function OptionsField({ field, value, error, onChange }: { field: CrudField; value: unknown; error?: string; onChange: (value: unknown) => void }) {
   const remote = field.optionsFrom
   const options = useQuery({
-    queryKey: ['options', remote?.endpoint],
+    queryKey: ['options', remote?.endpoint, remote?.pluck],
     enabled: remote !== undefined,
     staleTime: 60_000,
-    queryFn: async () => ((await api.request('GET', remote!.endpoint)) as { data: never[] }).data.filter(remote!.filter ?? (() => true)).map(remote!.map),
+    queryFn: async () => (await fetchOptions(remote!.endpoint, remote!.pluck)).filter(remote!.filter ?? (() => true)).map(remote!.map),
   })
 
   return (

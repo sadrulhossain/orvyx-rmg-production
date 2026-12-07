@@ -13,6 +13,7 @@ Gates (part of `sh scripts/check.sh`): `composer audit`, `php artisan security:r
 | Audit log | Append-only in the model and by a database trigger; secrets redacted | `AuditLog`, `AuditLogTest` |
 | Secret settings | Encrypted, write-only, never public | `Settings`, `SettingsTest` |
 | Uploads | Validated by content, random names, served as static files | `MediaService`, `AuthHardeningTest` |
+| Attachments | Under `private/`, never served by nginx; download needs the record's view permission; type checked by name and content | `DocumentStore`, `DocumentTest` |
 | Headers and CORS | Security headers and CSP per vhost; cross-origin closed by default | `docker/nginx/`, `config/cors.php` |
 | Cached data | Dropped when the session ends | `web/admin/src/queryClient.ts` |
 

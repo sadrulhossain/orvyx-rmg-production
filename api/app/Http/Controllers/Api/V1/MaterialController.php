@@ -13,7 +13,9 @@ use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class MaterialController extends Controller
 {
@@ -64,6 +66,12 @@ class MaterialController extends Controller
     public function destroy(Material $material): Response
     {
         Gate::authorize('delete', $material);
+
+        if (DB::table('style_bom_lines')->where('material_id', $material->id)->exists()
+            || DB::table('order_bom_lines')->where('material_id', $material->id)->exists()
+            || DB::table('material_readiness')->where('material_id', $material->id)->exists()) {
+            throw ValidationException::withMessages(['material' => 'Cannot delete: it is used by styles or orders. Set it inactive instead.']);
+        }
 
         $material->delete();
 

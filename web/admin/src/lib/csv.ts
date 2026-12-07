@@ -2,14 +2,19 @@ import { ApiError } from '@orvyx/api-client'
 import { getValidToken, refreshTokens } from '../auth/oauth'
 import { config } from './config'
 
-/** Downloads `${endpoint}/export`. The request needs the bearer token, so a plain link would not work. */
-export async function downloadCsv(endpoint: string, filename: string, retried = false): Promise<void> {
+/** Downloads `${endpoint}/export`. */
+export function downloadCsv(endpoint: string, filename: string): Promise<void> {
+  return downloadFile(`${endpoint}/export`, filename)
+}
+
+/** Saves what an API path answers. The request needs the bearer token, so a plain link would not work. */
+export async function downloadFile(path: string, filename: string, retried = false): Promise<void> {
   const token = await getValidToken()
-  const response = await fetch(`${config.apiBase().replace(/\/+$/, '')}${endpoint}/export`, {
-    headers: { Accept: 'text/csv, application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  const response = await fetch(`${config.apiBase().replace(/\/+$/, '')}${path}`, {
+    headers: { Accept: '*/*', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   })
 
-  if (response.status === 401 && !retried && (await refreshTokens())) return downloadCsv(endpoint, filename, true)
+  if (response.status === 401 && !retried && (await refreshTokens())) return downloadFile(path, filename, true)
   if (!response.ok) throw new ApiError(response.status, 'http_error', response.statusText)
 
   const url = URL.createObjectURL(await response.blob())

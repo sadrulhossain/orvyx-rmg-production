@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { fetchOptions } from '../lib/options'
 import type { FieldOption } from './FormField'
 
 export interface ListFilter {
@@ -8,7 +8,7 @@ export interface ListFilter {
   name: string
   label: string
   options?: FieldOption[]
-  optionsFrom?: { endpoint: string; map: (item: never) => FieldOption }
+  optionsFrom?: { endpoint: string; pluck?: string; map: (item: never) => FieldOption }
 }
 
 export const ACTIVE_FILTER: ListFilter = { name: 'is_active', label: 'Status', options: [{ value: 1, label: 'Active' }, { value: 0, label: 'Inactive' }] }
@@ -49,10 +49,10 @@ export function ListToolbar({
 function FilterSelect({ filter, value, onChange }: { filter: ListFilter; value: string; onChange: (value: string) => void }) {
   const remote = filter.optionsFrom
   const fetched = useQuery({
-    queryKey: ['options', remote?.endpoint],
+    queryKey: ['options', remote?.endpoint, remote?.pluck],
     enabled: remote !== undefined,
     staleTime: 60_000,
-    queryFn: async () => ((await api.request('GET', remote!.endpoint)) as { data: never[] }).data.map(remote!.map),
+    queryFn: async () => (await fetchOptions(remote!.endpoint, remote!.pluck)).map(remote!.map),
   })
 
   return (
