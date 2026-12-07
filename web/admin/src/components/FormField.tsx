@@ -96,6 +96,7 @@ export function FormField({ label, name, type = 'text', value, onChange, error, 
       <input
         {...common}
         type="number"
+        step="any"
         className={control}
         value={value === null || value === undefined ? '' : String(value)}
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}

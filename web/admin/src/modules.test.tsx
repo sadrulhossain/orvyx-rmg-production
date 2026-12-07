@@ -19,7 +19,7 @@ describe('module configs', () => {
   it('is well formed: v1 endpoints, matching paths, unique field names, a column per header', () => {
     for (const m of modules) {
       expect(m.endpoint).toMatch(/^\/v1\//)
-      expect(m.path).toBe(`/${m.key}`)
+      expect(m.path).toBe(`/${m.key.replaceAll('_', '-')}`)
       expect(m.columns.length).toBeGreaterThan(0)
       const names = m.fields.map((f) => f.name)
       expect(new Set(names).size, m.key).toBe(names.length)
@@ -133,5 +133,25 @@ describe('menus screen', () => {
     expect(m.canCreate).toBe(false)
     expect(m.rowCanDelete!({ id: 1 } as never)).toBe(false)
     expect(m.fields.map((f) => f.name)).toEqual(['title', 'icon', 'active'])
+  })
+})
+
+describe('master data screens', () => {
+  const keys = ['buyers', 'materials', 'material_categories', 'sizes', 'colours', 'units', 'unit_conversions', 'certifications']
+
+  it('registers all of them, with CSV where the API offers it', () => {
+    for (const key of keys) expect(byKey(key), key).toBeDefined()
+    expect(keys.filter((k) => byKey(k).csv)).toEqual(['buyers', 'materials', 'sizes', 'colours'])
+  })
+
+  it('materials: category and unit come from the full lists, not the first page', () => {
+    const m = byKey('materials')
+    for (const name of ['material_category_id', 'unit_id']) expect(m.fields.find((f) => f.name === name)!.optionsFrom!.endpoint).toContain('all=1')
+  })
+
+  it('certifications: the key is set only when the record is created', () => {
+    const key = byKey('certifications').fields.find((f) => f.name === 'code')!
+    expect(key.when!({}, null)).toBe(true)
+    expect(key.when!({}, { id: 1 })).toBe(false)
   })
 })

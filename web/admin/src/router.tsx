@@ -39,7 +39,7 @@ export const router = createBrowserRouter([
           path: config.path.slice(1),
           element: (
             <RequirePermission permission={`${config.key}.view`}>
-              <Page config={config} />
+              <Page key={config.key} config={config} />
             </RequirePermission>
           ),
         }

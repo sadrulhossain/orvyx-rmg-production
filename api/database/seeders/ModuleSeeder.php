@@ -29,26 +29,47 @@ abstract class ModuleSeeder extends Seeder
         $this->seedMenus($this->menus(), null);
     }
 
-    /** @param  list<array<string, mixed>>  $nodes */
+    /**
+     * Adds missing rows and keeps what the client changed (name, icon, order, visibility, group).
+     * Only the path follows the code.
+     *
+     * @param  list<array<string, mixed>>  $nodes
+     */
     private function seedMenus(array $nodes, ?int $parentId): void
     {
         foreach ($nodes as $i => $node) {
             $permission = $node['permission'] ?? null;
+            $menu = $permission !== null
+                ? Menu::query()->firstOrNew(['permission_name' => $permission])
+                : $this->group($node, $parentId);
 
-            $menu = Menu::query()->updateOrCreate(
-                $permission !== null
-                    ? ['permission_name' => $permission]
-                    : ['permission_name' => null, 'parent_id' => $parentId, 'title' => $node['title']],
-                [
+            if (! $menu->exists) {
+                $menu->fill([
                     'parent_id' => $parentId,
                     'title' => $node['title'],
-                    'path' => $node['path'] ?? null,
                     'icon' => $node['icon'] ?? null,
                     'sort' => $node['sort'] ?? ($i + 1) * 10,
-                ],
-            );
+                ]);
+            }
+
+            $menu->path = $node['path'] ?? null;
+            $menu->save();
 
             $this->seedMenus($node['children'] ?? [], $menu->id);
         }
+    }
+
+    /**
+     * A renamed group is found through one of its entries, so it is not created a second time.
+     *
+     * @param  array<string, mixed>  $node
+     */
+    private function group(array $node, ?int $parentId): Menu
+    {
+        $children = array_filter(array_column($node['children'] ?? [], 'permission'));
+        $known = Menu::query()->whereIn('permission_name', $children)->whereNotNull('parent_id')->first();
+
+        return $known?->parent
+            ?? Menu::query()->firstOrNew(['permission_name' => null, 'parent_id' => $parentId, 'title' => $node['title']]);
     }
 }

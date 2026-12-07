@@ -31,3 +31,6 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 010 - Host ports
 2026-12-07. The dev stack uses the 38xxx block.
+
+## 011 - Master data
+2026-12-07. Records are matched by a unique `code` (uppercase; lowercase for units and certification keys). Records in use are set inactive rather than deleted. Standard certifications are seeded from config, cannot be deleted and keep their key. Merchandisers edit master data; general managers and planners read it. CSV import and export: buyers, materials, sizes, colours; at most 5,000 rows and 2 MB a file.

@@ -5,7 +5,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | Done | # | Phase | Branch |
 |------|---|-------|--------|
 | [x] | RP0 | Setup, trim, config catalogs, default roles | `feature/phase-rp0-setup-trim-catalogs` |
-| [ ] | RP1 | Master data (buyers, materials and categories, sizes, colours, units, certifications) and CSV import | `feature/phase-rp1-master-data` |
+| [x] | RP1 | Master data (buyers, materials and categories, sizes, colours, units, certifications) and CSV import | `feature/phase-rp1-master-data` |
 | [ ] | RP2 | Orders, styles, bills of materials, tech pack files, order plan, material readiness | `feature/phase-rp2-orders-order-plan` |
 | [ ] | RP3 | Process templates, sections, lines, planning and line loading, cutting | `feature/phase-rp3-planning-cutting` |
 | [ ] | RP4 | Floor tracking and quality | `feature/phase-rp4-floor-tracking-quality` |
@@ -19,8 +19,8 @@ Not in the code base yet. Each is built inside the phase that first needs it (de
 
 | Addition | First needed |
 |----------|--------------|
-| Server-side sorting, filters and search in tables | RP1 |
-| CSV import and export | RP1 |
+| ~~Server-side sorting, filters and search in tables~~ done | RP1 |
+| ~~CSV import and export~~ done (operations get it in RP3) | RP1 |
 | Document attachments (only images can be uploaded today) | RP2 |
 | Printing (packing lists, delivery notes, bundle tickets with QR codes) | RP3 |
 | In-app and email notifications | RP6 |

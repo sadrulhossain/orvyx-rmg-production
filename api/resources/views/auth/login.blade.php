@@ -10,10 +10,10 @@
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: var(--ink);
                background: radial-gradient(60rem 30rem at 10% -10%, rgb(15 118 110 / .28), transparent), radial-gradient(50rem 28rem at 100% 110%, rgb(45 212 191 / .2), transparent), var(--canvas);
-               font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+               font: 13px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
         main { width: min(24rem, calc(100vw - 2rem)); background: var(--card); border: 1px solid rgb(15 118 110 / .25); border-radius: .875rem; padding: 2rem 1.75rem; box-shadow: 0 12px 28px -6px rgb(15 31 29 / .25); }
         .mark { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1rem; border-radius: .625rem; background: var(--primary); color: #fff; box-shadow: 0 4px 12px -2px rgb(15 118 110 / .5); }
-        h1 { margin: 0 0 1.25rem; font-size: 1.4rem; }
+        h1 { margin: 0 0 1.25rem; font-size: 1.25rem; }
         label { display: block; margin-bottom: .85rem; }
         label span { display: block; margin-bottom: .25rem; color: var(--muted); font-weight: 600; }
         input { width: 100%; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--card); color: var(--ink); font: inherit; }
