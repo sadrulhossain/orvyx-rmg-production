@@ -5,6 +5,8 @@ export interface Column<Row> {
   header: string
   /** Defaults to the row's value at `key`. */
   render?: (row: Row) => ReactNode
+  /** The header sorts by this server column. */
+  sortKey?: string
 }
 
 export function DataTable<Row>({
@@ -15,6 +17,8 @@ export function DataTable<Row>({
   empty = 'Nothing here yet.',
   actions,
   onDropRow,
+  sort,
+  onSort,
 }: {
   columns: Column<Row>[]
   rows: Row[]
@@ -25,6 +29,9 @@ export function DataTable<Row>({
   actions?: (row: Row) => ReactNode
   /** Makes rows draggable; called with the dragged row and the row it was dropped on. */
   onDropRow?: (from: Row, to: Row) => void
+  /** Current order: a column's sortKey, prefixed with "-" when descending. */
+  sort?: string
+  onSort?: (sort: string) => void
 }) {
   const [dragging, setDragging] = useState<Row | null>(null)
   const span = columns.length + (actions ? 1 : 0)
@@ -35,8 +42,15 @@ export function DataTable<Row>({
         <thead className="border-b border-line bg-surface-muted text-ink-muted">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className="px-3 py-2 font-semibold">
-                {c.header}
+              <th key={c.key} scope="col" className="px-3 py-2 font-semibold" aria-sort={sort === c.sortKey && c.sortKey ? 'ascending' : sort === `-${c.sortKey}` ? 'descending' : undefined}>
+                {c.sortKey && onSort ? (
+                  <button type="button" className="inline-flex cursor-pointer items-center gap-1 font-semibold hover:text-ink" onClick={() => onSort(sort === c.sortKey ? `-${c.sortKey}` : c.sortKey!)}>
+                    {c.header}
+                    <span aria-hidden="true">{sort === c.sortKey ? '▲' : sort === `-${c.sortKey}` ? '▼' : ''}</span>
+                  </button>
+                ) : (
+                  c.header
+                )}
               </th>
             ))}
             {actions && <th scope="col" className="px-3 py-2" />}

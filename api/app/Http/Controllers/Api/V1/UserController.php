@@ -9,6 +9,8 @@ use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\ListQuery;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -18,13 +20,18 @@ class UserController extends Controller
     /**
      * List users
      *
-     * Paginated, 15 per page, oldest first.
+     * Paginated, 15 per page, oldest first. `search` matches name and email; `sort` takes `name` or `email` (prefix `-` to reverse).
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', User::class);
 
-        return UserResource::collection(User::query()->with('roles')->orderBy('id')->paginate(15));
+        return UserResource::collection(ListQuery::get(
+            User::query()->with('roles'),
+            $request,
+            search: ['name', 'email'],
+            sortable: ['id', 'name', 'email'],
+        ));
     }
 
     /** Show a user */

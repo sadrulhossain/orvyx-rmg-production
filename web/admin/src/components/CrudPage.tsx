@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@orvyx/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -8,6 +8,8 @@ import { moveId } from '../lib/reorder'
 import type { Listing } from '../types'
 import { BilingualField } from './BilingualField'
 import { ConfirmDialog, Modal } from './ConfirmDialog'
+import { CsvActions } from './CsvActions'
+import { ListToolbar, type ListFilter } from './ListToolbar'
 import { ImagePanel } from './ImagePanel'
 import { DataTable, type Column } from './DataTable'
 import { FormField, type FieldOption, type FieldType } from './FormField'
@@ -75,6 +77,12 @@ export interface CrudConfig {
   /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown in the edit form. */
   image?: boolean
   reorder?: { endpoint: string; group?: (row: Row) => unknown }
+  /** The list endpoint takes `?search=`. */
+  search?: boolean
+  /** Dropdowns above the table, each one a query parameter. */
+  filters?: ListFilter[]
+  /** `${endpoint}/export` and `${endpoint}/import` exist. Import needs create and update. */
+  csv?: boolean
 }
 
 /** Forms with rich text or many fields get a wider dialog. */
@@ -88,6 +96,12 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
   const can = useAuth((s) => s.can)
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState<Record<string, string>>({})
+  // A changed search, filter or order starts again at the first page.
+  const setParam = useCallback((name: string, value: string) => {
+    setQuery((q) => ({ ...q, [name]: value }))
+    setPage(1)
+  }, [])
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Row | null>(null)
   const [acting, setActing] = useState<{ action: RowAction; row: Row } | null>(null)
@@ -96,11 +110,12 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const canUpdate = can(`${config.key}.update`)
   const canDelete = config.canDelete !== false && can(`${config.key}.delete`)
 
-  const listKey = ['crud', config.endpoint, page]
+  const params = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== ''))
+  const listKey = ['crud', config.endpoint, page, params]
   const list = useQuery({
     queryKey: listKey,
     placeholderData: keepPreviousData,
-    queryFn: async () => (await api.request('GET', config.endpoint, { query: { page } })) as Listing<Row>,
+    queryFn: async () => (await api.request('GET', config.endpoint, { query: { ...params, page } })) as Listing<Row>,
   })
 
   const move = useMutation({
@@ -121,7 +136,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
 
   const rows = list.data?.data ?? []
   // Menu, role and user edits can change the signed-in user's sidebar, so it reloads after every write.
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] }), queryClient.invalidateQueries({ queryKey: ['menus'] })])
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] }), queryClient.invalidateQueries({ queryKey: ['menus'] }), queryClient.invalidateQueries({ queryKey: ['options'] })])
 
   const remove = useMutation({
     mutationFn: (row: Row) => api.request('DELETE', `${config.endpoint}/${row.id}`),
@@ -130,7 +145,11 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       setDeleting(null)
       void refresh()
     },
-    onError: () => toast.error(`Could not delete the ${config.noun.toLowerCase()}`),
+    onError: (error) => {
+      setDeleting(null)
+      // A refusal says why ("materials use this category"); anything else gets the plain message.
+      toast.error((error instanceof ApiError && error.status === 422 && Object.values(error.details ?? {})[0]?.[0]) || `Could not delete the ${config.noun.toLowerCase()}`)
+    },
   })
 
   const act = useMutation({
@@ -167,10 +186,15 @@ export function CrudPage({ config }: { config: CrudConfig }) {
     <section className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{config.title}</h1>
-        {canCreate && (
-          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => setEditing('new')} />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {config.csv && <CsvActions endpoint={config.endpoint} name={config.path.slice(1)} canImport={canCreate && canUpdate} onImported={() => void refresh()} />}
+          {canCreate && (
+            <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => setEditing('new')} />
+          )}
+        </div>
       </header>
+
+      <ListToolbar searchable={config.search === true} filters={config.filters} values={query} onChange={setParam} />
 
       {list.isError ? (
         <p role="alert" className="text-danger">
@@ -182,6 +206,9 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           rows={rows}
           rowKey={(r) => r.id}
           loading={list.isPending}
+          empty={Object.keys(params).length > 0 ? 'No matches.' : undefined}
+          sort={query.sort}
+          onSort={(sort) => setParam('sort', sort)}
           actions={canUpdate || canDelete || (config.rowActions?.length ?? 0) > 0 ? actions : undefined}
           onDropRow={config.reorder && canUpdate ? onDropRow : undefined}
         />

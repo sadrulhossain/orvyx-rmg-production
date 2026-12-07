@@ -1,5 +1,6 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
+import { masterData } from './masterData'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -13,6 +14,7 @@ export function permissionOption(name: string) {
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
 export const modules: CrudConfig[] = [
+  ...masterData,
   {
     key: 'users',
     path: '/users',
@@ -20,6 +22,7 @@ export const modules: CrudConfig[] = [
     noun: 'User',
     endpoint: '/v1/users',
     rowLabel: (r) => String(r.email),
+    search: true,
     // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
     rowCanEdit: (r) => !r.is_superadmin,
     rowCanDelete: (r) => !r.is_superadmin,
@@ -51,8 +54,8 @@ export const modules: CrudConfig[] = [
       },
     ],
     columns: [
-      { key: 'name', header: 'Name' },
-      { key: 'email', header: 'Email' },
+      { key: 'name', header: 'Name', sortKey: 'name' },
+      { key: 'email', header: 'Email', sortKey: 'email' },
       { key: 'status', header: 'Status', render: (r) => (r.is_superadmin ? 'superadmin' : String(r.status)) },
       { key: 'roles', header: 'Roles', render: (r) => (Array.isArray(r.roles) ? r.roles.join(', ') : '') },
     ],

@@ -12,8 +12,13 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 4. **Resource**: explicit field list, no model dumps.
 5. **Controller**: thin. Reads call `Gate::authorize()`; writes type-hint the FormRequest. The first docblock line is the Scramble title. Never build error JSON by hand.
 6. **Routes** in `routes/api.php`, inside the `auth:api` group. No create/delete for seeded rows. Non-model routes use `->middleware('can:<perm>')`.
-7. **Seeder** extends `ModuleSeeder` (menu tree). Seed defaults with `firstOrCreate` so re-seeding never overwrites edits.
+7. **Seeder** extends `ModuleSeeder` (menu tree; re-seeding keeps the client's names, order and visibility). Seed starting records only into an empty table, or with `firstOrCreate` for config keys. One seeder may serve a group of modules (`MasterDataModuleSeeder`).
 8. **Tests**: 401 anonymous, 403 missing permission, happy path, 422 validation (assert the field keys), seeder idempotence. Authenticate with `actingAsRole($role, [$perms])`.
+
+## Lists and CSV
+- List endpoints go through `Support/ListQuery::get()`: `search`, `sort` (`-` reverses), typed filters, `all=1` for dropdowns. Only listed columns can be sorted or filtered.
+- CSV: a `Csv/<Model>Csv` sheet (columns, export, attributes, rules) plus `use HandlesCsv` on the controller and the `export` / `import` routes before the resource route. Rows match on `code`; the rules are the form request's static `fields()`; one bad row rolls the file back.
+- Admin: `search`, `filters`, `csv` on the module config and `sortKey` on columns.
 
 ## Permissions, settings, audit
 - Permissions exist only in `config/permissions.php` (`modules` and default `grants`); `permissions:sync` applies them (`--prune` removes undeclared ones).

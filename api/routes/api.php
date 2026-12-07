@@ -1,10 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\BuyerController;
+use App\Http\Controllers\Api\V1\CertificationController;
+use App\Http\Controllers\Api\V1\ColourController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
+use App\Http\Controllers\Api\V1\MaterialCategoryController;
+use App\Http\Controllers\Api\V1\MaterialController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MenuController;
@@ -14,6 +19,9 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\SizeController;
+use App\Http\Controllers\Api\V1\UnitController;
+use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
@@ -55,6 +63,22 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('menus/{menu}', [MenuController::class, 'update']);
         Route::apiResource('audit-logs', AuditLogController::class)->only(['index', 'show'])->parameters(['audit-logs' => 'auditLog'])->middleware('can:audit.view');
 
+        Route::get('buyers/export', [BuyerController::class, 'export']);
+        Route::post('buyers/import', [BuyerController::class, 'import']);
+        Route::apiResource('buyers', BuyerController::class);
+        Route::apiResource('material-categories', MaterialCategoryController::class);
+        Route::get('materials/export', [MaterialController::class, 'export']);
+        Route::post('materials/import', [MaterialController::class, 'import']);
+        Route::apiResource('materials', MaterialController::class);
+        Route::apiResource('units', UnitController::class);
+        Route::apiResource('unit-conversions', UnitConversionController::class);
+        Route::get('sizes/export', [SizeController::class, 'export']);
+        Route::post('sizes/import', [SizeController::class, 'import']);
+        Route::apiResource('sizes', SizeController::class);
+        Route::get('colours/export', [ColourController::class, 'export']);
+        Route::post('colours/import', [ColourController::class, 'import']);
+        Route::apiResource('colours', ColourController::class);
+        Route::apiResource('certifications', CertificationController::class);
         // <make:module routes> new modules register their routes above this line
     });
 });
