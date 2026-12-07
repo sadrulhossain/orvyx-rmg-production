@@ -1,0 +1,33 @@
+# Decisions
+
+Log of architecture decisions. Format: `## NNN - Title` / Date / Decision.
+
+## 001 - API only, JSON errors
+Laravel serves routes under `/api/v1` (plus the sign-in pages). Every exception renders as `{"error": {"code", "message", "details"?}}` via `App\Exceptions\JsonErrorRenderer`; 5xx messages are hidden unless `APP_DEBUG`. Scramble serves the API reference at `/docs/api` (local only).
+
+## 002 - PostgreSQL 18, no Redis
+Cache, sessions and queue use the database drivers. Dashboards poll; there are no websockets. Tests run in the php container against `<POSTGRES_DB>_testing`, never the dev database.
+
+## 003 - Sign-in: Authorization Code + PKCE (Passport 13)
+The admin is a public first-party client (fixed id `OAUTH_ADMIN_CLIENT_ID`, S256 only, no consent screen, password grant off). The API login page uses a session guard, so a reload signs in again silently. Access token 1 h, refresh 30 d. Tokens live in memory only. nginx makes the admin same-origin with `/api/*` and `/oauth/token`.
+
+## 004 - Authorization
+Spatie roles and permissions on guard `api`; `Gate::before` lets `superadmin` through. A menu group shows only with a visible child.
+
+## 005 - phpseclib 4.0.3 overrides Passport's 4.0.1 pin
+Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt. `api/composer.json` requires `"4.0.3 as 4.0.1"`. Drop the alias when Passport allows 4.0.3 or later.
+
+## 006 - One pnpm workspace, source-only packages
+`web/*` and `packages/*` share one lockfile and the `catalog:` versions. `@orvyx/api-types` is generated from `packages/api-types/openapi.json`; export the spec from a migrated database, or field types degrade to `string`.
+
+## 007 - Menus come from the code
+2026-12-07. Module seeders create menu rows. The client can rename, reorder and hide them; there are no create or delete routes or permissions.
+
+## 008 - Config catalogs
+2026-12-07. `config/process_templates.php`, `config/defect_codes.php`, `config/certifications.php` hold defaults the database will override (RP1, RP3, RP4). `config/statuses.php` and `config/production.php` are fixed rules. The garment stages, defect codes and status flows rest on assumptions: no factory forms were available. Check them with a factory before RP2.
+
+## 009 - Default roles
+2026-12-07. Nine roles are seeded from `config/permissions.php` (`grants`); `admin` is the Administrator and is the only protected one. Seeding is additive: re-running it restores a default grant or default role the client removed. To be settled before the first release (RP7).
+
+## 010 - Host ports
+2026-12-07. The dev stack uses the 38xxx block.
