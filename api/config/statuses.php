@@ -1,0 +1,49 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Status flows
+|--------------------------------------------------------------------------
+|
+| flow => ['initial' => key, 'states' => [key => ['label', 'next' => [keys]]]].
+| Records store the key, never the label.
+|
+*/
+
+return [
+
+    'order' => [
+        'initial' => 'draft',
+        'states' => [
+            'draft' => ['label' => 'Draft', 'next' => ['confirmed', 'cancelled']],
+            'confirmed' => ['label' => 'Confirmed', 'next' => ['planned', 'cancelled']],
+            'planned' => ['label' => 'Planned', 'next' => ['in_production', 'cancelled']],
+            'in_production' => ['label' => 'In production', 'next' => ['packed', 'cancelled']],
+            'packed' => ['label' => 'Packed', 'next' => ['delivered']],
+            'delivered' => ['label' => 'Delivered', 'next' => ['closed']],
+            // Closing needs the general manager's approval.
+            'closed' => ['label' => 'Closed', 'next' => []],
+            'cancelled' => ['label' => 'Cancelled', 'next' => []],
+        ],
+    ],
+
+    'outsourced_job' => [
+        'initial' => 'draft',
+        'states' => [
+            'draft' => ['label' => 'Draft', 'next' => ['sent']],
+            'sent' => ['label' => 'Sent', 'next' => ['partly_received', 'received']],
+            'partly_received' => ['label' => 'Partly received', 'next' => ['received']],
+            'received' => ['label' => 'Received', 'next' => []],
+        ],
+    ],
+
+    'inspection' => [
+        'initial' => 'pending',
+        'states' => [
+            'pending' => ['label' => 'Pending', 'next' => ['passed', 'failed']],
+            'failed' => ['label' => 'Failed', 'next' => ['pending']],
+            'passed' => ['label' => 'Passed', 'next' => []],
+        ],
+    ],
+
+];
