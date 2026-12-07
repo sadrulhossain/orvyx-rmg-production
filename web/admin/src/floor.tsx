@@ -1,0 +1,74 @@
+import type { CrudConfig, CrudField, Row } from './components/CrudPage'
+import type { Column } from './components/DataTable'
+import { ACTIVE_FILTER } from './components/ListToolbar'
+import type { Option } from './lib/orders'
+
+type Named = { id: number; code: string; name: string }
+
+const code: Column<Row> = { key: 'code', header: 'Code', sortKey: 'code' }
+const name: Column<Row> = { key: 'name', header: 'Name', sortKey: 'name' }
+const status: Column<Row> = { key: 'is_active', header: 'Status', render: (r) => (r.is_active ? 'Active' : 'Inactive') }
+
+const codeField: CrudField = { name: 'code', label: 'Code', required: true }
+const nameField: CrudField = { name: 'name', label: 'Name', required: true }
+const activeField: CrudField = { name: 'is_active', label: 'Active', type: 'checkbox', initial: true }
+
+const sections = { endpoint: '/v1/sections?all=1', map: (s: Named) => ({ value: s.id, label: s.name }) }
+const lines = { endpoint: '/v1/lines?all=1', map: (l: Named) => ({ value: l.id, label: l.code }) }
+const stageType: CrudField = { name: 'stage_type', label: 'Kind of work', type: 'select', required: true, optionsFrom: { endpoint: '/v1/catalogs/orders', pluck: 'stage_types', map: (o: Option) => o } }
+
+const list = (config: Omit<CrudConfig, 'search' | 'rowLabel'> & Partial<CrudConfig>): CrudConfig => ({
+  search: true,
+  filters: [ACTIVE_FILTER],
+  rowLabel: (r) => String(r.name),
+  ...config,
+})
+
+export const floor: CrudConfig[] = [
+  list({
+    key: 'sections',
+    path: '/sections',
+    title: 'Sections',
+    noun: 'Section',
+    endpoint: '/v1/sections',
+    columns: [code, name, { key: 'stage_type_label', header: 'Kind of work' }, status],
+    fields: [codeField, nameField, stageType, activeField],
+  }),
+  list({
+    key: 'lines',
+    path: '/lines',
+    title: 'Lines',
+    noun: 'Line',
+    endpoint: '/v1/lines',
+    filters: [{ name: 'section_id', label: 'Section', optionsFrom: sections }, ACTIVE_FILTER],
+    columns: [code, name, { key: 'section_name', header: 'Section' }, { key: 'operators', header: 'Operators' }, { key: 'helpers', header: 'Helpers' }, { key: 'machines_count', header: 'Machines' }, { key: 'workers', header: 'Capacity (workers)' }, status],
+    fields: [
+      codeField,
+      nameField,
+      { name: 'section_id', label: 'Section', type: 'select', required: true, optionsFrom: sections },
+      { name: 'operators', label: 'Operators', type: 'number', required: true, hint: 'Once machines are registered on the line, only as many operators as machines count.' },
+      { name: 'helpers', label: 'Helpers', type: 'number', initial: 0 },
+      activeField,
+    ],
+  }),
+  list({
+    key: 'machines',
+    path: '/machines',
+    title: 'Machines',
+    noun: 'Machine',
+    endpoint: '/v1/machines',
+    filters: [{ name: 'line_id', label: 'Line', optionsFrom: lines }, ACTIVE_FILTER],
+    columns: [code, name, { key: 'machine_type', header: 'Type', sortKey: 'machine_type' }, { key: 'line_code', header: 'Line' }, status],
+    fields: [codeField, nameField, { name: 'machine_type', label: 'Type', hint: 'For example single needle lockstitch.' }, { name: 'line_id', label: 'Line', type: 'select', optionsFrom: lines }, activeField],
+  }),
+  list({
+    key: 'operations',
+    path: '/operations',
+    title: 'Operations',
+    noun: 'Operation',
+    endpoint: '/v1/operations',
+    csv: true,
+    columns: [code, name, { key: 'stage_type', header: 'Kind of work' }, { key: 'machine_type', header: 'Machine type' }, { key: 'smv', header: 'Standard minutes', sortKey: 'smv' }, status],
+    fields: [codeField, nameField, stageType, { name: 'machine_type', label: 'Machine type' }, { name: 'smv', label: 'Standard minutes', type: 'number', required: true }, activeField],
+  }),
+]

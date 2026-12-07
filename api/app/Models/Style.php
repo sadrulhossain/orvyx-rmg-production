@@ -22,6 +22,12 @@ class Style extends Model
         return ['buyer_id' => 'integer', 'is_active' => 'boolean'];
     }
 
+    /** @return HasMany<OperationBreakdown, $this> */
+    public function operations(): HasMany
+    {
+        return $this->hasMany(OperationBreakdown::class);
+    }
+
     /** @return BelongsTo<Buyer, $this> */
     public function buyer(): BelongsTo
     {

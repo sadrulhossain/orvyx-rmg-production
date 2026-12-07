@@ -40,3 +40,12 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 013 - Attachments
 2026-12-07. One `documents` table serves styles and orders. Files live under `private/` on the uploads volume, so the existing volume and backup cover them; nginx answers 404 there and the only way in is the authenticated download. `UPLOADS_MAX_MB` defaults to 20 because tech packs are large; it also raises the image limit on the server.
+
+## 014 - Process templates and line loading
+2026-12-07. A client's template replaces the config default for a garment type; a stage can only follow stages listed above it. An order copies the template when it is planned. A line's capacity is operators (no more than its registered machines) plus helpers. Hourly target = floor(workers x 60 x efficiency / standard minutes of the stage), or typed when the style has none. Finishing day counts 8 hours a day and skips Fridays (`config/production.php`; to be confirmed with a factory). The cutting plan is the line loading of the cutting stage.
+
+## 015 - Cutting
+2026-12-07. A lay is one fabric and colour; bundles are its plies times the marker ratio, split by the plan's batch size and never mixing shade lots. Shade lots live on bundles, not on planned batches. The first cut puts the order in production. A cut can be reopened until something is recorded against its bundles. Fabric allowed = bill of materials x pieces cut, with wastage; used = rolls plus panel replacements.
+
+## 016 - QR codes
+2026-12-07. Bundle tickets use `qrcode-generator` (approved). The code is `<order number>#<bundle number>`, readable by eye and typed if a scanner fails.

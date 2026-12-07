@@ -28,6 +28,10 @@ class UpdateStyleRequest extends FormRequest
             if ($this->has('buyer_id') && (int) $this->input('buyer_id') !== $style->buyer_id && $style->orders()->exists()) {
                 $validator->errors()->add('buyer_id', 'The style has orders, so its buyer cannot change.');
             }
+
+            if ($this->has('garment_type') && $this->input('garment_type') !== $style->garment_type && $style->operations()->exists()) {
+                $validator->errors()->add('garment_type', 'The style has an operation breakdown, so its garment type cannot change.');
+            }
         }];
     }
 

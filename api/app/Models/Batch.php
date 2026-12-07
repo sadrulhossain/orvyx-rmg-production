@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['order_id', 'number', 'colour_id', 'size_id', 'quantity', 'shade_lot'])]
+#[Fillable(['order_id', 'number', 'colour_id', 'size_id', 'quantity'])]
 class Batch extends Model
 {
     use Auditable;

@@ -7,6 +7,7 @@ import { Modal } from '../components/ConfirmDialog'
 import { CrudForm, type Row } from '../components/CrudPage'
 import { IconButton } from '../components/IconButton'
 import { BomEditor } from '../components/orders/BomEditor'
+import { Breakdown } from '../components/orders/Breakdown'
 import { Documents } from '../components/orders/Documents'
 import { useReload } from '../components/orders/shared'
 import type { Style } from '../lib/orders'
@@ -48,6 +49,7 @@ export function StyleDetailPage() {
       </header>
 
       <BomEditor key={JSON.stringify(style.bom_lines)} endpoint={`/v1/styles/${style.id}`} lines={style.bom_lines} editable={editable} />
+      <Breakdown styleId={style.id} />
       <Documents endpoint={`/v1/styles/${style.id}`} documents={style.documents} editable={editable} />
 
       <Modal size="lg" open={editing} title="Edit style" onClose={() => setEditing(false)}>

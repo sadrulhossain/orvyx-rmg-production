@@ -88,6 +88,30 @@ class Order extends Model
         return $this->hasMany(Batch::class);
     }
 
+    /** @return HasMany<OrderStage, $this> */
+    public function stages(): HasMany
+    {
+        return $this->hasMany(OrderStage::class);
+    }
+
+    /** @return HasMany<LineAllocation, $this> */
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(LineAllocation::class);
+    }
+
+    /** @return HasMany<Lay, $this> */
+    public function lays(): HasMany
+    {
+        return $this->hasMany(Lay::class);
+    }
+
+    /** @return HasMany<Bundle, $this> */
+    public function bundles(): HasMany
+    {
+        return $this->hasMany(Bundle::class);
+    }
+
     /** Quantities, bill of materials and certifications can still change. */
     public function isEditable(): bool
     {

@@ -198,7 +198,7 @@ function Materials({ order, view }: { order: Order; view: PlanView }) {
 }
 
 interface BatchPage {
-  data: { number: number; colour: string; size: string; quantity: number; shade_lot: string | null }[]
+  data: { number: number; colour: string; size: string; quantity: number }[]
   meta: { current_page: number; last_page: number; total: number }
 }
 
@@ -217,7 +217,7 @@ function Batches({ orderId }: { orderId: number }) {
       <table className="w-full">
         <thead>
           <tr>
-            {['Batch', 'Colour', 'Size', 'Pieces', 'Shade lot'].map((h) => (
+            {['Batch', 'Colour', 'Size', 'Pieces'].map((h) => (
               <th key={h} className={th}>
                 {h}
               </th>
@@ -231,7 +231,6 @@ function Batches({ orderId }: { orderId: number }) {
               <td className={td}>{b.colour}</td>
               <td className={td}>{b.size}</td>
               <td className={td}>{b.quantity}</td>
-              <td className={td}>{b.shade_lot ?? '-'}</td>
             </tr>
           ))}
         </tbody>

@@ -13,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 /** The order plan: material requirements with wastage, and the batches the pieces travel in. */
 class OrderPlanner
 {
+    public function __construct(private readonly ProcessTemplates $templates) {}
+
     /**
      * Creates or rebuilds the plan and marks the order planned.
      *
@@ -38,6 +40,7 @@ class OrderPlanner
 
             SyncLines::sync($plan->materials(), $requirements, ['material_id']);
             $this->batches($order, $plan->batch_size);
+            $this->templates->copyTo($order);
 
             $order->update(['status' => 'planned']);
 
@@ -55,6 +58,10 @@ class OrderPlanner
                 throw ValidationException::withMessages(['order' => 'Only a planned order that has not started can be unplanned.']);
             }
 
+            // A planned order has no cut lays: the first cut puts it in production.
+            $order->lays->each->delete();
+            $order->allocations->each->delete();
+            $order->stages->each->delete();
             $order->batches()->delete();
             $order->plan?->delete();
             $order->update(['status' => 'confirmed']);

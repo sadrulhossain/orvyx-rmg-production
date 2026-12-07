@@ -27,6 +27,14 @@ return [
         ],
     ],
 
+    'lay' => [
+        'initial' => 'draft',
+        'states' => [
+            'draft' => ['label' => 'Planned', 'next' => ['cut']],
+            'cut' => ['label' => 'Cut', 'next' => ['draft']],
+        ],
+    ],
+
     'outsourced_job' => [
         'initial' => 'draft',
         'states' => [
