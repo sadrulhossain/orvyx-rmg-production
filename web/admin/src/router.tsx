@@ -6,6 +6,11 @@ import { AppShell } from './layout/AppShell'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
+import { CuttingListPage } from './pages/CuttingList'
+import { CuttingOrderPage } from './pages/CuttingOrder'
+import { LineLoadingPage } from './pages/LineLoading'
+import { ProcessTemplatesPage } from './pages/ProcessTemplates'
+import { TicketsPage } from './pages/Tickets'
 import { Home } from './pages/Home'
 import { OrderDetailPage } from './pages/OrderDetail'
 import { ShortagesPage } from './pages/Shortages'
@@ -22,6 +27,18 @@ export const router = createBrowserRouter([
   // Public: the OAuth redirect target and the post-logout page.
   { path: '/auth/callback', element: <Callback /> },
   { path: '/signed-out', element: <SignedOut /> },
+
+  // A print page: signed in, but without the app shell around it.
+  {
+    path: '/orders/:id/tickets',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cutting.view">
+          <TicketsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
 
   // Everything else needs a session; each page also needs its permission (403 otherwise).
   {
@@ -76,6 +93,38 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="material_readiness.view">
             <ShortagesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'process-templates',
+        element: (
+          <RequirePermission permission="process_templates.view">
+            <ProcessTemplatesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'line-loading',
+        element: (
+          <RequirePermission permission="line_loading.view">
+            <LineLoadingPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'cutting',
+        element: (
+          <RequirePermission permission="cutting.view">
+            <CuttingListPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'cutting/:id',
+        element: (
+          <RequirePermission permission="cutting.view">
+            <CuttingOrderPage />
           </RequirePermission>
         ),
       },

@@ -1,5 +1,6 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
+import { floor } from './floor'
 import { masterData } from './masterData'
 import { orderConfig, styleConfig } from './orders'
 
@@ -17,6 +18,7 @@ export function permissionOption(name: string) {
 export const modules: CrudConfig[] = [
   orderConfig,
   styleConfig,
+  ...floor,
   ...masterData,
   {
     key: 'users',

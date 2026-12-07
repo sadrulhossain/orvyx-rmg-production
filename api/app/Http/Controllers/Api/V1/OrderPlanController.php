@@ -55,7 +55,7 @@ class OrderPlanController extends Controller
 
         return response()->json([
             'data' => collect($page->items())->map(fn (Batch $b) => [
-                'number' => $b->number, 'colour' => $b->colour->name, 'size' => $b->size->code, 'quantity' => $b->quantity, 'shade_lot' => $b->shade_lot,
+                'number' => $b->number, 'colour' => $b->colour->name, 'size' => $b->size->code, 'quantity' => $b->quantity,
             ]),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ]);

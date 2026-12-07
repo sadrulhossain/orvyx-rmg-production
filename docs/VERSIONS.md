@@ -37,6 +37,6 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 
 ## Notes
 - JS dependencies are pinned exactly in each package.json or in the `catalog:` of pnpm-workspace.yaml. TypeScript stays on 5.9.3: openapi-typescript 7.13.0 needs 5.x.
-- Admin pins: react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @playwright/test 1.65.0 (image `mcr.microsoft.com/playwright:v1.65.0-noble`).
+- Admin pins: qrcode-generator 2.0.4 (MIT, no dependencies; bundle ticket QR codes, approved 2026-12-07), react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @playwright/test 1.65.0 (image `mcr.microsoft.com/playwright:v1.65.0-noble`).
 - 2026-12-07: laravel/framework 13.45.0 and Symfony 8.2.0 for the advisories of 2026-11-25; `composer audit` and `pnpm audit` clean.
 - Floors equal pins and are enforced by `node scripts/check-floors.mjs`.

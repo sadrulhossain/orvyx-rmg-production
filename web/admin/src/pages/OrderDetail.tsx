@@ -11,6 +11,7 @@ import { Documents } from '../components/orders/Documents'
 import { Packing } from '../components/orders/Packing'
 import { Plan } from '../components/orders/Plan'
 import { Quantities } from '../components/orders/Quantities'
+import { Stages } from '../components/orders/Stages'
 import { useCatalogs, useReload, useSave } from '../components/orders/shared'
 import { statusMoves, type Option, type Order } from '../lib/orders'
 import { orderConfig } from '../orders'
@@ -59,6 +60,11 @@ export function OrderDetailPage() {
           {order.notes && <p>{order.notes}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
+          {can('cutting.view') && ['planned', 'in_production'].includes(order.status) && (
+            <Link to={`/cutting/${order.id}`} className="btn btn-secondary">
+              Cutting
+            </Link>
+          )}
           {canUpdate && open && <IconButton showText variant="secondary" icon="pencil" label="Edit order" onClick={() => setEditing(true)} />}
           {statusMoves(catalogs, order.status, can).map((m) => (
             <IconButton key={m.value} showText variant={m.value === 'cancelled' ? 'secondary' : 'primary'} icon={m.value === 'cancelled' ? 'x' : 'check'} label={m.label} onClick={() => setMoving(m)} />
@@ -76,6 +82,7 @@ export function OrderDetailPage() {
       />
       <Packing key={`p${JSON.stringify(order.packing_rule)}`} order={order} editable={canUpdate && ['draft', 'confirmed', 'planned', 'in_production'].includes(order.status)} />
       {can('order_plans.view') && <Plan order={order} />}
+      <Stages order={order} />
       <Documents endpoint={`/v1/orders/${order.id}`} documents={order.documents} editable={canUpdate} />
 
       <Modal size="xl" open={editing} title="Edit order" onClose={() => setEditing(false)}>

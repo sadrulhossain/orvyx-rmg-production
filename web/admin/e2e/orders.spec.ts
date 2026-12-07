@@ -16,6 +16,8 @@ async function create(page: Page, button: string, fields: Record<string, string>
 
 // Leaves its records behind: a planned order cannot be deleted.
 test('order: style with materials, quantities, file, plan and shortage', async ({ page }) => {
+  // One long journey from a new buyer to printed bundle tickets.
+  test.setTimeout(300_000)
   test.skip(!email || !password, 'set E2E_EMAIL and E2E_PASSWORD')
   const run = `E2E${Date.now()}`
   const section = (name: string) => page.getByRole('region', { name })
@@ -76,4 +78,38 @@ test('order: style with materials, quantities, file, plan and shortage', async (
   await page.goto('/shortages')
   await page.getByRole('searchbox', { name: 'Search' }).fill(run)
   await expect(page.getByRole('row').filter({ hasText: run }).getByRole('cell', { name: '46.8 m' })).toBeVisible()
+
+  // Line loading with a typed target, then cutting down to printable tickets.
+  await page.goto('/sections')
+  await create(page, 'New section', { Code: run, Name: `Sewing ${run}` }, { 'Kind of work': 'Sewing' })
+  await page.goto('/lines')
+  await create(page, 'New line', { Code: run, Name: 'Browser test line', Operators: '20' }, { Section: `Sewing ${run}` })
+
+  await page.goto('/line-loading')
+  const load = section('Load an order')
+  await load.getByLabel('Order').selectOption({ label: `${run} (30 pcs, due 2030-04-01)` })
+  await load.getByLabel('Stage').selectOption({ label: 'Assembly' })
+  await load.getByLabel('Line').selectOption({ label: `${run} - Browser test line` })
+  await load.getByLabel('Target per hour').fill('10')
+  await load.getByRole('button', { name: 'Load' }).click()
+  await expect(section(`${run} - Browser test line`).getByRole('cell', { name: 'Assembly' })).toBeVisible()
+
+  await page.goto('/cutting')
+  await page.getByRole('link', { name: run, exact: true }).click()
+  await page.getByRole('button', { name: 'New lay' }).click()
+  const lay = page.getByRole('form', { name: 'New lay' })
+  await lay.getByLabel('Marker length').fill('1.5')
+  await lay.getByLabel('Marker M', { exact: true }).fill('1')
+  await lay.getByLabel('Roll number').fill('R1')
+  await lay.getByLabel('Shade lot').fill('A')
+  await lay.getByLabel('Plies').fill('30')
+  await lay.getByLabel('Fabric used').fill('45')
+  await lay.getByRole('button', { name: 'Save lay' }).click()
+  await page.getByRole('button', { name: 'Cut', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cut', exact: true }).click()
+  await expect(page.getByText('cut into 3 bundles')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click()
+  await expect(page.getByRole('img', { name: /^QR code/ })).toHaveCount(3)
+  await expect(page.getByRole('img', { name: `QR code ${run}#3` })).toBeVisible()
 })

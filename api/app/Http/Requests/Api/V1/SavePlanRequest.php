@@ -20,7 +20,7 @@ class SavePlanRequest extends FormRequest
      */
     public function rules(): array
     {
-        $by = 'before_or_equal:'.$this->route('order')->delivery_date->format('Y-m-d');
+        $by = 'before_or_equal:'.$this->route('order')?->delivery_date->format('Y-m-d');
 
         return [
             'batch_size' => ['required', 'integer', 'min:1', 'max:1000'],
