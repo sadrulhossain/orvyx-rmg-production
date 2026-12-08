@@ -31,6 +31,7 @@ class MeController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'is_superadmin' => $user->isSuperadmin(),
+                'is_station' => (bool) $user->getAttribute('is_station'),
                 'roles' => $user->getRoleNames()->sort()->values(),
                 'permissions' => $permissions,
             ],

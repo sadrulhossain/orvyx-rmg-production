@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AttributedToOperator;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'defect_code', 'severity', 'operation_id', 'operator_ref', 'quantity', 'action', 'reject_grade', 'work_date', 'hour', 'user_id'])]
 class DefectEntry extends Model
 {
-    use Auditable;
+    use AttributedToOperator, Auditable;
 
     /** @return array<string, string> */
     protected function casts(): array

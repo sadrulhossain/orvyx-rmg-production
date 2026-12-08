@@ -26,6 +26,7 @@ it('returns the user with roles and permissions', function () {
             'name' => $user->name,
             'email' => $user->email,
             'is_superadmin' => false,
+            'is_station' => false,
             'roles' => ['editor'],
             'permissions' => ['posts.edit', 'posts.view'],
         ]]);

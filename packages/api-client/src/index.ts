@@ -46,6 +46,8 @@ export interface ClientOptions {
   /** Bearer token for authenticated routes; called per request. */
   getToken?: () => string | null | undefined | Promise<string | null | undefined>
   fetch?: typeof fetch
+  /** Extra headers; called per request. */
+  getHeaders?: () => Record<string, string>
   /** Default `?lang=` for public reads (`/v1/public/*`). */
   lang?: string
   /**
@@ -92,7 +94,7 @@ export function createClient(options: ClientOptions) {
     }
     const url = options.baseUrl.replace(/\/+$/, '') + filled + (search.size ? `?${search}` : '')
 
-    const headers: Record<string, string> = { Accept: 'application/json' }
+    const headers: Record<string, string> = { Accept: 'application/json', ...options.getHeaders?.() }
     const token = await options.getToken?.()
     if (token) headers.Authorization = `Bearer ${token}`
 

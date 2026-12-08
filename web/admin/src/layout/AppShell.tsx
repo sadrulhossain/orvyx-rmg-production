@@ -5,6 +5,7 @@ import { useAuth } from '../auth/store'
 import { AlertBell } from '../components/AlertBell'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
+import { OperatorBar } from '../components/OperatorBar'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastHost } from '../components/Toast'
 import { useFavicon } from '../lib/branding'
@@ -244,6 +245,7 @@ export function AppShell() {
           </div>
         </header>
         <main className="min-w-0 flex-1 p-3 sm:p-6">
+          <OperatorBar />
           <Outlet />
         </main>
       </div>

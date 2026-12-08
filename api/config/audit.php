@@ -13,7 +13,7 @@
 
 return [
 
-    'redact' => ['password', 'remember_token', 'token', 'secret', 'api_key'],
+    'redact' => ['password', 'remember_token', 'token', 'secret', 'api_key', 'pin_hash'],
 
     'ignore' => ['updated_at', 'created_at', 'remember_token'],
 

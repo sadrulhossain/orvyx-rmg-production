@@ -13,7 +13,9 @@ import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
 import { LineStaffPage } from './pages/LineStaff'
 import { LivePage } from './pages/Live'
+import { OperatorsPage } from './pages/Operators'
 import { PlannerListPage } from './pages/PlannerList'
+import { ReportsPage } from './pages/Reports'
 import { WallPage } from './pages/Wall'
 import { OutsourcedPage } from './pages/Outsourced'
 import { PackingListPage } from './pages/PackingList'
@@ -241,6 +243,22 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="planner_list.view">
             <PlannerListPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'reports',
+        element: (
+          <RequirePermission permission="reports.view">
+            <ReportsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'operators',
+        element: (
+          <RequirePermission permission="operators.view">
+            <OperatorsPage />
           </RequirePermission>
         ),
       },

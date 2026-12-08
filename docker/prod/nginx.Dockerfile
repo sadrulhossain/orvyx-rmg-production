@@ -14,6 +14,8 @@ RUN pnpm install --frozen-lockfile --filter admin... --reporter=silent
 RUN cd web/admin && pnpm exec vite build
 
 FROM nginx:${NGINX_VERSION}-alpine
+# Alpine security fixes released after the base image was built.
+RUN apk upgrade --no-cache
 COPY --from=admin /app/web/admin/dist /usr/share/nginx/admin
 COPY docker/nginx/snippets /etc/nginx/snippets
 COPY docker/prod/nginx/templates /etc/nginx/templates

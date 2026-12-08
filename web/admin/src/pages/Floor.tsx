@@ -9,7 +9,7 @@ import { Section, td, th, useSave } from '../components/orders/shared'
 interface Day {
   targets: { order_number: string; stage: string; hourly_target: number }[]
   hours: { hour: number; order_number: string; stage: string; in: number; out: number; rejected: number; reworked: number }[]
-  entries: { id: number; hour: number; order_number: string; stage: string; bundle: number | null; in: number; out: number }[]
+  entries: { id: number; hour: number; order_number: string; stage: string; bundle: number | null; operator: string | null; in: number; out: number }[]
 }
 
 interface ProgressRow {
@@ -123,13 +123,14 @@ function LineDay({ lineId, date }: { lineId: string; date: string }) {
 
       {day.data.entries.length > 0 && (
         <Section title="Entries">
-          <Table head={['Hour', 'Order', 'Stage', 'Bundle', 'Received', 'Passed', '']}>
+          <Table head={['Hour', 'Order', 'Stage', 'Bundle', 'Operator', 'Received', 'Passed', '']}>
             {day.data.entries.map((e) => (
               <tr key={e.id} className="border-t border-line">
                 <td className={td}>{hourLabel(e.hour)}</td>
                 <td className={td}>{e.order_number}</td>
                 <td className={td}>{e.stage}</td>
                 <td className={td}>{e.bundle ?? '-'}</td>
+                <td className={td}>{e.operator ?? '-'}</td>
                 <td className={td}>{e.in}</td>
                 <td className={td}>{e.out}</td>
                 <td className={`${td} text-right`}>{can('floor_tracking.delete') && <IconButton variant="row-danger" icon="trash" label={`Remove entry ${e.id}`} disabled={remove.isPending} onClick={() => remove.mutate(e.id)} />}</td>

@@ -22,6 +22,8 @@ class ProductionModuleSeeder extends ModuleSeeder
     {
         return [
             ['title' => 'Live dashboard', 'permission' => 'analytics.view', 'path' => '/live', 'icon' => 'home', 'sort' => 1],
+            ['title' => 'Reports', 'permission' => 'reports.view', 'path' => '/reports', 'icon' => 'list', 'sort' => 30],
+            ['title' => 'Operators', 'permission' => 'operators.view', 'path' => '/operators', 'icon' => 'users', 'sort' => 31],
             ['title' => 'Planning', 'sort' => 20, 'children' => [
                 ['title' => 'Planner list', 'permission' => 'planner_list.view', 'path' => '/planner-list', 'icon' => 'check', 'sort' => 1],
                 ['title' => 'Line loading', 'permission' => 'line_loading.view', 'path' => '/line-loading', 'icon' => 'layers', 'sort' => 5],

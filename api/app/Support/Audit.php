@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AuditLog;
+use App\Models\Operator;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,7 +21,7 @@ final class Audit
 
         return AuditLog::query()->create([
             'user_id' => $actor?->getAuthIdentifier(),
-            'user_label' => $actor instanceof User ? $actor->email : null,
+            'user_label' => $actor instanceof User ? $actor->email.self::operator() : null,
             'event' => $event,
             'auditable_type' => $subject === null ? null : class_basename($subject),
             'auditable_id' => $subject?->getKey(),
@@ -53,6 +54,14 @@ final class Audit
         }
 
         return $values;
+    }
+
+    /** At a shared computer the log also names who gave the PIN. */
+    private static function operator(): string
+    {
+        $operator = request()->attributes->get('operator');
+
+        return $operator instanceof Operator ? " (operator {$operator->code})" : '';
     }
 
     private static function label(Model $subject): string
