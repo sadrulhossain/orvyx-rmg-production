@@ -76,6 +76,8 @@ export const settings: SingletonConfig = {
         { name: 'tagline', label: 'Tagline' },
         { name: 'currency', label: 'Currency code', hint: 'For example USD, EUR or BDT.' },
         { name: 'currency_symbol', label: 'Currency symbol', hint: 'Shown before amounts, for example $, € or ৳.' },
+        { name: 'timezone', label: 'Factory time zone', required: true, hint: 'Decides which day is today on the dashboards, for example Asia/Dhaka.' },
+        { name: 'alert_emails', label: 'Also send alerts by email', type: 'checkbox' },
       ],
     },
     {

@@ -2,6 +2,7 @@ import type { SVGProps } from 'react'
 
 /** 24px stroke icons (Lucide shapes, inlined: no icon dependency). Names match the `icon` column of the menu rows. */
 const PATHS: Record<string, string[]> = {
+  bell: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
   home: ['M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
   layers: ['m12 2 10 5-10 5L2 7z', 'm2 12 10 5 10-5', 'm2 17 10 5 10-5'],
   briefcase: ['M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2', 'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'],

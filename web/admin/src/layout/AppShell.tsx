@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { signOut } from '../auth/signOut'
 import { useAuth } from '../auth/store'
+import { AlertBell } from '../components/AlertBell'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -237,6 +238,7 @@ export function AppShell() {
             <Icon name="menu" className="size-5" />
           </button>
           <div className="ml-auto flex items-center gap-1">
+            <AlertBell />
             <ThemeToggle />
             <UserMenu />
           </div>

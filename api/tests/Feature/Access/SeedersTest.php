@@ -26,7 +26,8 @@ it('seeds roles, the dashboard module, the superadmin and the admin client', fun
         'merchandiser', 'planner', 'quality_inspector', 'superadmin', 'viewer',
     ]);
     expect(Role::findByName('admin', 'api')->hasPermissionTo('users.create'))->toBeTrue();
-    expect(Role::findByName('viewer', 'api')->permissions->pluck('name')->all())->toBe(['dashboard.view']);
+    // Read-only dashboards, of every line.
+    expect(Role::findByName('viewer', 'api')->permissions->pluck('name')->sort()->values()->all())->toBe(['analytics.view', 'dashboard.view', 'floor_tracking.all_lines']);
     expect(Menu::where('permission_name', 'dashboard.view')->exists())->toBeTrue();
     expect(Role::findByName('admin', 'api')->hasPermissionTo('dashboard.view'))->toBeTrue();
 

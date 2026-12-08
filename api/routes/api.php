@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AlertController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\CertificationController;
@@ -190,6 +192,13 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy']);
         Route::post('deliveries/{delivery}/returns', [DeliveryController::class, 'storeReturn']);
         Route::delete('buyer-returns/{return}', [DeliveryController::class, 'destroyReturn']);
+
+        // Live figures, the planner list and the user's alerts
+        Route::get('analytics', [AnalyticsController::class, 'index']);
+        Route::get('analytics/lines/{line}', [AnalyticsController::class, 'line']);
+        Route::get('planner-list', [AnalyticsController::class, 'plannerList']);
+        Route::get('alerts', [AlertController::class, 'index']);
+        Route::post('alerts/read', [AlertController::class, 'read']);
         // <make:module routes> new modules register their routes above this line
     });
 });

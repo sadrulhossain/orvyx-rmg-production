@@ -4,6 +4,95 @@
  */
 
 export interface paths {
+    "/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The user's latest alerts and how many are unread */
+        get: operations["alert.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all of the user's alerts read */
+        post: operations["alert.read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sections and lines on one day
+         * @description `date` defaults to today at the factory; `section_id` narrows to one section. Lines are limited to the
+         *     user's own unless they may see all.
+         */
+        get: operations["analytics.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/lines/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A line's output against target, hour by hour */
+        get: operations["analytics.line"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/planner-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the planner has to act on */
+        get: operations["analytics.plannerList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -2583,7 +2672,10 @@ export interface components {
             packing_rule?: {
                 method: string;
                 pieces_per_carton: number;
-                size_ratio: unknown[];
+                size_ratio: {
+                    size_id: number;
+                    quantity: number;
+                }[];
                 instructions: string | null;
             } | null;
             documents?: components["schemas"]["DocumentResource"][];
@@ -3032,6 +3124,8 @@ export interface components {
         UpdateSettingRequest: {
             site_name?: string;
             tagline?: string | null;
+            timezone?: string;
+            alert_emails?: boolean;
             currency?: string | null;
             currency_symbol?: string | null;
             address?: string | null;
@@ -3196,6 +3290,163 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "alert.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unread: number;
+                            alerts: {
+                                id: number;
+                                message: unknown;
+                                path: unknown;
+                                read: boolean;
+                                /** Format: date-time */
+                                created_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "alert.read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unread: number;
+                            alerts: {
+                                id: number;
+                                message: unknown;
+                                path: unknown;
+                                read: boolean;
+                                /** Format: date-time */
+                                created_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "analytics.index": {
+        parameters: {
+            query?: {
+                date?: string | null;
+                section_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            date: string;
+                            refresh_seconds: number;
+                            sections: string;
+                            bottlenecks: {
+                                order_id: string;
+                                order_number: string;
+                                stage: string;
+                                holding: number | string;
+                                ordered: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "analytics.line": {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path: {
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "analytics.plannerList": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
     "audit-logs.index": {
         parameters: {
             query?: {
@@ -7444,7 +7695,10 @@ export interface operations {
                                 method: string;
                                 method_label: string;
                                 pieces_per_carton: number;
-                                size_ratio: unknown[];
+                                size_ratio: {
+                                    size_id: number;
+                                    quantity: number;
+                                }[];
                                 instructions: string | null;
                             } | null;
                             colours: {
@@ -7540,7 +7794,10 @@ export interface operations {
                                 method: string;
                                 method_label: string;
                                 pieces_per_carton: number;
-                                size_ratio: unknown[];
+                                size_ratio: {
+                                    size_id: number;
+                                    quantity: number;
+                                }[];
                                 instructions: string | null;
                             } | null;
                             colours: {
@@ -7646,7 +7903,10 @@ export interface operations {
                                 method: string;
                                 method_label: string;
                                 pieces_per_carton: number;
-                                size_ratio: unknown[];
+                                size_ratio: {
+                                    size_id: number;
+                                    quantity: number;
+                                }[];
                                 instructions: string | null;
                             } | null;
                             colours: {
@@ -7727,7 +7987,10 @@ export interface operations {
                                 method: string;
                                 method_label: string;
                                 pieces_per_carton: number;
-                                size_ratio: unknown[];
+                                size_ratio: {
+                                    size_id: number;
+                                    quantity: number;
+                                }[];
                                 instructions: string | null;
                             } | null;
                             colours: {
