@@ -3229,6 +3229,269 @@
                 }
             }
         },
+        "/v1/packing-lists/{list}/delivery": {
+            "post": {
+                "operationId": "delivery.store",
+                "description": "Refused while the order has a final inspection that is pending or failed.",
+                "summary": "Dispatch a packing list",
+                "tags": [
+                    "Delivery"
+                ],
+                "parameters": [
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "description": "The list ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "delivery_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "destination": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "vehicle": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 60
+                                    },
+                                    "driver": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "delivery_date",
+                                    "destination"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/deliveries/{delivery}": {
+            "delete": {
+                "operationId": "delivery.destroy",
+                "summary": "Remove a delivery entered by mistake",
+                "tags": [
+                    "Delivery"
+                ],
+                "parameters": [
+                    {
+                        "name": "delivery",
+                        "in": "path",
+                        "required": true,
+                        "description": "The delivery ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/deliveries/{delivery}/returns": {
+            "post": {
+                "operationId": "delivery.storeReturn",
+                "summary": "Record pieces the buyer sent back",
+                "tags": [
+                    "Delivery"
+                ],
+                "parameters": [
+                    {
+                        "name": "delivery",
+                        "in": "path",
+                        "required": true,
+                        "description": "The delivery ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "return_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "return_date",
+                                    "quantity",
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/buyer-returns/{return}": {
+            "delete": {
+                "operationId": "delivery.destroyReturn",
+                "summary": "Remove a wrong return",
+                "tags": [
+                    "Delivery"
+                ],
+                "parameters": [
+                    {
+                        "name": "return",
+                        "in": "path",
+                        "required": true,
+                        "description": "The return ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/styles/{style}/documents": {
             "post": {
                 "operationId": "document.storeForStyle",
@@ -3547,17 +3810,11 @@
                                                 },
                                                 "actions": {
                                                     "type": "array",
-                                                    "items": {
-                                                        "type": "array",
-                                                        "items": {}
-                                                    }
+                                                    "items": {}
                                                 },
                                                 "reject_grades": {
                                                     "type": "array",
-                                                    "items": {
-                                                        "type": "array",
-                                                        "items": {}
-                                                    }
+                                                    "items": {}
                                                 }
                                             },
                                             "required": [
@@ -7337,7 +7594,7 @@
         "/v1/orders/{order}/status": {
             "patch": {
                 "operationId": "order.status",
-                "description": "Follows config/statuses.php. `planned` is set by saving the order plan; closing needs `orders.close`.",
+                "description": "Follows config/statuses.php. `planned` is set by saving the order plan, `packed` on the packing screen and\n`delivered` by the deliveries; closing needs `orders.close`.",
                 "summary": "Move the order to another status",
                 "tags": [
                     "Order"
@@ -8466,7 +8723,9 @@
                                                     },
                                                     "after": {
                                                         "type": "array",
-                                                        "items": {}
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
                                                     },
                                                     "rework_to": {
                                                         "type": [
@@ -8603,7 +8862,9 @@
                                                     },
                                                     "after": {
                                                         "type": "array",
-                                                        "items": {}
+                                                        "items": {
+                                                            "type": "string"
+                                                        }
                                                     },
                                                     "rework_to": {
                                                         "type": [
@@ -9051,6 +9312,1564 @@
                         "in": "path",
                         "required": true,
                         "description": "The job ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/packing/orders": {
+            "get": {
+                "operationId": "packing.orders",
+                "summary": "Orders being packed or shipped, the earliest delivery first",
+                "tags": [
+                    "Packing"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/cartons": {
+            "get": {
+                "operationId": "packing.show",
+                "summary": "An order's packing: its rule, packed against ordered, cartons, packing lists, deliveries and returns",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "style_code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "style_code"
+                                                    ]
+                                                },
+                                                "rule": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "method": {
+                                                            "type": "string"
+                                                        },
+                                                        "method_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "pieces_per_carton": {
+                                                            "type": "integer"
+                                                        },
+                                                        "size_ratio": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "instructions": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "method",
+                                                        "method_label",
+                                                        "pieces_per_carton",
+                                                        "size_ratio",
+                                                        "instructions"
+                                                    ]
+                                                },
+                                                "colours": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "sizes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    }
+                                                },
+                                                "counts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "colour_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "size_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            },
+                                                            "packed": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "colour_id",
+                                                            "size_id",
+                                                            "ordered",
+                                                            "packed"
+                                                        ]
+                                                    }
+                                                },
+                                                "packing_lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Line"
+                                                    }
+                                                },
+                                                "cartons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "follows_rule": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "contents": {
+                                                                "type": "string"
+                                                            },
+                                                            "packing_list_id": {}
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "pieces",
+                                                            "follows_rule",
+                                                            "contents",
+                                                            "packing_list_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "lists": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cartons": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "delivery_date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "destination": {},
+                                                                    "returns": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "return_date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "quantity": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "reason": {}
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "return_date",
+                                                                                "quantity",
+                                                                                "reason"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "delivery_date",
+                                                                    "destination",
+                                                                    "returns"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cartons",
+                                                            "pieces",
+                                                            "delivery"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "rule",
+                                                "colours",
+                                                "sizes",
+                                                "counts",
+                                                "packing_lines",
+                                                "cartons",
+                                                "lists"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "packing.store",
+                "description": "`count` cartons are made, each holding `lines`.",
+                "summary": "Pack cartons",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "line_id": {
+                                        "type": "integer"
+                                    },
+                                    "work_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "hour": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                    },
+                                    "count": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 100
+                                    },
+                                    "lines": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "colour_id": {
+                                                    "type": "integer"
+                                                },
+                                                "size_id": {
+                                                    "type": "integer"
+                                                },
+                                                "quantity": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 10000
+                                                }
+                                            },
+                                            "required": [
+                                                "colour_id",
+                                                "size_id",
+                                                "quantity"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 60
+                                    }
+                                },
+                                "required": [
+                                    "line_id",
+                                    "work_date",
+                                    "hour",
+                                    "count",
+                                    "lines"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "style_code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "style_code"
+                                                    ]
+                                                },
+                                                "rule": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "method": {
+                                                            "type": "string"
+                                                        },
+                                                        "method_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "pieces_per_carton": {
+                                                            "type": "integer"
+                                                        },
+                                                        "size_ratio": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "instructions": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "method",
+                                                        "method_label",
+                                                        "pieces_per_carton",
+                                                        "size_ratio",
+                                                        "instructions"
+                                                    ]
+                                                },
+                                                "colours": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "sizes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    }
+                                                },
+                                                "counts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "colour_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "size_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            },
+                                                            "packed": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "colour_id",
+                                                            "size_id",
+                                                            "ordered",
+                                                            "packed"
+                                                        ]
+                                                    }
+                                                },
+                                                "packing_lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Line"
+                                                    }
+                                                },
+                                                "cartons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "follows_rule": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "contents": {
+                                                                "type": "string"
+                                                            },
+                                                            "packing_list_id": {}
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "pieces",
+                                                            "follows_rule",
+                                                            "contents",
+                                                            "packing_list_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "lists": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cartons": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "delivery_date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "destination": {},
+                                                                    "returns": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "return_date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "quantity": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "reason": {}
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "return_date",
+                                                                                "quantity",
+                                                                                "reason"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "delivery_date",
+                                                                    "destination",
+                                                                    "returns"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cartons",
+                                                            "pieces",
+                                                            "delivery"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "rule",
+                                                "colours",
+                                                "sizes",
+                                                "counts",
+                                                "packing_lines",
+                                                "cartons",
+                                                "lists"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/cartons/{carton}": {
+            "delete": {
+                "operationId": "packing.destroy",
+                "summary": "Remove a wrong carton that is on no list",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "carton",
+                        "in": "path",
+                        "required": true,
+                        "description": "The carton ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/packed": {
+            "post": {
+                "operationId": "packing.close",
+                "summary": "Mark the order packed",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "style_code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "style_code"
+                                                    ]
+                                                },
+                                                "rule": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "method": {
+                                                            "type": "string"
+                                                        },
+                                                        "method_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "pieces_per_carton": {
+                                                            "type": "integer"
+                                                        },
+                                                        "size_ratio": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "instructions": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "method",
+                                                        "method_label",
+                                                        "pieces_per_carton",
+                                                        "size_ratio",
+                                                        "instructions"
+                                                    ]
+                                                },
+                                                "colours": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "sizes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    }
+                                                },
+                                                "counts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "colour_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "size_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            },
+                                                            "packed": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "colour_id",
+                                                            "size_id",
+                                                            "ordered",
+                                                            "packed"
+                                                        ]
+                                                    }
+                                                },
+                                                "packing_lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Line"
+                                                    }
+                                                },
+                                                "cartons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "follows_rule": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "contents": {
+                                                                "type": "string"
+                                                            },
+                                                            "packing_list_id": {}
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "pieces",
+                                                            "follows_rule",
+                                                            "contents",
+                                                            "packing_list_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "lists": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cartons": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "delivery_date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "destination": {},
+                                                                    "returns": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "return_date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "quantity": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "reason": {}
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "return_date",
+                                                                                "quantity",
+                                                                                "reason"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "delivery_date",
+                                                                    "destination",
+                                                                    "returns"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cartons",
+                                                            "pieces",
+                                                            "delivery"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "rule",
+                                                "colours",
+                                                "sizes",
+                                                "counts",
+                                                "packing_lines",
+                                                "cartons",
+                                                "lists"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "packing.reopen",
+                "summary": "Take a packed order back into production",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "style_code": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "number",
+                                                        "status",
+                                                        "style_code"
+                                                    ]
+                                                },
+                                                "rule": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "method": {
+                                                            "type": "string"
+                                                        },
+                                                        "method_label": {
+                                                            "type": "string"
+                                                        },
+                                                        "pieces_per_carton": {
+                                                            "type": "integer"
+                                                        },
+                                                        "size_ratio": {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        "instructions": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "method",
+                                                        "method_label",
+                                                        "pieces_per_carton",
+                                                        "size_ratio",
+                                                        "instructions"
+                                                    ]
+                                                },
+                                                "colours": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "sizes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code"
+                                                        ]
+                                                    }
+                                                },
+                                                "counts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "colour_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "size_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            },
+                                                            "packed": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "colour_id",
+                                                            "size_id",
+                                                            "ordered",
+                                                            "packed"
+                                                        ]
+                                                    }
+                                                },
+                                                "packing_lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Line"
+                                                    }
+                                                },
+                                                "cartons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "follows_rule": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "contents": {
+                                                                "type": "string"
+                                                            },
+                                                            "packing_list_id": {}
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "pieces",
+                                                            "follows_rule",
+                                                            "contents",
+                                                            "packing_list_id"
+                                                        ]
+                                                    }
+                                                },
+                                                "lists": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cartons": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "delivery": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "delivery_date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "destination": {},
+                                                                    "returns": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "id": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "return_date": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "quantity": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "reason": {}
+                                                                            },
+                                                                            "required": [
+                                                                                "id",
+                                                                                "return_date",
+                                                                                "quantity",
+                                                                                "reason"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "delivery_date",
+                                                                    "destination",
+                                                                    "returns"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "cartons",
+                                                            "pieces",
+                                                            "delivery"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order",
+                                                "rule",
+                                                "colours",
+                                                "sizes",
+                                                "counts",
+                                                "packing_lines",
+                                                "cartons",
+                                                "lists"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/packing-lists": {
+            "post": {
+                "operationId": "packing.storeList",
+                "description": "Takes the unlisted cartons, all of them or those numbered `from` to `to`.",
+                "summary": "Make a packing list",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "from": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1
+                                    },
+                                    "to": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/packing-lists/{list}": {
+            "get": {
+                "operationId": "packing.document",
+                "summary": "A packing list with its cartons and delivery, as printed",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "description": "The list ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "number": {
+                                                    "type": "string"
+                                                },
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_number": {
+                                                    "type": "string"
+                                                },
+                                                "buyer_po": {},
+                                                "buyer_name": {},
+                                                "style_code": {
+                                                    "type": "string"
+                                                },
+                                                "notes": {},
+                                                "pieces": {
+                                                    "type": "integer"
+                                                },
+                                                "cartons": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "integer"
+                                                            },
+                                                            "pieces": {
+                                                                "type": "integer"
+                                                            },
+                                                            "follows_rule": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "contents": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "pieces",
+                                                            "follows_rule",
+                                                            "contents"
+                                                        ]
+                                                    }
+                                                },
+                                                "delivery": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "number": {
+                                                            "type": "string"
+                                                        },
+                                                        "delivery_date": {
+                                                            "type": "string"
+                                                        },
+                                                        "destination": {},
+                                                        "vehicle": {},
+                                                        "driver": {},
+                                                        "notes": {}
+                                                    },
+                                                    "required": [
+                                                        "number",
+                                                        "delivery_date",
+                                                        "destination",
+                                                        "vehicle",
+                                                        "driver",
+                                                        "notes"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "number",
+                                                "order_id",
+                                                "order_number",
+                                                "buyer_po",
+                                                "buyer_name",
+                                                "style_code",
+                                                "notes",
+                                                "pieces",
+                                                "cartons",
+                                                "delivery"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "packing.destroyList",
+                "summary": "Delete a packing list that has not left",
+                "tags": [
+                    "Packing"
+                ],
+                "parameters": [
+                    {
+                        "name": "list",
+                        "in": "path",
+                        "required": true,
+                        "description": "The list ID",
                         "schema": {
                             "type": "integer"
                         }

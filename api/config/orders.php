@@ -33,4 +33,7 @@ return [
 
     'max_batches' => 20_000,
 
+    /* How far above the ordered quantity a colour and size may be packed. */
+    'over_packing_percent' => 0,
+
 ];

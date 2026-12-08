@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ColourController;
 use App\Http\Controllers\Api\V1\CuttingController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DefectCodeController;
+use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FloorController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderPlanController;
 use App\Http\Controllers\Api\V1\OrderStageController;
 use App\Http\Controllers\Api\V1\OutsourcedJobController;
+use App\Http\Controllers\Api\V1\PackingController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProcessTemplateController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -173,6 +175,21 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('inspections/{inspection}', [InspectionController::class, 'destroy']);
         Route::get('line-staff', [LineStaffController::class, 'index']);
         Route::put('line-staff/{line}', [LineStaffController::class, 'update']);
+
+        // Packing and delivery
+        Route::get('packing/orders', [PackingController::class, 'orders']);
+        Route::get('orders/{order}/cartons', [PackingController::class, 'show']);
+        Route::post('orders/{order}/cartons', [PackingController::class, 'store']);
+        Route::delete('cartons/{carton}', [PackingController::class, 'destroy']);
+        Route::post('orders/{order}/packed', [PackingController::class, 'close']);
+        Route::delete('orders/{order}/packed', [PackingController::class, 'reopen']);
+        Route::post('orders/{order}/packing-lists', [PackingController::class, 'storeList']);
+        Route::get('packing-lists/{list}', [PackingController::class, 'document']);
+        Route::delete('packing-lists/{list}', [PackingController::class, 'destroyList']);
+        Route::post('packing-lists/{list}/delivery', [DeliveryController::class, 'store']);
+        Route::delete('deliveries/{delivery}', [DeliveryController::class, 'destroy']);
+        Route::post('deliveries/{delivery}/returns', [DeliveryController::class, 'storeReturn']);
+        Route::delete('buyer-returns/{return}', [DeliveryController::class, 'destroyReturn']);
         // <make:module routes> new modules register their routes above this line
     });
 });

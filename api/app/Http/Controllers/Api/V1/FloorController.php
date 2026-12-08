@@ -98,7 +98,7 @@ class FloorController extends Controller
                 ]),
             // Counts made by quality are removed from the quality screen.
             'entries' => StageCount::query()->with(['order', 'bundle'])->where('line_id', $line)->where('work_date', $data['date'])
-                ->whereNull('defect_entry_id')->orderByDesc('id')->limit(200)->get()
+                ->whereNull('defect_entry_id')->whereNull('carton_id')->orderByDesc('id')->limit(200)->get()
                 ->map(fn (StageCount $c) => [
                     'id' => $c->id,
                     'hour' => $c->hour,
@@ -171,6 +171,10 @@ class FloorController extends Controller
                 throw ValidationException::withMessages(['stage_key' => 'Cutting is counted from the lays that are cut.']);
             }
 
+            if ($stage->type === 'packing') {
+                throw ValidationException::withMessages(['stage_key' => 'Packing is counted from the cartons.']);
+            }
+
             if ($stage->outsourced) {
                 throw ValidationException::withMessages(['stage_key' => 'This stage is done outside; use outsourced work.']);
             }
@@ -206,8 +210,8 @@ class FloorController extends Controller
         Gate::authorize('floor_tracking.delete');
         LineScope::require($request->user(), $count->line_id);
 
-        if ($count->getAttribute('defect_entry_id') !== null || $count->getAttribute('outsourced_job_id') !== null) {
-            throw ValidationException::withMessages(['count' => 'Remove the defect entry or outsourced job that made this count.']);
+        if ($count->getAttribute('defect_entry_id') !== null || $count->getAttribute('outsourced_job_id') !== null || $count->getAttribute('carton_id') !== null) {
+            throw ValidationException::withMessages(['count' => 'Remove the defect entry, outsourced job or carton that made this count.']);
         }
 
         $this->floor->onOrder($count->order_id, fn () => $this->floor->remove($count));
