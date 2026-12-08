@@ -2,9 +2,22 @@
 
 namespace Database\Seeders;
 
-/** Floor setup, line loading and cutting. */
+use App\Models\DefectCode;
+
+/** Floor setup, line loading, cutting, floor tracking and quality. Standard defect codes are added when missing. */
 class ProductionModuleSeeder extends ModuleSeeder
 {
+    public function run(): void
+    {
+        parent::run();
+
+        foreach (config('defect_codes.defaults') as $code => $default) {
+            DefectCode::query()->firstOrCreate(compact('code'), [
+                'name' => $default['label'], 'category' => $default['category'], 'severity' => $default['severity'],
+            ]);
+        }
+    }
+
     protected function menus(): array
     {
         return [
@@ -13,6 +26,10 @@ class ProductionModuleSeeder extends ModuleSeeder
             ]],
             ['title' => 'Production', 'sort' => 25, 'children' => [
                 ['title' => 'Cutting', 'permission' => 'cutting.view', 'path' => '/cutting', 'icon' => 'briefcase', 'sort' => 10],
+                ['title' => 'Floor tracking', 'permission' => 'floor_tracking.view', 'path' => '/floor', 'icon' => 'list', 'sort' => 20],
+                ['title' => 'Outsourced work', 'permission' => 'outsourced_jobs.view', 'path' => '/outsourced', 'icon' => 'globe', 'sort' => 30],
+                ['title' => 'Quality', 'permission' => 'quality.view', 'path' => '/quality', 'icon' => 'shield', 'sort' => 40],
+                ['title' => 'Final inspections', 'permission' => 'inspections.view', 'path' => '/inspections', 'icon' => 'check', 'sort' => 50],
             ]],
             ['title' => 'Floor setup', 'sort' => 28, 'children' => [
                 ['title' => 'Sections', 'permission' => 'sections.view', 'path' => '/sections', 'icon' => 'folder', 'sort' => 10],
@@ -20,6 +37,8 @@ class ProductionModuleSeeder extends ModuleSeeder
                 ['title' => 'Machines', 'permission' => 'machines.view', 'path' => '/machines', 'icon' => 'settings', 'sort' => 30],
                 ['title' => 'Operations', 'permission' => 'operations.view', 'path' => '/operations', 'icon' => 'check', 'sort' => 40],
                 ['title' => 'Process templates', 'permission' => 'process_templates.view', 'path' => '/process-templates', 'icon' => 'globe', 'sort' => 50],
+                ['title' => 'Defect codes', 'permission' => 'defect_codes.view', 'path' => '/defect-codes', 'icon' => 'list', 'sort' => 60],
+                ['title' => 'Line staff', 'permission' => 'line_staff.view', 'path' => '/line-staff', 'icon' => 'folder', 'sort' => 70],
             ]],
         ];
     }

@@ -12,6 +12,16 @@
 
 return [
 
+    'categories' => [
+        'sewing' => 'Sewing',
+        'fabric' => 'Fabric',
+        'measurement' => 'Measurement',
+        'decoration' => 'Print and embroidery',
+        'finishing' => 'Finishing',
+        'trim' => 'Trims',
+        'safety' => 'Safety',
+    ],
+
     'severities' => [
         'minor' => 'Minor',
         'major' => 'Major',

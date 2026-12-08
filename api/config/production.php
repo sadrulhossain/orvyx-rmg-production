@@ -18,6 +18,13 @@ return [
     'weekly_holidays' => [5],
     'default_efficiency_percent' => 60,
 
+    /* What happens to a faulty piece. */
+    'defect_actions' => [
+        'repaired' => 'Repaired on the spot',
+        'rework' => 'Send for rework',
+        'rejected' => 'Reject',
+    ],
+
     /* Dashboards poll the hourly aggregates at this interval. */
     'dashboard_refresh_seconds' => 30,
 

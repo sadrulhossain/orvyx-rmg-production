@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 /** Cutting a lay turns its plies into numbered bundles of one size and one shade lot. */
 class Cutting
 {
-    public function __construct(private readonly ProcessTemplates $templates) {}
+    public function __construct(private readonly ProcessTemplates $templates, private readonly FloorTracking $floor) {}
 
     /** Records the lay as cut and makes its bundles. The first cut puts the order in production. */
     public function cut(Lay $lay): void
@@ -76,13 +76,17 @@ class Cutting
                 throw ValidationException::withMessages(['lay' => 'This lay is not cut.']);
             }
 
-            if (DB::table('bundle_events')->whereIn('bundle_id', $lay->bundles()->select('id'))->exists()) {
+            $used = fn (string $table) => DB::table($table)->whereIn('bundle_id', $lay->bundles()->select('id'))->exists();
+
+            if ($used('bundle_events') || $used('stage_counts') || $used('defect_entries')) {
                 throw ValidationException::withMessages(['lay' => 'Work is already recorded against these bundles.']);
             }
 
             Audit::record('bundles_removed', $lay, ['bundles' => $lay->bundles()->count()], []);
             $lay->bundles()->delete();
             $lay->update(['status' => 'draft']);
+            // Later stages may already count on these pieces.
+            $this->floor->check($order);
         });
     }
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreOperationRequest;
 use App\Http\Requests\Api\V1\UpdateOperationRequest;
 use App\Http\Resources\Api\V1\OperationResource;
+use App\Models\DefectEntry;
 use App\Models\Operation;
 use App\Support\ListQuery;
 use Illuminate\Http\Request;
@@ -68,6 +69,10 @@ class OperationController extends Controller
 
         if ($operation->breakdowns()->exists()) {
             throw ValidationException::withMessages(['operation' => 'Cannot delete: style operation breakdowns use it. Set it inactive instead.']);
+        }
+
+        if (DefectEntry::query()->where('operation_id', $operation->id)->exists()) {
+            throw ValidationException::withMessages(['operation' => 'Cannot delete: defects name it. Set it inactive instead.']);
         }
 
         $operation->delete();

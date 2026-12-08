@@ -8,7 +8,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP1 | Master data (buyers, materials and categories, sizes, colours, units, certifications) and CSV import | `feature/phase-rp1-master-data` |
 | [x] | RP2 | Orders, styles, bills of materials, tech pack files, order plan, material readiness | `feature/phase-rp2-orders-order-plan` |
 | [x] | RP3 | Process templates, sections, lines, planning and line loading, cutting | `feature/phase-rp3-planning-cutting` |
-| [ ] | RP4 | Floor tracking and quality | `feature/phase-rp4-floor-tracking-quality` |
+| [x] | RP4 | Floor tracking and quality | `feature/phase-rp4-floor-tracking-quality` |
 | [ ] | RP5 | Finishing, packing, delivery | `feature/phase-rp5-finishing-packing-delivery` |
 | [ ] | RP6 | Live analytics, wall board, planner list | `feature/phase-rp6-live-analytics` |
 | [ ] | RP7 | Reports, bundle tickets, station PINs, hardening, demo data, docs | `feature/phase-rp7-reports-release` |

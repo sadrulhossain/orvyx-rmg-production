@@ -8,7 +8,12 @@ import { AuditLogPage } from './pages/AuditLog'
 import { Callback, SignedOut } from './pages/auth'
 import { CuttingListPage } from './pages/CuttingList'
 import { CuttingOrderPage } from './pages/CuttingOrder'
+import { FloorPage } from './pages/Floor'
+import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
+import { LineStaffPage } from './pages/LineStaff'
+import { OutsourcedPage } from './pages/Outsourced'
+import { QualityPage } from './pages/Quality'
 import { ProcessTemplatesPage } from './pages/ProcessTemplates'
 import { TicketsPage } from './pages/Tickets'
 import { Home } from './pages/Home'
@@ -125,6 +130,46 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="cutting.view">
             <CuttingOrderPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'floor',
+        element: (
+          <RequirePermission permission="floor_tracking.view">
+            <FloorPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'quality',
+        element: (
+          <RequirePermission permission="quality.view">
+            <QualityPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'outsourced',
+        element: (
+          <RequirePermission permission="outsourced_jobs.view">
+            <OutsourcedPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'inspections',
+        element: (
+          <RequirePermission permission="inspections.view">
+            <InspectionsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'line-staff',
+        element: (
+          <RequirePermission permission="line_staff.view">
+            <LineStaffPage />
           </RequirePermission>
         ),
       },

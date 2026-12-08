@@ -396,6 +396,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/defect-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List defect codes
+         * @description `search`, `sort` (prefix `-` to reverse), filters `is_active`, and `all=1` to skip paging.
+         */
+        get: operations["defect-codes.index"];
+        put?: never;
+        /** Create a defect code */
+        post: operations["defect-codes.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/defect-codes/{defectCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a defect code */
+        get: operations["defect-codes.show"];
+        /** Update a defect code */
+        put: operations["defect-codes.update"];
+        post?: never;
+        /** Delete a defect code */
+        delete: operations["defect-codes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/styles/{style}/documents": {
         parameters: {
             query?: never;
@@ -464,6 +504,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/floor/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the floor screens choose from: the user's lines, open orders with their stages, and defect lists */
+        get: operations["floor.options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/floor/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A line's day: targets, output hour by hour and the entries behind it */
+        get: operations["floor.hours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/floor/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders in production, the earliest delivery first */
+        get: operations["floor.orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An order's counts, work in progress and waiting pieces, stage by stage */
+        get: operations["floor.progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/floor/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record pieces received and passed by a stage on a line
+         * @description `bundle_code` (as on the ticket) ties the count to a bundle.
+         */
+        post: operations["floor.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/floor/counts/{count}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a wrong count */
+        delete: operations["floor.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -479,6 +624,75 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest final inspections */
+        get: operations["inspection.index"];
+        put?: never;
+        /** Open a final inspection of a lot */
+        post: operations["inspection.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the defective pieces found: within the limit passes, above it fails */
+        post: operations["inspection.result"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inspect a failed lot again */
+        post: operations["inspection.reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an inspection that has no result */
+        delete: operations["inspection.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -558,6 +772,40 @@ export interface paths {
         post?: never;
         /** Take an allocation off the line */
         delete: operations["lineAllocation.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every line with the users who work on it, and the users to choose from */
+        get: operations["lineStaff.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-staff/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set who works on a line */
+        put: operations["lineStaff.update"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1248,6 +1496,75 @@ export interface paths {
         patch: operations["orderStage.update"];
         trace?: never;
     };
+    "/v1/outsourced-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest outsourced jobs, unfinished ones first */
+        get: operations["outsourcedJob.index"];
+        put?: never;
+        /** Add a job for a stage that is done outside */
+        post: operations["outsourcedJob.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/outsourced-jobs/{job}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the pieces out */
+        post: operations["outsourcedJob.send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/outsourced-jobs/{job}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive pieces back, good and rejected */
+        post: operations["outsourcedJob.receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/outsourced-jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a job entered by mistake, with what was counted from it */
+        delete: operations["outsourcedJob.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/permissions": {
         parameters: {
             query?: never;
@@ -1302,6 +1619,77 @@ export interface paths {
         post?: never;
         /** Go back to the standard template */
         delete: operations["processTemplate.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A day's defect entries and all open rework, on the user's lines */
+        get: operations["quality.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/defects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a defect and what happens to the pieces */
+        post: operations["quality.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quality/defects/{entry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a wrong defect entry with its rework and counts */
+        delete: operations["quality.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/rework-jobs/{job}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record how rework came back
+         * @description `parts` lists any parts replaced to save the garments.
+         */
+        post: operations["quality.result"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1856,6 +2244,30 @@ export interface components {
             hex: string | null;
             is_active: boolean;
         };
+        /** DefectCode */
+        DefectCode: {
+            id: number;
+            code: string;
+            name: string;
+            category: string;
+            severity: string;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** DefectCodeResource */
+        DefectCodeResource: {
+            id: number;
+            code: string;
+            name: string;
+            category: string;
+            category_label: string;
+            severity: string;
+            severity_label: string;
+            is_active: boolean;
+        };
         /** DocumentResource */
         DocumentResource: {
             id: number;
@@ -1937,6 +2349,20 @@ export interface components {
             permission_name: string | null;
             sort: number;
             active: boolean;
+        };
+        /** Operation */
+        Operation: {
+            id: number;
+            code: string;
+            name: string;
+            stage_type: string;
+            machine_type: string | null;
+            smv: string;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** OperationResource */
         OperationResource: {
@@ -2129,6 +2555,16 @@ export interface components {
             hex?: string | null;
             is_active?: boolean;
         };
+        /** StoreDefectCodeRequest */
+        StoreDefectCodeRequest: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            category: "sewing" | "fabric" | "measurement" | "decoration" | "finishing" | "trim" | "safety";
+            /** @enum {string} */
+            severity: "minor" | "major" | "critical";
+            is_active?: boolean;
+        };
         /** StoreDocumentRequest */
         StoreDocumentRequest: {
             /** @enum {string} */
@@ -2319,6 +2755,15 @@ export interface components {
             hex?: string | null;
             is_active?: boolean;
         };
+        /** UpdateDefectCodeRequest */
+        UpdateDefectCodeRequest: {
+            name?: string;
+            /** @enum {string} */
+            category?: "sewing" | "fabric" | "measurement" | "decoration" | "finishing" | "trim" | "safety";
+            /** @enum {string} */
+            severity?: "minor" | "major" | "critical";
+            is_active?: boolean;
+        };
         /** UpdateLineRequest */
         UpdateLineRequest: {
             code?: string;
@@ -2476,6 +2921,20 @@ export interface components {
         UpdateUserStatusRequest: {
             /** @enum {string} */
             status: "active" | "suspended";
+        };
+        /** User */
+        User: {
+            id: number;
+            name: string;
+            email: string;
+            /** Format: date-time */
+            email_verified_at: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            /** Format: date-time */
+            suspended_at: string | null;
         };
         /** UserResource */
         UserResource: {
@@ -3747,6 +4206,144 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "defect-codes.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `DefectCodeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DefectCodeResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "defect-codes.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDefectCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description `DefectCodeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DefectCodeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "defect-codes.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The defect code ID */
+                defectCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `DefectCodeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DefectCodeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "defect-codes.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The defect code ID */
+                defectCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateDefectCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description `DefectCodeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DefectCodeResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "defect-codes.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The defect code ID */
+                defectCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "document.storeForStyle": {
         parameters: {
             query?: never;
@@ -3863,6 +4460,247 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "floor.options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: {
+                                id: number;
+                                code: string;
+                                name: string;
+                                stage_type: string;
+                            }[];
+                            orders: {
+                                id: number;
+                                number: string;
+                                style_code: string;
+                                stages: {
+                                    key: string;
+                                    label: string;
+                                    type: string;
+                                    outsourced: boolean;
+                                }[];
+                            }[];
+                            defect_codes: components["schemas"]["DefectCode"][];
+                            operations: components["schemas"]["Operation"][];
+                            actions: unknown[][];
+                            reject_grades: unknown[][];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "floor.hours": {
+        parameters: {
+            query: {
+                line_id: number;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            targets: {
+                                order_number: string;
+                                stage: string;
+                                hourly_target: number;
+                            }[];
+                            hours: {
+                                hour: number;
+                                order_number: string;
+                                stage: string;
+                                in: number;
+                                out: number;
+                                rejected: number;
+                                reworked: number;
+                            }[];
+                            /** @description Counts made by quality are removed from the quality screen. */
+                            entries: {
+                                id: number;
+                                hour: number;
+                                order_number: string;
+                                stage: string;
+                                bundle: number | null;
+                                in: number;
+                                out: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "floor.orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "floor.progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            key: string;
+                            label: string;
+                            type: string;
+                            outsourced: string;
+                            in: number;
+                            out: number;
+                            rejected: number;
+                            reworked: number;
+                            in_rework: number;
+                            wip: number;
+                            /** @description Null for a first stage: nothing in the system limits what it may take. */
+                            waiting: null | number;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "floor.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    line_id: number;
+                    order_id: number;
+                    stage_key: string;
+                    /**
+                     * Format: date
+                     * @description The server keeps UTC, so a factory ahead of it may already be on the next day.
+                     */
+                    work_date: string;
+                    hour: number;
+                    bundle_code?: string | null;
+                    quantity_in?: number | null;
+                    quantity_out?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "floor.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The count ID */
+                count: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.health": {
         parameters: {
             query?: never;
@@ -3880,6 +4718,172 @@ export interface operations {
                     "application/json": string;
                 };
             };
+        };
+    };
+    "inspection.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_number: string;
+                            inspection_date: string;
+                            lot_quantity: number;
+                            sample_size: number;
+                            accept_limit: number;
+                            defective: number | null;
+                            status: string;
+                            status_label: string;
+                            notes: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "inspection.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    /** Format: date */
+                    inspection_date: string;
+                    lot_quantity: number;
+                    sample_size: number;
+                    accept_limit: number;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inspection.result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    defective: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {string} */
+                            status: "passed" | "failed";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inspection.reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @constant */
+                            status: "pending";
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inspection.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "lines.index": {
@@ -4128,6 +5132,79 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineStaff.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: {
+                                id: number;
+                                code: string;
+                                name: string;
+                                user_ids: string | string[];
+                            }[];
+                            users: components["schemas"]["User"][];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "lineStaff.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    user_ids: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            lines: {
+                                id: number;
+                                code: string;
+                                name: string;
+                                user_ids: string | string[];
+                            }[];
+                            users: components["schemas"]["User"][];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.locales": {
@@ -5490,6 +6567,8 @@ export interface operations {
                             garment_types: unknown[];
                             order_statuses: unknown[];
                             stage_types: unknown[];
+                            defect_categories: unknown[];
+                            defect_severities: unknown[];
                             packing_methods: unknown[];
                             document_kinds: unknown[];
                             max_upload_mb: string;
@@ -5827,6 +6906,181 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "outsourcedJob.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_number: string;
+                            stage: string;
+                            vendor: string;
+                            quantity: number;
+                            received: number;
+                            rejected: number;
+                            status: string;
+                            status_label: string;
+                            sent_date: string | null;
+                            due_date: string | null;
+                            notes: string | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "outsourcedJob.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    stage_key: string;
+                    vendor: string;
+                    quantity: number;
+                    /** Format: date */
+                    due_date?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "outsourcedJob.send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ID */
+                job: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "outsourcedJob.receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ID */
+                job: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    received: number;
+                    rejected?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "outsourcedJob.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ID */
+                job: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.permission": {
         parameters: {
             query?: never;
@@ -5939,6 +7193,173 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "quality.index": {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            entries: {
+                                id: number;
+                                hour: number;
+                                order_number: string;
+                                stage: string;
+                                line_code: string;
+                                bundle: number | null;
+                                defect: unknown;
+                                severity: string;
+                                operator_ref: unknown;
+                                quantity: number;
+                                action: string;
+                                reject_grade: unknown;
+                            }[];
+                            rework: {
+                                id: number;
+                                order_number: string;
+                                line_code: string;
+                                found_at: unknown;
+                                send_to: unknown;
+                                defect: unknown;
+                                operator_ref: unknown;
+                                quantity: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quality.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    line_id: number;
+                    order_id: number;
+                    stage_key: string;
+                    /** Format: date */
+                    work_date: string;
+                    hour: number;
+                    bundle_code?: string | null;
+                    defect_code: string;
+                    operation_id?: number | null;
+                    operator_ref?: string | null;
+                    quantity: number;
+                    /** @enum {string} */
+                    action: "repaired" | "rework" | "rejected";
+                    /** @enum {string|null} */
+                    reject_grade?: "b" | "c" | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quality.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "quality.result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The job ID */
+                job: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    passed: number;
+                    rejected: number;
+                    /** @enum {string|null} */
+                    reject_grade?: "b" | "c" | null;
+                    /** Format: date */
+                    work_date: string;
+                    hour: number;
+                    parts?: {
+                        part: string;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "roles.index": {

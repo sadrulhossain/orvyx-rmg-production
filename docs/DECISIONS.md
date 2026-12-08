@@ -49,3 +49,12 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 016 - QR codes
 2026-12-07. Bundle tickets use `qrcode-generator` (approved). The code is `<order number>#<bundle number>`, readable by eye and typed if a scanner fails.
+
+## 017 - Floor tracking
+2026-12-08. `stage_counts` is the ledger; `line_hour_outputs` holds the hourly totals dashboards will poll. A stage receives no more than the stages before it passed (switched-off stages are looked through) and passes or rejects no more than it received, not counting pieces in rework. Cutting's output is the pieces in bundles and is never typed. A bundle ticket is optional on a count: hourly line counts come first, and some garments have no cutting. A wrong entry is removed, not edited. The first count or defect puts a planned order in production. An outsourced stage is counted only through its jobs: sending is its input, what comes back its output.
+
+## 018 - Quality
+2026-12-08. Standard defect codes are seeded from config, cannot be deleted and keep their key. A defective piece is repaired on the spot, sent for rework (to the stage's `rework_to`) or rejected as B or C grade. Part recovery means parts replaced during rework. The operator is a typed number until station PINs (RP7). A final inspection passes when the defective pieces in the sample are within the typed limit; AQL tables are not built in (to be confirmed with a factory).
+
+## 019 - Line staff
+2026-12-08. Without `floor_tracking.all_lines` a user sees and records only the lines they are added to under Line staff; line supervisors, quality inspectors and the finishing in-charge are limited this way. Work in progress per order is not line-limited. Cutting screens are not line-limited.
