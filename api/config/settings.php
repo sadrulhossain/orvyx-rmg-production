@@ -25,6 +25,8 @@ return [
     'settings' => [
         'site_name' => ['type' => 'string', 'default' => 'RMG Production', 'public' => true, 'rules' => ['required', 'string', 'max:120']],
         'tagline' => ['type' => 'string', 'default' => 'Order plan to packing and delivery', 'public' => true, 'rules' => ['nullable', 'string', 'max:255']],
+        'timezone' => ['type' => 'string', 'default' => 'Asia/Dhaka', 'public' => false, 'rules' => ['required', 'timezone:all']],
+        'alert_emails' => ['type' => 'boolean', 'default' => false, 'public' => false, 'rules' => ['required', 'boolean']],
         'logo' => ['type' => 'image', 'default' => null, 'public' => true],
         'favicon' => ['type' => 'image', 'default' => null, 'public' => true],
         'currency' => ['type' => 'string', 'default' => 'BDT', 'public' => true, 'rules' => ['nullable', 'string', 'max:10']],

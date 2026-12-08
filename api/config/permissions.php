@@ -196,6 +196,15 @@ return [
             'update' => 'Record buyer returns',
             'delete' => 'Remove wrong deliveries and returns',
         ],
+        'analytics' => [
+            'view' => 'View live dashboards and the wall board',
+        ],
+        'planner_list' => [
+            'view' => 'View the planner list',
+        ],
+        'notifications' => [
+            'view' => 'Receive alerts',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -238,6 +247,7 @@ return [
             'line_staff.view', 'line_staff.update',
             'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete',
             'deliveries.view', 'deliveries.create', 'deliveries.update', 'deliveries.delete',
+            'analytics.view', 'planner_list.view', 'notifications.view',
         ],
         'general_manager' => [
             'dashboard.view',
@@ -247,6 +257,7 @@ return [
             'sections.view', 'lines.view', 'machines.view', 'operations.view',
             'process_templates.view', 'line_loading.view', 'cutting.view',
             'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'line_staff.view', 'cartons.view', 'deliveries.view',
+            'analytics.view', 'planner_list.view', 'notifications.view',
         ],
         'merchandiser' => [
             'dashboard.view',
@@ -263,6 +274,7 @@ return [
             'order_plans.view', 'material_readiness.view',
             'process_templates.view', 'line_loading.view',
             'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'cartons.view', 'deliveries.view', 'deliveries.update',
+            'analytics.view', 'planner_list.view',
         ],
         'planner' => [
             'dashboard.view',
@@ -280,23 +292,27 @@ return [
             'cutting.view',
             'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete',
             'quality.view', 'inspections.view', 'line_staff.view', 'line_staff.update', 'cartons.view', 'deliveries.view',
+            'analytics.view', 'planner_list.view', 'notifications.view',
         ],
         'cutting_incharge' => [
             'dashboard.view',
             'styles.view', 'orders.view', 'materials.view', 'colours.view', 'sizes.view',
             'line_loading.view',
             'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete',
+            'analytics.view',
         ],
-        'line_supervisor' => ['dashboard.view', 'line_loading.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view'],
+        'line_supervisor' => ['dashboard.view', 'line_loading.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view', 'analytics.view', 'notifications.view'],
         'quality_inspector' => [
             'dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
             'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'defect_codes.view',
+            'analytics.view',
         ],
         'finishing_packing_incharge' => [
             'dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
             'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete', 'deliveries.view', 'deliveries.create', 'deliveries.update',
+            'analytics.view', 'notifications.view',
         ],
-        'viewer' => ['dashboard.view'],
+        'viewer' => ['dashboard.view', 'analytics.view', 'floor_tracking.all_lines'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */

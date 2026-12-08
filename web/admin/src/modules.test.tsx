@@ -69,7 +69,7 @@ describe('settings config', () => {
 
   it('covers every API key and sends only those', () => {
     expect(settingsKeys(settings).sort()).toEqual(
-      ['address', 'currency', 'currency_symbol', 'email', 'hours', 'phone', 'site_name', 'social_links', 'tagline'].sort(),
+      ['address', 'alert_emails', 'currency', 'currency_symbol', 'email', 'hours', 'phone', 'site_name', 'social_links', 'tagline', 'timezone'].sort(),
     )
     const body = settingsPayload(settings, { site_name: 'S', phone: '', updated_at: 'x', hours: { mon: { open: '', close: '', closed: true } }, social_links: { x: '' } })
     expect(body).toMatchObject({ site_name: 'S', phone: null, hours: { mon: { open: null, close: null, closed: true } }, social_links: { x: null } })

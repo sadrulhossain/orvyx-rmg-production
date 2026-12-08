@@ -10,6 +10,372 @@
         }
     ],
     "paths": {
+        "/v1/alerts": {
+            "get": {
+                "operationId": "alert.index",
+                "summary": "The user's latest alerts and how many are unread",
+                "tags": [
+                    "Alert"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "unread": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "alerts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "message": {},
+                                                            "path": {},
+                                                            "read": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "message",
+                                                            "path",
+                                                            "read",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "unread",
+                                                "alerts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/alerts/read": {
+            "post": {
+                "operationId": "alert.read",
+                "summary": "Mark all of the user's alerts read",
+                "tags": [
+                    "Alert"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "unread": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "alerts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "message": {},
+                                                            "path": {},
+                                                            "read": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "created_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "message",
+                                                            "path",
+                                                            "read",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "unread",
+                                                "alerts"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/analytics": {
+            "get": {
+                "operationId": "analytics.index",
+                "description": "`date` defaults to today at the factory; `section_id` narrows to one section. Lines are limited to the\nuser's own unless they may see all.",
+                "summary": "Sections and lines on one day",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "section_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "refresh_seconds": {
+                                                    "type": "integer"
+                                                },
+                                                "sections": {
+                                                    "type": "string"
+                                                },
+                                                "bottlenecks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "order_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "order_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "stage": {
+                                                                "type": "string"
+                                                            },
+                                                            "holding": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "string"
+                                                                ]
+                                                            },
+                                                            "ordered": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "order_id",
+                                                            "order_number",
+                                                            "stage",
+                                                            "holding",
+                                                            "ordered"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "date",
+                                                "refresh_seconds",
+                                                "sections",
+                                                "bottlenecks"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/analytics/lines/{line}": {
+            "get": {
+                "operationId": "analytics.line",
+                "summary": "A line's output against target, hour by hour",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "line",
+                        "in": "path",
+                        "required": true,
+                        "description": "The line ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/planner-list": {
+            "get": {
+                "operationId": "analytics.plannerList",
+                "summary": "What the planner has to act on",
+                "tags": [
+                    "Analytics"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 0,
+                                            "maxItems": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/audit-logs": {
             "get": {
                 "operationId": "audit-logs.index",
@@ -9438,7 +9804,21 @@
                                                         },
                                                         "size_ratio": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "size_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "quantity": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "size_id",
+                                                                    "quantity"
+                                                                ]
+                                                            }
                                                         },
                                                         "instructions": {
                                                             "type": [
@@ -9790,7 +10170,21 @@
                                                         },
                                                         "size_ratio": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "size_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "quantity": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "size_id",
+                                                                    "quantity"
+                                                                ]
+                                                            }
                                                         },
                                                         "instructions": {
                                                             "type": [
@@ -10118,7 +10512,21 @@
                                                         },
                                                         "size_ratio": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "size_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "quantity": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "size_id",
+                                                                    "quantity"
+                                                                ]
+                                                            }
                                                         },
                                                         "instructions": {
                                                             "type": [
@@ -10407,7 +10815,21 @@
                                                         },
                                                         "size_ratio": {
                                                             "type": "array",
-                                                            "items": {}
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "size_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "quantity": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "size_id",
+                                                                    "quantity"
+                                                                ]
+                                                            }
                                                         },
                                                         "instructions": {
                                                             "type": [
@@ -14743,7 +15165,21 @@
                             },
                             "size_ratio": {
                                 "type": "array",
-                                "items": {}
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "size_id": {
+                                            "type": "integer"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "size_id",
+                                        "quantity"
+                                    ]
+                                }
                             },
                             "instructions": {
                                 "type": [
@@ -16492,6 +16928,12 @@
                             "null"
                         ],
                         "maxLength": 255
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "alert_emails": {
+                        "type": "boolean"
                     },
                     "currency": {
                         "type": [

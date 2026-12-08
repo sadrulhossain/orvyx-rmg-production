@@ -12,6 +12,9 @@ import { FloorPage } from './pages/Floor'
 import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
 import { LineStaffPage } from './pages/LineStaff'
+import { LivePage } from './pages/Live'
+import { PlannerListPage } from './pages/PlannerList'
+import { WallPage } from './pages/Wall'
 import { OutsourcedPage } from './pages/Outsourced'
 import { PackingListPage } from './pages/PackingList'
 import { PackingOrderPage } from './pages/PackingOrder'
@@ -64,6 +67,18 @@ export const router = createBrowserRouter([
       <RequireAuth>
         <RequirePermission permission="cartons.view">
           <PackingPrintPage note />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+
+  // The wall board fills a large screen.
+  {
+    path: '/wall',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="analytics.view">
+          <WallPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -210,6 +225,22 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="cartons.view">
             <PackingOrderPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'live',
+        element: (
+          <RequirePermission permission="analytics.view">
+            <LivePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'planner-list',
+        element: (
+          <RequirePermission permission="planner_list.view">
+            <PlannerListPage />
           </RequirePermission>
         ),
       },

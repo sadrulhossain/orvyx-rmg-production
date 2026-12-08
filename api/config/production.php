@@ -25,6 +25,16 @@ return [
         'rejected' => 'Reject',
     ],
 
+    /* A line is behind below this share of its target, and is alerted after this many hours worked. */
+    'behind_target_percent' => 80,
+    'alert_after_hours' => 2,
+
+    /* A stage is a bottleneck when it holds at least this share of the order. */
+    'bottleneck_percent' => 20,
+
+    /* Shortages needed within this many days are listed and alerted. */
+    'shortage_warning_days' => 3,
+
     /* Dashboards poll the hourly aggregates at this interval. */
     'dashboard_refresh_seconds' => 30,
 

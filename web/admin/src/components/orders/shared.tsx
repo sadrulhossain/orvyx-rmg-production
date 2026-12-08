@@ -43,7 +43,7 @@ export function messages(error: unknown): string {
 export function useReload() {
   const client = useQueryClient()
 
-  return () => client.invalidateQueries({ predicate: (q) => ['order', 'style', 'plan', 'batches', 'shortages', 'crud', 'options', 'stages', 'breakdown', 'process-templates', 'line-board', 'cutting', 'cutting-orders', 'bundles', 'all', 'floor-options', 'floor-hours', 'floor-orders', 'progress', 'quality', 'outsourced', 'inspections', 'line-staff', 'packing-orders', 'cartons'].includes(String(q.queryKey[0])) })
+  return () => client.invalidateQueries({ predicate: (q) => ['order', 'style', 'plan', 'batches', 'shortages', 'crud', 'options', 'stages', 'breakdown', 'process-templates', 'line-board', 'cutting', 'cutting-orders', 'bundles', 'all', 'floor-options', 'floor-hours', 'floor-orders', 'progress', 'quality', 'outsourced', 'inspections', 'line-staff', 'packing-orders', 'cartons', 'live', 'planner-list', 'alerts'].includes(String(q.queryKey[0])) })
 }
 
 /** A write to the API, then a reload. */
