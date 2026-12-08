@@ -72,7 +72,7 @@ function CountForm({ options, values, setValues, canRecord }: { options: FloorOp
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">
-          <ContextFields options={options} values={values} onChange={change} stages={(s) => s.type !== 'cutting' && !s.outsourced} />
+          <ContextFields options={options} values={values} onChange={change} stages={(s) => s.type !== 'cutting' && s.type !== 'packing' && !s.outsourced} />
           <FormField label="Pieces received" name="quantity_in" value={values.quantity_in} onChange={(v) => change({ quantity_in: digits(v) })} />
           <FormField label="Good pieces passed" name="quantity_out" value={values.quantity_out} onChange={(v) => change({ quantity_out: digits(v) })} />
         </div>

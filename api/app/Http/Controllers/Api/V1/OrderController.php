@@ -150,7 +150,8 @@ class OrderController extends Controller
     /**
      * Move the order to another status
      *
-     * Follows config/statuses.php. `planned` is set by saving the order plan; closing needs `orders.close`.
+     * Follows config/statuses.php. `planned` is set by saving the order plan, `packed` on the packing screen and
+     * `delivered` by the deliveries; closing needs `orders.close`.
      */
     public function status(Request $request, Order $order): OrderResource
     {
@@ -162,12 +163,18 @@ class OrderController extends Controller
         DB::transaction(function () use ($order, $to): void {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-            if ($to === 'planned' || ! in_array($to, config("statuses.order.states.{$locked->status}.next"), true)) {
+            $elsewhere = in_array($to, ['planned', 'packed', 'delivered'], true) || ($to === 'in_production' && $locked->status === 'packed');
+
+            if ($elsewhere || ! in_array($to, config("statuses.order.states.{$locked->status}.next"), true)) {
                 throw ValidationException::withMessages(['status' => "An order cannot go from {$locked->status} to {$to} here."]);
             }
 
             if ($to === 'confirmed' && ($locked->lines()->doesntExist() || $locked->bomLines()->doesntExist())) {
                 throw ValidationException::withMessages(['status' => 'Enter the quantities and the bill of materials before confirming.']);
+            }
+
+            if ($to === 'cancelled' && $locked->packingLists()->whereHas('delivery')->exists()) {
+                throw ValidationException::withMessages(['status' => 'Goods of this order have left the factory, so it cannot be cancelled.']);
             }
 
             $locked->update(['status' => $to]);

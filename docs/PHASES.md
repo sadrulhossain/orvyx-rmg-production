@@ -9,7 +9,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP2 | Orders, styles, bills of materials, tech pack files, order plan, material readiness | `feature/phase-rp2-orders-order-plan` |
 | [x] | RP3 | Process templates, sections, lines, planning and line loading, cutting | `feature/phase-rp3-planning-cutting` |
 | [x] | RP4 | Floor tracking and quality | `feature/phase-rp4-floor-tracking-quality` |
-| [ ] | RP5 | Finishing, packing, delivery | `feature/phase-rp5-finishing-packing-delivery` |
+| [x] | RP5 | Finishing, packing, delivery | `feature/phase-rp5-finishing-packing-delivery` |
 | [ ] | RP6 | Live analytics, wall board, planner list | `feature/phase-rp6-live-analytics` |
 | [ ] | RP7 | Reports, bundle tickets, station PINs, hardening, demo data, docs | `feature/phase-rp7-reports-release` |
 
@@ -22,7 +22,7 @@ Not in the code base yet. Each is built inside the phase that first needs it (de
 | ~~Server-side sorting, filters and search in tables~~ done | RP1 |
 | ~~CSV import and export~~ done | RP1 |
 | ~~Document attachments~~ done | RP2 |
-| Printing: ~~bundle tickets with QR codes~~ done; packing lists and delivery notes in RP5 | RP3 |
+| ~~Printing: bundle tickets with QR codes, packing lists, delivery notes~~ done | RP3 |
 | In-app and email notifications | RP6 |
 | Charts | RP6 |
 

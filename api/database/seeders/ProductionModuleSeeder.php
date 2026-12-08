@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\DefectCode;
 
-/** Floor setup, line loading, cutting, floor tracking and quality. Standard defect codes are added when missing. */
+/** Floor setup, line loading, cutting, floor tracking, quality and packing. Standard defect codes are added when missing. */
 class ProductionModuleSeeder extends ModuleSeeder
 {
     public function run(): void
@@ -30,6 +30,7 @@ class ProductionModuleSeeder extends ModuleSeeder
                 ['title' => 'Outsourced work', 'permission' => 'outsourced_jobs.view', 'path' => '/outsourced', 'icon' => 'globe', 'sort' => 30],
                 ['title' => 'Quality', 'permission' => 'quality.view', 'path' => '/quality', 'icon' => 'shield', 'sort' => 40],
                 ['title' => 'Final inspections', 'permission' => 'inspections.view', 'path' => '/inspections', 'icon' => 'check', 'sort' => 50],
+                ['title' => 'Packing and delivery', 'permission' => 'cartons.view', 'path' => '/packing', 'icon' => 'folder', 'sort' => 60],
             ]],
             ['title' => 'Floor setup', 'sort' => 28, 'children' => [
                 ['title' => 'Sections', 'permission' => 'sections.view', 'path' => '/sections', 'icon' => 'folder', 'sort' => 10],

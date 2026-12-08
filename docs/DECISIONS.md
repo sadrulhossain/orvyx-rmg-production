@@ -58,3 +58,6 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 019 - Line staff
 2026-12-08. Without `floor_tracking.all_lines` a user sees and records only the lines they are added to under Line staff; line supervisors, quality inspectors and the finishing in-charge are limited this way. Work in progress per order is not line-limited. Cutting screens are not line-limited.
+
+## 020 - Packing and delivery
+2026-12-08. Finishing is counted on the floor screen; packing is counted only from cartons, each on a packing line, so no more is packed than the stages before passed. Cartons hold the same contents per entry; a carton that differs from the buyer's rule is allowed and marked. A colour and size cannot be packed above the ordered quantity (`config/orders.php`, `over_packing_percent`). Cartons go on a packing list, and one delivery note takes one list out. A person marks the order packed (short shipments happen); it becomes delivered when every carton has left. Dispatch is refused while a final inspection is pending or failed; an order with none can ship. Buyer returns are recorded against a delivery and change no counts. An order with goods shipped cannot be cancelled.

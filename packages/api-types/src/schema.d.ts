@@ -436,6 +436,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/packing-lists/{list}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dispatch a packing list
+         * @description Refused while the order has a final inspection that is pending or failed.
+         */
+        post: operations["delivery.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/deliveries/{delivery}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a delivery entered by mistake */
+        delete: operations["delivery.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/deliveries/{delivery}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record pieces the buyer sent back */
+        post: operations["delivery.storeReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyer-returns/{return}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a wrong return */
+        delete: operations["delivery.destroyReturn"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/styles/{style}/documents": {
         parameters: {
             query?: never;
@@ -1327,7 +1398,8 @@ export interface paths {
         head?: never;
         /**
          * Move the order to another status
-         * @description Follows config/statuses.php. `planned` is set by saving the order plan; closing needs `orders.close`.
+         * @description Follows config/statuses.php. `planned` is set by saving the order plan, `packed` on the packing screen and
+         *     `delivered` by the deliveries; closing needs `orders.close`.
          */
         patch: operations["order.status"];
         trace?: never;
@@ -1560,6 +1632,117 @@ export interface paths {
         post?: never;
         /** Delete a job entered by mistake, with what was counted from it */
         delete: operations["outsourcedJob.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/packing/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders being packed or shipped, the earliest delivery first */
+        get: operations["packing.orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/cartons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An order's packing: its rule, packed against ordered, cartons, packing lists, deliveries and returns */
+        get: operations["packing.show"];
+        put?: never;
+        /**
+         * Pack cartons
+         * @description `count` cartons are made, each holding `lines`.
+         */
+        post: operations["packing.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cartons/{carton}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a wrong carton that is on no list */
+        delete: operations["packing.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/packed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the order packed */
+        post: operations["packing.close"];
+        /** Take a packed order back into production */
+        delete: operations["packing.reopen"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/packing-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a packing list
+         * @description Takes the unlisted cartons, all of them or those numbered `from` to `to`.
+         */
+        post: operations["packing.storeList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/packing-lists/{list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A packing list with its cartons and delivery, as printed */
+        get: operations["packing.document"];
+        put?: never;
+        post?: never;
+        /** Delete a packing list that has not left */
+        delete: operations["packing.destroyList"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4344,6 +4527,134 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "delivery.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The list ID */
+                list: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    delivery_date: string;
+                    destination: string;
+                    vehicle?: string | null;
+                    driver?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "delivery.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The delivery ID */
+                delivery: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "delivery.storeReturn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The delivery ID */
+                delivery: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    return_date: string;
+                    quantity: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "delivery.destroyReturn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The return ID */
+                return: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "document.storeForStyle": {
         parameters: {
             query?: never;
@@ -4495,8 +4806,8 @@ export interface operations {
                             }[];
                             defect_codes: components["schemas"]["DefectCode"][];
                             operations: components["schemas"]["Operation"][];
-                            actions: unknown[][];
-                            reject_grades: unknown[][];
+                            actions: unknown[];
+                            reject_grades: unknown[];
                         };
                     };
                 };
@@ -6839,7 +7150,7 @@ export interface operations {
                             key: string;
                             label: string;
                             type: string;
-                            after: unknown[];
+                            after: string[];
                             rework_to: string | null;
                             optional: boolean;
                             outsourceable: boolean;
@@ -6888,7 +7199,7 @@ export interface operations {
                             key: string;
                             label: string;
                             type: string;
-                            after: unknown[];
+                            after: string[];
                             rework_to: string | null;
                             optional: boolean;
                             outsourceable: boolean;
@@ -7064,6 +7375,506 @@ export interface operations {
             path: {
                 /** @description The job ID */
                 job: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "packing.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: string;
+                                status: string;
+                                style_code: string;
+                            };
+                            rule: {
+                                method: string;
+                                method_label: string;
+                                pieces_per_carton: number;
+                                size_ratio: unknown[];
+                                instructions: string | null;
+                            } | null;
+                            colours: {
+                                id: number;
+                                name: string;
+                            }[];
+                            sizes: {
+                                id: number;
+                                code: string;
+                            }[];
+                            counts: {
+                                colour_id: number;
+                                size_id: number;
+                                ordered: number;
+                                packed: number;
+                            }[];
+                            packing_lines: components["schemas"]["Line"][];
+                            cartons: {
+                                id: number;
+                                number: number;
+                                pieces: number;
+                                follows_rule: boolean;
+                                contents: string;
+                                packing_list_id: unknown;
+                            }[];
+                            lists: {
+                                id: number;
+                                number: number;
+                                cartons: number;
+                                pieces: number;
+                                delivery: {
+                                    id: number;
+                                    delivery_date: string;
+                                    destination: unknown;
+                                    returns: {
+                                        id: number;
+                                        return_date: string;
+                                        quantity: number;
+                                        reason: unknown;
+                                    }[];
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    line_id: number;
+                    /** Format: date */
+                    work_date: string;
+                    hour: number;
+                    count: number;
+                    lines: {
+                        colour_id: number;
+                        size_id: number;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: string;
+                                status: string;
+                                style_code: string;
+                            };
+                            rule: {
+                                method: string;
+                                method_label: string;
+                                pieces_per_carton: number;
+                                size_ratio: unknown[];
+                                instructions: string | null;
+                            } | null;
+                            colours: {
+                                id: number;
+                                name: string;
+                            }[];
+                            sizes: {
+                                id: number;
+                                code: string;
+                            }[];
+                            counts: {
+                                colour_id: number;
+                                size_id: number;
+                                ordered: number;
+                                packed: number;
+                            }[];
+                            packing_lines: components["schemas"]["Line"][];
+                            cartons: {
+                                id: number;
+                                number: number;
+                                pieces: number;
+                                follows_rule: boolean;
+                                contents: string;
+                                packing_list_id: unknown;
+                            }[];
+                            lists: {
+                                id: number;
+                                number: number;
+                                cartons: number;
+                                pieces: number;
+                                delivery: {
+                                    id: number;
+                                    delivery_date: string;
+                                    destination: unknown;
+                                    returns: {
+                                        id: number;
+                                        return_date: string;
+                                        quantity: number;
+                                        reason: unknown;
+                                    }[];
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "packing.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The carton ID */
+                carton: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: string;
+                                status: string;
+                                style_code: string;
+                            };
+                            rule: {
+                                method: string;
+                                method_label: string;
+                                pieces_per_carton: number;
+                                size_ratio: unknown[];
+                                instructions: string | null;
+                            } | null;
+                            colours: {
+                                id: number;
+                                name: string;
+                            }[];
+                            sizes: {
+                                id: number;
+                                code: string;
+                            }[];
+                            counts: {
+                                colour_id: number;
+                                size_id: number;
+                                ordered: number;
+                                packed: number;
+                            }[];
+                            packing_lines: components["schemas"]["Line"][];
+                            cartons: {
+                                id: number;
+                                number: number;
+                                pieces: number;
+                                follows_rule: boolean;
+                                contents: string;
+                                packing_list_id: unknown;
+                            }[];
+                            lists: {
+                                id: number;
+                                number: number;
+                                cartons: number;
+                                pieces: number;
+                                delivery: {
+                                    id: number;
+                                    delivery_date: string;
+                                    destination: unknown;
+                                    returns: {
+                                        id: number;
+                                        return_date: string;
+                                        quantity: number;
+                                        reason: unknown;
+                                    }[];
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order: {
+                                id: number;
+                                number: string;
+                                status: string;
+                                style_code: string;
+                            };
+                            rule: {
+                                method: string;
+                                method_label: string;
+                                pieces_per_carton: number;
+                                size_ratio: unknown[];
+                                instructions: string | null;
+                            } | null;
+                            colours: {
+                                id: number;
+                                name: string;
+                            }[];
+                            sizes: {
+                                id: number;
+                                code: string;
+                            }[];
+                            counts: {
+                                colour_id: number;
+                                size_id: number;
+                                ordered: number;
+                                packed: number;
+                            }[];
+                            packing_lines: components["schemas"]["Line"][];
+                            cartons: {
+                                id: number;
+                                number: number;
+                                pieces: number;
+                                follows_rule: boolean;
+                                contents: string;
+                                packing_list_id: unknown;
+                            }[];
+                            lists: {
+                                id: number;
+                                number: number;
+                                cartons: number;
+                                pieces: number;
+                                delivery: {
+                                    id: number;
+                                    delivery_date: string;
+                                    destination: unknown;
+                                    returns: {
+                                        id: number;
+                                        return_date: string;
+                                        quantity: number;
+                                        reason: unknown;
+                                    }[];
+                                } | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.storeList": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    from?: number | null;
+                    to?: number | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "packing.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The list ID */
+                list: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            number: string;
+                            order_id: number;
+                            order_number: string;
+                            buyer_po: unknown;
+                            buyer_name: unknown;
+                            style_code: string;
+                            notes: unknown;
+                            pieces: number;
+                            cartons: {
+                                id: number;
+                                number: number;
+                                pieces: number;
+                                follows_rule: boolean;
+                                contents: string;
+                            }[];
+                            delivery: {
+                                number: string;
+                                delivery_date: string;
+                                destination: unknown;
+                                vehicle: unknown;
+                                driver: unknown;
+                                notes: unknown;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "packing.destroyList": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The list ID */
+                list: number;
             };
             cookie?: never;
         };

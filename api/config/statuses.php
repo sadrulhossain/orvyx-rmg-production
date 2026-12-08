@@ -19,8 +19,9 @@ return [
             'confirmed' => ['label' => 'Confirmed', 'next' => ['planned', 'cancelled']],
             'planned' => ['label' => 'Planned', 'next' => ['in_production', 'cancelled']],
             'in_production' => ['label' => 'In production', 'next' => ['packed', 'cancelled']],
-            'packed' => ['label' => 'Packed', 'next' => ['delivered']],
-            'delivered' => ['label' => 'Delivered', 'next' => ['closed']],
+            // Set and taken back on the packing screen; deliveries set `delivered`.
+            'packed' => ['label' => 'Packed', 'next' => ['delivered', 'in_production']],
+            'delivered' => ['label' => 'Delivered', 'next' => ['closed', 'packed']],
             // Closing needs the general manager's approval.
             'closed' => ['label' => 'Closed', 'next' => []],
             'cancelled' => ['label' => 'Cancelled', 'next' => []],

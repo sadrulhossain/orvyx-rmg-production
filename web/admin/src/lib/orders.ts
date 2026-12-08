@@ -111,16 +111,15 @@ export function total(matrix: Matrix, colours: number[], sizes: number[]): numbe
 export function statusMoves(catalogs: Catalogs | undefined, status: string, can: (permission: string) => boolean): Option[] {
   const next = catalogs?.order_statuses.find((s) => s.value === status)?.next ?? []
 
+  // Saving the plan, the packing screen and the deliveries set the others.
   return next
-    .filter((to) => to !== 'planned' && can(to === 'closed' ? 'orders.close' : 'orders.update'))
+    .filter((to) => !['planned', 'packed', 'delivered'].includes(to) && !(status === 'packed' && to === 'in_production') && can(to === 'closed' ? 'orders.close' : 'orders.update'))
     .map((to) => ({ value: to, label: STATUS_ACTIONS[to] ?? to }))
 }
 
 const STATUS_ACTIONS: Record<string, string> = {
   confirmed: 'Confirm',
   in_production: 'Start production',
-  packed: 'Mark packed',
-  delivered: 'Mark delivered',
   closed: 'Approve closing',
   cancelled: 'Cancel order',
 }

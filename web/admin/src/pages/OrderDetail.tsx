@@ -66,6 +66,11 @@ export function OrderDetailPage() {
             </Link>
           )}
           {canUpdate && open && <IconButton showText variant="secondary" icon="pencil" label="Edit order" onClick={() => setEditing(true)} />}
+          {can('cartons.view') && ['in_production', 'packed', 'delivered'].includes(order.status) && (
+            <Link to={`/packing/${order.id}`} className="btn btn-secondary">
+              Packing
+            </Link>
+          )}
           {statusMoves(catalogs, order.status, can).map((m) => (
             <IconButton key={m.value} showText variant={m.value === 'cancelled' ? 'secondary' : 'primary'} icon={m.value === 'cancelled' ? 'x' : 'check'} label={m.label} onClick={() => setMoving(m)} />
           ))}

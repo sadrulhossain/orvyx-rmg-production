@@ -112,6 +112,18 @@ class Order extends Model
         return $this->hasMany(Bundle::class);
     }
 
+    /** @return HasMany<Carton, $this> */
+    public function cartons(): HasMany
+    {
+        return $this->hasMany(Carton::class);
+    }
+
+    /** @return HasMany<PackingList, $this> */
+    public function packingLists(): HasMany
+    {
+        return $this->hasMany(PackingList::class);
+    }
+
     /** Quantities, bill of materials and certifications can still change. */
     public function isEditable(): bool
     {

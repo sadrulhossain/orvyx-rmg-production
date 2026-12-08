@@ -13,6 +13,9 @@ import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
 import { LineStaffPage } from './pages/LineStaff'
 import { OutsourcedPage } from './pages/Outsourced'
+import { PackingListPage } from './pages/PackingList'
+import { PackingOrderPage } from './pages/PackingOrder'
+import { PackingPrintPage } from './pages/PackingPrint'
 import { QualityPage } from './pages/Quality'
 import { ProcessTemplatesPage } from './pages/ProcessTemplates'
 import { TicketsPage } from './pages/Tickets'
@@ -40,6 +43,27 @@ export const router = createBrowserRouter([
       <RequireAuth>
         <RequirePermission permission="cutting.view">
           <TicketsPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+
+  {
+    path: '/packing-lists/:id/print',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cartons.view">
+          <PackingPrintPage />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/packing-lists/:id/delivery-note',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="cartons.view">
+          <PackingPrintPage note />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -170,6 +194,22 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="line_staff.view">
             <LineStaffPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'packing',
+        element: (
+          <RequirePermission permission="cartons.view">
+            <PackingListPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'packing/:id',
+        element: (
+          <RequirePermission permission="cartons.view">
+            <PackingOrderPage />
           </RequirePermission>
         ),
       },
