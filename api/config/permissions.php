@@ -151,6 +151,39 @@ return [
             'update' => 'Cut lays and replace panels',
             'delete' => 'Delete and reopen lays',
         ],
+        'defect_codes' => [
+            'view' => 'View Defect Codes',
+            'create' => 'Create Defect Codes',
+            'update' => 'Edit Defect Codes',
+            'delete' => 'Delete Defect Codes',
+        ],
+        'floor_tracking' => [
+            'view' => 'View stage counts, hourly output and work in progress',
+            'create' => 'Record stage counts',
+            'delete' => 'Remove wrong stage counts',
+            'all_lines' => 'Work on every line, not only assigned ones',
+        ],
+        'outsourced_jobs' => [
+            'view' => 'View outsourced work',
+            'create' => 'Add outsourced jobs',
+            'update' => 'Send and receive outsourced work',
+            'delete' => 'Delete outsourced jobs',
+        ],
+        'quality' => [
+            'view' => 'View defects and rework',
+            'create' => 'Record defects and rework results',
+            'delete' => 'Remove wrong defect entries',
+        ],
+        'inspections' => [
+            'view' => 'View final inspections',
+            'create' => 'Open final inspections',
+            'update' => 'Record inspection results',
+            'delete' => 'Delete pending inspections',
+        ],
+        'line_staff' => [
+            'view' => 'View who works on each line',
+            'update' => 'Assign users to lines',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -185,6 +218,12 @@ return [
             'process_templates.view', 'process_templates.update',
             'line_loading.view', 'line_loading.create', 'line_loading.delete',
             'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete',
+            'defect_codes.view', 'defect_codes.create', 'defect_codes.update', 'defect_codes.delete',
+            'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'floor_tracking.all_lines',
+            'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete',
+            'quality.view', 'quality.create', 'quality.delete',
+            'inspections.view', 'inspections.create', 'inspections.update', 'inspections.delete',
+            'line_staff.view', 'line_staff.update',
         ],
         'general_manager' => [
             'dashboard.view',
@@ -193,6 +232,7 @@ return [
             'styles.view', 'orders.view', 'orders.close', 'order_plans.view', 'material_readiness.view',
             'sections.view', 'lines.view', 'machines.view', 'operations.view',
             'process_templates.view', 'line_loading.view', 'cutting.view',
+            'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'line_staff.view',
         ],
         'merchandiser' => [
             'dashboard.view',
@@ -208,6 +248,7 @@ return [
             'orders.view', 'orders.create', 'orders.update', 'orders.delete',
             'order_plans.view', 'material_readiness.view',
             'process_templates.view', 'line_loading.view',
+            'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view',
         ],
         'planner' => [
             'dashboard.view',
@@ -223,6 +264,8 @@ return [
             'process_templates.view', 'process_templates.update',
             'line_loading.view', 'line_loading.create', 'line_loading.delete',
             'cutting.view',
+            'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete',
+            'quality.view', 'inspections.view', 'line_staff.view', 'line_staff.update',
         ],
         'cutting_incharge' => [
             'dashboard.view',
@@ -230,9 +273,12 @@ return [
             'line_loading.view',
             'cutting.view', 'cutting.create', 'cutting.update', 'cutting.delete',
         ],
-        'line_supervisor' => ['dashboard.view', 'line_loading.view'],
-        'quality_inspector' => ['dashboard.view'],
-        'finishing_packing_incharge' => ['dashboard.view'],
+        'line_supervisor' => ['dashboard.view', 'line_loading.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view'],
+        'quality_inspector' => [
+            'dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
+            'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'defect_codes.view',
+        ],
+        'finishing_packing_incharge' => ['dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete'],
         'viewer' => ['dashboard.view'],
     ],
 

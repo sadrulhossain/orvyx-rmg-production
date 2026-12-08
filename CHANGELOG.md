@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- RP4: stage counts with hourly line output and work in progress; outsourced send and receive; defect codes, defect entry, rework with parts replaced, reject grades and final inspections; line staff, which limits floor roles to their own lines.
 - RP3: process templates with a per-order copy; sections, lines, machines and operations (with CSV); operation breakdowns; line loading with hourly targets; cutting with lays, bundles, QR tickets, panel replacement and fabric used against allowed.
 - RP2: styles with bills of materials; orders with colour and size quantities, certification needs, packing rules and a status flow; order plan with requirements and batches; material received and the shortage list; private file attachments. The upload limit default is now 20 MB.
 - RP1: master data (buyers, materials and categories, sizes, colours, units and conversions, certifications); search, filters and sorting in lists; CSV import and export. The type scale is one step smaller. Re-seeding no longer overwrites menu edits.

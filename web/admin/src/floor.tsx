@@ -62,6 +62,21 @@ export const floor: CrudConfig[] = [
     fields: [codeField, nameField, { name: 'machine_type', label: 'Type', hint: 'For example single needle lockstitch.' }, { name: 'line_id', label: 'Line', type: 'select', optionsFrom: lines }, activeField],
   }),
   list({
+    key: 'defect_codes',
+    path: '/defect-codes',
+    title: 'Defect codes',
+    noun: 'Defect code',
+    endpoint: '/v1/defect-codes',
+    columns: [{ ...code, header: 'Key' }, name, { key: 'category_label', header: 'Category' }, { key: 'severity_label', header: 'Severity' }, status],
+    fields: [
+      { name: 'code', label: 'Key', required: true, when: (_v, row) => row === null, hint: 'Lowercase letters, digits and underscores. It cannot be changed later.' },
+      nameField,
+      { name: 'category', label: 'Category', type: 'select', required: true, optionsFrom: { endpoint: '/v1/catalogs/orders', pluck: 'defect_categories', map: (o: Option) => o } },
+      { name: 'severity', label: 'Severity', type: 'select', required: true, optionsFrom: { endpoint: '/v1/catalogs/orders', pluck: 'defect_severities', map: (o: Option) => o } },
+      activeField,
+    ],
+  }),
+  list({
     key: 'operations',
     path: '/operations',
     title: 'Operations',

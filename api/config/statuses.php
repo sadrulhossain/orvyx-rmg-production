@@ -45,6 +45,14 @@ return [
         ],
     ],
 
+    'rework_job' => [
+        'initial' => 'open',
+        'states' => [
+            'open' => ['label' => 'Open', 'next' => ['done']],
+            'done' => ['label' => 'Done', 'next' => []],
+        ],
+    ],
+
     'inspection' => [
         'initial' => 'pending',
         'states' => [

@@ -21,6 +21,8 @@ class OrderCatalogController extends Controller
             'garment_types' => self::options(array_map(fn (array $t) => $t['label'], config('process_templates.defaults'))),
             'order_statuses' => array_map(fn (string $key) => ['value' => $key, ...$statuses[$key]], array_keys($statuses)),
             'stage_types' => self::options(config('process_templates.stage_types')),
+            'defect_categories' => self::options(config('defect_codes.categories')),
+            'defect_severities' => self::options(config('defect_codes.severities')),
             'packing_methods' => self::options(config('orders.packing_methods')),
             'document_kinds' => self::options(config('orders.document_kinds')),
             'max_upload_mb' => config('uploads.max_mb'),

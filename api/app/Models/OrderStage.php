@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property list<string> $after
+ */
 #[Fillable(['order_id', 'key', 'label', 'type', 'after', 'rework_to', 'optional', 'outsourceable', 'enabled', 'outsourced', 'sort'])]
 class OrderStage extends Model
 {

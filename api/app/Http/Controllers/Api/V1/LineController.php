@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreLineRequest;
 use App\Http\Requests\Api\V1\UpdateLineRequest;
 use App\Http\Resources\Api\V1\LineResource;
+use App\Models\DefectEntry;
 use App\Models\Line;
+use App\Models\LineHourOutput;
+use App\Models\StageCount;
 use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -72,6 +75,11 @@ class LineController extends Controller
 
         if ($line->lays()->exists()) {
             throw ValidationException::withMessages(['line' => 'Cannot delete: lays were cut here. Set it inactive instead.']);
+        }
+
+        if (StageCount::query()->where('line_id', $line->id)->exists() || DefectEntry::query()->where('line_id', $line->id)->exists()
+            || LineHourOutput::query()->where('line_id', $line->id)->exists()) {
+            throw ValidationException::withMessages(['line' => 'Cannot delete: floor work is recorded on this line. Set it inactive instead.']);
         }
 
         $line->delete();

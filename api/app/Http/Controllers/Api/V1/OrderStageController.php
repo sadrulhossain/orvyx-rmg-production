@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStage;
+use App\Models\OutsourcedJob;
+use App\Models\StageCount;
+use App\Services\FloorTracking;
 use App\Services\LineLoading;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class OrderStageController extends Controller
 {
-    public function __construct(private readonly LineLoading $loading) {}
+    public function __construct(private readonly LineLoading $loading, private readonly FloorTracking $floor) {}
 
     /** The order's own process stages, with standard times and what is loaded on lines */
     public function index(Order $order): JsonResponse
@@ -55,7 +59,15 @@ class OrderStageController extends Controller
             throw ValidationException::withMessages(['stage' => 'Remove the line loading or lays of this stage first.']);
         }
 
-        $stage->save();
+        if ($stage->isDirty() && (StageCount::query()->where('order_id', $order->id)->where('stage_key', $stage->key)->exists()
+            || OutsourcedJob::query()->where('order_id', $order->id)->where('stage_key', $stage->key)->exists())) {
+            throw ValidationException::withMessages(['stage' => 'Work is already recorded for this stage.']);
+        }
+
+        DB::transaction(function () use ($order, $stage): void {
+            $stage->save();
+            $this->floor->check($order);
+        });
 
         return $this->index($order);
     }
