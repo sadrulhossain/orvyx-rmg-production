@@ -15,10 +15,11 @@ RMG Production covers the work of a garment factory floor, from the order plan t
 | Finishing and packing | Cartons by size ratio, carton numbers, packing list, delivery notes | RP5 |
 | Live analytics | Section and line dashboards, efficiency, defects per hundred units, right-first-time, bottleneck alerts, wall board | RP6 |
 | Reports | Production, quality and fabric utilisation reports | RP7 |
+| Station computers | Operator numbers and PINs on shared computers | RP7 |
 
 Already in place: users, roles and permissions, menus, settings, audit log and sign-in. Status of the modules: [PHASES.md](PHASES.md).
 
 ## Assumptions
-- Shared computers: keyboard-first entry, a station sign-in per section and operator PINs (RP7).
+- Shared computers: keyboard-first entry, a station sign-in per section and operator PINs.
 - No store in this edition: the planner enters quantities received per material.
 - English only. One factory per installation.

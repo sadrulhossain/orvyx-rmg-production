@@ -29,4 +29,4 @@ docker compose exec -T php php artisan migrate --seed
 
 ## Documentation
 
-[Deploy](docs/DEPLOY.md), [upgrade](docs/UPGRADE.md), [customize](docs/CUSTOMIZE.md), [environment](docs/ENV.md), [patterns](docs/PATTERNS.md), [decisions](docs/DECISIONS.md), [security](docs/SECURITY.md), [versions](docs/VERSIONS.md).
+[User guide](docs/USER_GUIDE.md), [deploy](docs/DEPLOY.md), [upgrade](docs/UPGRADE.md), [customize](docs/CUSTOMIZE.md), [environment](docs/ENV.md), [patterns](docs/PATTERNS.md), [decisions](docs/DECISIONS.md), [security](docs/SECURITY.md), [versions](docs/VERSIONS.md).

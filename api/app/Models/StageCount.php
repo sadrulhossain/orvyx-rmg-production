@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AttributedToOperator;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'work_date', 'hour', 'quantity_in', 'quantity_out', 'quantity_rejected', 'quantity_reworked', 'defect_entry_id', 'outsourced_job_id', 'carton_id', 'user_id'])]
 class StageCount extends Model
 {
-    use Auditable;
+    use AttributedToOperator, Auditable;
 
     /** @return array<string, string> */
     protected function casts(): array

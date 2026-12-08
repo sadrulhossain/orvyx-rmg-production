@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\OperationBreakdownController;
 use App\Http\Controllers\Api\V1\OperationController;
+use App\Http\Controllers\Api\V1\OperatorController;
 use App\Http\Controllers\Api\V1\OrderCatalogController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderPlanController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProcessTemplateController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\QualityController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -51,6 +53,8 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RequireOperatorPin;
+use App\Services\Reports;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -61,7 +65,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Authenticated routes. Module routes add ->middleware('can:<permission>').
-    Route::middleware(['auth:api', EnsureUserIsActive::class, 'throttle:api'])->group(function (): void {
+    Route::middleware(['auth:api', EnsureUserIsActive::class, 'throttle:api', RequireOperatorPin::class])->group(function (): void {
         Route::get('me', MeController::class);
         Route::get('me/menus', MeMenusController::class);
         Route::patch('me', [ProfileController::class, 'update']);
@@ -199,6 +203,15 @@ Route::prefix('v1')->group(function (): void {
         Route::get('planner-list', [AnalyticsController::class, 'plannerList']);
         Route::get('alerts', [AlertController::class, 'index']);
         Route::post('alerts/read', [AlertController::class, 'read']);
+
+        // Reports, operators and station computers
+        Route::get('reports/{report}', [ReportController::class, 'show']);
+        Route::get('reports/{report}/export', [ReportController::class, 'export']);
+        Route::get('operators', [OperatorController::class, 'index']);
+        Route::post('operators', [OperatorController::class, 'store']);
+        Route::patch('operators/{operator}', [OperatorController::class, 'update']);
+        Route::delete('operators/{operator}', [OperatorController::class, 'destroy']);
+        Route::put('stations/{user}', [OperatorController::class, 'station']);
         // <make:module routes> new modules register their routes above this line
     });
 });

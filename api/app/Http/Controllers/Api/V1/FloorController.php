@@ -97,7 +97,7 @@ class FloorController extends Controller
                     'reworked' => $h->quantity_reworked,
                 ]),
             // Counts made by quality are removed from the quality screen.
-            'entries' => StageCount::query()->with(['order', 'bundle'])->where('line_id', $line)->where('work_date', $data['date'])
+            'entries' => StageCount::query()->with(['order', 'bundle', 'operator'])->where('line_id', $line)->where('work_date', $data['date'])
                 ->whereNull('defect_entry_id')->whereNull('carton_id')->orderByDesc('id')->limit(200)->get()
                 ->map(fn (StageCount $c) => [
                     'id' => $c->id,
@@ -105,6 +105,7 @@ class FloorController extends Controller
                     'order_number' => $c->order->number,
                     'stage' => $label($c->order_id, $c->stage_key),
                     'bundle' => $c->bundle?->number,
+                    'operator' => $c->operator?->name,
                     'in' => $c->quantity_in,
                     'out' => $c->quantity_out,
                 ]),

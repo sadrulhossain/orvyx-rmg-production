@@ -205,6 +205,15 @@ return [
         'notifications' => [
             'view' => 'Receive alerts',
         ],
+        'reports' => [
+            'view' => 'View and export reports',
+        ],
+        'operators' => [
+            'view' => 'View operators and station computers',
+            'create' => 'Add operators',
+            'update' => 'Change operators, reset PINs and set station computers',
+            'delete' => 'Delete operators',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -248,6 +257,7 @@ return [
             'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete',
             'deliveries.view', 'deliveries.create', 'deliveries.update', 'deliveries.delete',
             'analytics.view', 'planner_list.view', 'notifications.view',
+            'reports.view', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
         ],
         'general_manager' => [
             'dashboard.view',
@@ -258,6 +268,7 @@ return [
             'process_templates.view', 'line_loading.view', 'cutting.view',
             'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'line_staff.view', 'cartons.view', 'deliveries.view',
             'analytics.view', 'planner_list.view', 'notifications.view',
+            'reports.view', 'operators.view',
         ],
         'merchandiser' => [
             'dashboard.view',
@@ -275,6 +286,7 @@ return [
             'process_templates.view', 'line_loading.view',
             'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'cartons.view', 'deliveries.view', 'deliveries.update',
             'analytics.view', 'planner_list.view',
+            'reports.view',
         ],
         'planner' => [
             'dashboard.view',
@@ -293,6 +305,7 @@ return [
             'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'outsourced_jobs.create', 'outsourced_jobs.update', 'outsourced_jobs.delete',
             'quality.view', 'inspections.view', 'line_staff.view', 'line_staff.update', 'cartons.view', 'deliveries.view',
             'analytics.view', 'planner_list.view', 'notifications.view',
+            'reports.view',
         ],
         'cutting_incharge' => [
             'dashboard.view',

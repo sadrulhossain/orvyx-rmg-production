@@ -8,7 +8,9 @@ FROM composer:${COMPOSER_VERSION} AS composer
 FROM php:${PHP_VERSION}-fpm-alpine
 ARG UPLOADS_CONTAINER_PATH=/var/www/uploads
 
-RUN apk add --no-cache unzip libwebp libjpeg-turbo libpng libpq \
+# apk upgrade: Alpine security fixes released after the base image was built.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache unzip libwebp libjpeg-turbo libpng libpq \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS libwebp-dev libjpeg-turbo-dev libpng-dev postgresql-dev \
  && docker-php-ext-configure gd --with-webp --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pcntl \

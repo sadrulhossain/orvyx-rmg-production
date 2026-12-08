@@ -35,6 +35,10 @@ return [
     /* Shortages needed within this many days are listed and alerted. */
     'shortage_warning_days' => 3,
 
+    /* Operator PINs at shared computers: wrong tries allowed, then locked for a while. */
+    'pin_attempts' => 5,
+    'pin_lock_minutes' => 15,
+
     /* Dashboards poll the hourly aggregates at this interval. */
     'dashboard_refresh_seconds' => 30,
 

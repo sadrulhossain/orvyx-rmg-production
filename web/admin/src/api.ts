@@ -1,5 +1,6 @@
 import { createClient } from '@orvyx/api-client'
 import { getValidToken, refreshTokens } from './auth/oauth'
+import { operatorHeaders } from './auth/operator'
 import { useAuth } from './auth/store'
 import { config } from './lib/config'
 
@@ -7,6 +8,7 @@ import { config } from './lib/config'
 export const api = createClient({
   baseUrl: config.apiBase(),
   getToken: getValidToken,
+  getHeaders: operatorHeaders,
   onUnauthorized: async () => {
     const renewed = await refreshTokens()
     if (!renewed) useAuth.getState().clear()

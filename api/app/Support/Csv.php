@@ -37,6 +37,28 @@ final class Csv
         }, $sheet->name().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    /**
+     * A table that is already built, such as a report.
+     *
+     * @param  list<string>  $columns
+     * @param  list<list<string|int|float|null>>  $rows
+     */
+    public static function table(string $name, array $columns, array $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($columns, $rows): void {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\u{FEFF}");
+            fputcsv($out, $columns, escape: '');
+
+            foreach ($rows as $row) {
+                // A negative number is a number, not a formula.
+                fputcsv($out, array_map(fn ($cell) => is_numeric($cell) ? $cell : self::guard($cell), $row), escape: '');
+            }
+
+            fclose($out);
+        }, $name.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
     /** @return array{created: int, updated: int} */
     public static function import(CsvSheet $sheet, UploadedFile $file): array
     {

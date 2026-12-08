@@ -67,3 +67,9 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 022 - Alerts
 2026-12-08. `alerts:send` runs every 15 minutes: lines behind after 2 hours worked (to the line's staff and those who see all lines), and shortages needed within 3 days (to those who record material). Each matter is told once. In-app needs `notifications.view`; email is one digest per run and is off until the `alert_emails` setting is on. The `timezone` setting decides the factory's today.
+
+## 023 - Operator PINs
+2026-12-08. Operators are their own records, not users: a number, a name and a hashed PIN. An account marked as a station must send both with every change, and entries and audit lines keep the operator. What a station may do still comes from its role and line staff. Reading needs no PIN. The admin forgets the PIN after two minutes without use. Short PINs resist guessing only through the lock (5 tries, 15 minutes); anyone who knows an operator number can lock that operator.
+
+## 024 - Reports
+2026-12-08. Reports are built on request from the records, up to 92 days, the same table on screen and in CSV. Fabric utilisation lists orders with a lay cut in the period and shows whole-order quantities.
