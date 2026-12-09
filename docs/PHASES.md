@@ -11,7 +11,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP4 | Floor tracking and quality | `feature/phase-rp4-floor-tracking-quality` |
 | [x] | RP5 | Finishing, packing, delivery | `feature/phase-rp5-finishing-packing-delivery` |
 | [x] | RP6 | Live analytics, wall board, planner list | `feature/phase-rp6-live-analytics` |
-| [ ] | RP7 | Reports, bundle tickets, station PINs, hardening, demo data, docs | `feature/phase-rp7-reports-release` |
+| [x] | RP7 | Reports, bundle tickets, station PINs, hardening, demo data, docs | `feature/phase-rp7-reports-release` |
 
 ## Foundation additions
 
