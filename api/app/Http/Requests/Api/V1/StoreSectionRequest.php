@@ -31,6 +31,7 @@ class StoreSectionRequest extends FormRequest
             'code' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9_.\/-]*$/', Rule::unique('sections', 'code')->ignore($existing?->getKey())],
             'name' => ['required', 'string', 'max:100'],
             'stage_type' => ['required', Rule::in(array_keys(config('process_templates.stage_types')))],
+            'building_floor_id' => ['nullable', 'integer', 'exists:building_floors,id'],
             'is_active' => ['boolean'],
         ];
     }

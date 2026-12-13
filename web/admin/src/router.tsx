@@ -11,6 +11,7 @@ import { CuttingOrderPage } from './pages/CuttingOrder'
 import { FloorPage } from './pages/Floor'
 import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
+import { LineSetupPage } from './pages/LineSetup'
 import { LineStaffPage } from './pages/LineStaff'
 import { LivePage } from './pages/Live'
 import { OperatorsPage } from './pages/Operators'
@@ -155,6 +156,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="line_loading.view">
             <LineLoadingPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'line-setup',
+        element: (
+          <RequirePermission permission="line_plans.view">
+            <LineSetupPage />
           </RequirePermission>
         ),
       },

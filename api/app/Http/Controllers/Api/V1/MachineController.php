@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Csv\CsvSheet;
+use App\Csv\MachineCsv;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreMachineRequest;
 use App\Http\Requests\Api\V1\UpdateMachineRequest;
@@ -15,6 +17,8 @@ use Illuminate\Support\Facades\Gate;
 
 class MachineController extends Controller
 {
+    use HandlesCsv;
+
     /**
      * List machine records
      *
@@ -25,11 +29,11 @@ class MachineController extends Controller
         Gate::authorize('viewAny', Machine::class);
 
         return MachineResource::collection(ListQuery::get(
-            Machine::query()->with(['line']),
+            Machine::query()->with(['line', 'floor.building']),
             $request,
-            search: ['code', 'name', 'machine_type'],
-            sortable: ['code', 'name', 'machine_type'],
-            filters: ['line_id' => 'integer', 'is_active' => 'boolean'],
+            search: ['code', 'name', 'machine_type', 'tag_number'],
+            sortable: ['code', 'name', 'machine_type', 'status'],
+            filters: ['line_id' => 'integer', 'building_floor_id' => 'integer', 'status' => 'string', 'machine_type' => 'string', 'is_active' => 'boolean'],
             default: 'code',
         ));
     }
@@ -39,13 +43,13 @@ class MachineController extends Controller
     {
         Gate::authorize('view', $machine);
 
-        return new MachineResource($machine->load(['line']));
+        return new MachineResource($machine->load(['line', 'floor.building']));
     }
 
     /** Create a machine */
     public function store(StoreMachineRequest $request): MachineResource
     {
-        return new MachineResource(Machine::query()->create($request->validated())->load(['line']));
+        return new MachineResource(Machine::query()->create($request->validated())->load(['line', 'floor.building']));
     }
 
     /** Update a machine */
@@ -53,7 +57,7 @@ class MachineController extends Controller
     {
         $machine->update($request->validated());
 
-        return new MachineResource($machine->load(['line']));
+        return new MachineResource($machine->load(['line', 'floor.building']));
     }
 
     /** Delete a machine */
@@ -64,5 +68,10 @@ class MachineController extends Controller
         $machine->delete();
 
         return response()->noContent();
+    }
+
+    protected function sheet(): CsvSheet
+    {
+        return new MachineCsv;
     }
 }

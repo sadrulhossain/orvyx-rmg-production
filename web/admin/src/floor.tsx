@@ -14,6 +14,13 @@ const nameField: CrudField = { name: 'name', label: 'Name', required: true }
 const activeField: CrudField = { name: 'is_active', label: 'Active', type: 'checkbox', initial: true }
 
 const sections = { endpoint: '/v1/sections?all=1', map: (s: Named) => ({ value: s.id, label: s.name }) }
+const buildings = { endpoint: '/v1/buildings?all=1', map: (b: Named) => ({ value: b.id, label: b.name }) }
+const floors = { endpoint: '/v1/building-floors?all=1', map: (f: Named & { building_name: string }) => ({ value: f.id, label: `${f.building_name} / ${f.name}` }) }
+const machineStatuses = [
+  { value: 'available', label: 'Available' },
+  { value: 'maintenance', label: 'In maintenance' },
+  { value: 'retired', label: 'Retired' },
+]
 const lines = { endpoint: '/v1/lines?all=1', map: (l: Named) => ({ value: l.id, label: l.code }) }
 const stageType: CrudField = { name: 'stage_type', label: 'Kind of work', type: 'select', required: true, optionsFrom: { endpoint: '/v1/catalogs/orders', pluck: 'stage_types', map: (o: Option) => o } }
 
@@ -26,13 +33,32 @@ const list = (config: Omit<CrudConfig, 'search' | 'rowLabel'> & Partial<CrudConf
 
 export const floor: CrudConfig[] = [
   list({
+    key: 'buildings',
+    path: '/buildings',
+    title: 'Buildings',
+    noun: 'Building',
+    endpoint: '/v1/buildings',
+    columns: [code, name, status],
+    fields: [codeField, nameField, activeField],
+  }),
+  list({
+    key: 'building_floors',
+    path: '/building-floors',
+    title: 'Building floors',
+    noun: 'Floor',
+    endpoint: '/v1/building-floors',
+    filters: [{ name: 'building_id', label: 'Building', optionsFrom: buildings }, ACTIVE_FILTER],
+    columns: [code, name, { key: 'building_name', header: 'Building' }, status],
+    fields: [{ name: 'building_id', label: 'Building', type: 'select', required: true, optionsFrom: buildings }, codeField, nameField, activeField],
+  }),
+  list({
     key: 'sections',
     path: '/sections',
     title: 'Sections',
     noun: 'Section',
     endpoint: '/v1/sections',
     columns: [code, name, { key: 'stage_type_label', header: 'Kind of work' }, status],
-    fields: [codeField, nameField, stageType, activeField],
+    fields: [codeField, nameField, stageType, { name: 'building_floor_id', label: 'Floor', type: 'select', optionsFrom: floors }, activeField],
   }),
   list({
     key: 'lines',
@@ -57,9 +83,19 @@ export const floor: CrudConfig[] = [
     title: 'Machines',
     noun: 'Machine',
     endpoint: '/v1/machines',
-    filters: [{ name: 'line_id', label: 'Line', optionsFrom: lines }, ACTIVE_FILTER],
-    columns: [code, name, { key: 'machine_type', header: 'Type', sortKey: 'machine_type' }, { key: 'line_code', header: 'Line' }, status],
-    fields: [codeField, nameField, { name: 'machine_type', label: 'Type', hint: 'For example single needle lockstitch.' }, { name: 'line_id', label: 'Line', type: 'select', optionsFrom: lines }, activeField],
+    csv: true,
+    filters: [{ name: 'line_id', label: 'Line', optionsFrom: lines }, { name: 'building_floor_id', label: 'Floor', optionsFrom: floors }, { name: 'status', label: 'Status', options: machineStatuses }, ACTIVE_FILTER],
+    columns: [code, { key: 'tag_number', header: 'Tag' }, name, { key: 'machine_type', header: 'Type', sortKey: 'machine_type' }, { key: 'floor_name', header: 'Location' }, { key: 'line_code', header: 'Line' }, { key: 'status_label', header: 'Status', sortKey: 'status' }, status],
+    fields: [
+      codeField,
+      { name: 'tag_number', label: 'Tag number' },
+      nameField,
+      { name: 'machine_type', label: 'Type', hint: 'For example single needle lockstitch. Operations use the same words.' },
+      { name: 'building_floor_id', label: 'Floor', type: 'select', optionsFrom: floors },
+      { name: 'line_id', label: 'Line', type: 'select', optionsFrom: lines },
+      { name: 'status', label: 'Status', type: 'select', options: machineStatuses, initial: 'available' },
+      activeField,
+    ],
   }),
   list({
     key: 'defect_codes',

@@ -18,6 +18,9 @@ return [
     'weekly_holidays' => [5],
     'default_efficiency_percent' => 60,
 
+    /* Where a machine in the pool stands. Only an available machine can be put on a line. */
+    'machine_statuses' => ['available' => 'Available', 'maintenance' => 'In maintenance', 'retired' => 'Retired'],
+
     /* What happens to a faulty piece. */
     'defect_actions' => [
         'repaired' => 'Repaired on the spot',

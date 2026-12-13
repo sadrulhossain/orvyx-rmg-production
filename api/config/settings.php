@@ -46,6 +46,18 @@ return [
                 'hours.*.close' => ['nullable', 'date_format:H:i'],
             ],
         ],
+        // Support people added to a line as a share of its operators (percent, rounded up), and supervisors per line.
+        'manpower_rules' => [
+            'type' => 'json',
+            'default' => ['helper_percent' => 15, 'quality_percent' => 10, 'supervisors' => 1],
+            'public' => false,
+            'rules' => ['required', 'array:helper_percent,quality_percent,supervisors'],
+            'nested' => [
+                'manpower_rules.helper_percent' => ['sometimes', 'required', 'integer', 'between:0,100'],
+                'manpower_rules.quality_percent' => ['sometimes', 'required', 'integer', 'between:0,100'],
+                'manpower_rules.supervisors' => ['sometimes', 'required', 'integer', 'between:0,10'],
+            ],
+        ],
         'social_links' => [
             'type' => 'json',
             'default' => [],

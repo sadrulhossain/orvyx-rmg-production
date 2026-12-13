@@ -17,6 +17,7 @@ class SectionResource extends JsonResource
             'code' => $this->code,
             'name' => $this->name,
             'stage_type' => $this->stage_type,
+            'building_floor_id' => $this->building_floor_id,
             'is_active' => $this->is_active,
             'stage_type_label' => config("process_templates.stage_types.{$this->stage_type}", $this->stage_type),
         ];

@@ -25,7 +25,7 @@ final class ListQuery
      * @param  Builder<TModel>  $query
      * @param  list<string>  $search  columns matched by `?search=`
      * @param  list<string>  $sortable  columns allowed in `?sort=`
-     * @param  array<string, 'boolean'|'integer'>  $filters  column => type
+     * @param  array<string, 'boolean'|'integer'|'string'>  $filters  column => type
      * @return LengthAwarePaginator<int, TModel>|Collection<int, TModel>
      */
     public static function get(Builder $query, Request $request, array $search = [], array $sortable = [], array $filters = [], string $default = 'id'): LengthAwarePaginator|Collection
