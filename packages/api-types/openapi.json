@@ -7368,6 +7368,624 @@
                 }
             }
         },
+        "/v1/line-plans/{plan}/balance": {
+            "get": {
+                "operationId": "linePlan.balance",
+                "description": "Takt time, each station's cycle, the bottleneck, balance efficiency and a suggested move.",
+                "summary": "Line balance",
+                "tags": [
+                    "LinePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "hourly_target": {
+                                                    "type": "string"
+                                                },
+                                                "efficiency_percent": {
+                                                    "type": "string"
+                                                },
+                                                "takt_time": {
+                                                    "type": "string"
+                                                },
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "station_no": {
+                                                                "type": "string"
+                                                            },
+                                                            "operations": {
+                                                                "type": "string"
+                                                            },
+                                                            "work_content": {
+                                                                "type": "string"
+                                                            },
+                                                            "operators": {
+                                                                "type": "string"
+                                                            },
+                                                            "cycle_time": {
+                                                                "type": "string"
+                                                            },
+                                                            "over_takt": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "bottleneck": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "station_no",
+                                                            "operations",
+                                                            "work_content",
+                                                            "operators",
+                                                            "cycle_time",
+                                                            "over_takt",
+                                                            "bottleneck"
+                                                        ]
+                                                    }
+                                                },
+                                                "operators": {
+                                                    "type": "integer"
+                                                },
+                                                "work_content": {
+                                                    "type": "string"
+                                                },
+                                                "bottleneck": {},
+                                                "balance_efficiency": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "suggestion": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "operation_id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "from_station": {},
+                                                        "to_station": {
+                                                            "type": "string"
+                                                        },
+                                                        "efficiency_after": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "operation_id",
+                                                        "name",
+                                                        "from_station",
+                                                        "to_station",
+                                                        "efficiency_after"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "hourly_target",
+                                                "efficiency_percent",
+                                                "takt_time",
+                                                "stations",
+                                                "operators",
+                                                "work_content",
+                                                "bottleneck",
+                                                "balance_efficiency",
+                                                "suggestion"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-plans/{plan}/stations": {
+            "patch": {
+                "operationId": "linePlan.moveStations",
+                "summary": "Move operations between stations",
+                "tags": [
+                    "LinePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "moves": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "operation_id": {
+                                                    "type": "integer"
+                                                },
+                                                "station_no": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 200
+                                                }
+                                            },
+                                            "required": [
+                                                "operation_id",
+                                                "station_no"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 200
+                                    }
+                                },
+                                "required": [
+                                    "moves"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "hourly_target": {
+                                                    "type": "string"
+                                                },
+                                                "efficiency_percent": {
+                                                    "type": "string"
+                                                },
+                                                "takt_time": {
+                                                    "type": "string"
+                                                },
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "station_no": {
+                                                                "type": "string"
+                                                            },
+                                                            "operations": {
+                                                                "type": "string"
+                                                            },
+                                                            "work_content": {
+                                                                "type": "string"
+                                                            },
+                                                            "operators": {
+                                                                "type": "string"
+                                                            },
+                                                            "cycle_time": {
+                                                                "type": "string"
+                                                            },
+                                                            "over_takt": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "bottleneck": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "station_no",
+                                                            "operations",
+                                                            "work_content",
+                                                            "operators",
+                                                            "cycle_time",
+                                                            "over_takt",
+                                                            "bottleneck"
+                                                        ]
+                                                    }
+                                                },
+                                                "operators": {
+                                                    "type": "integer"
+                                                },
+                                                "work_content": {
+                                                    "type": "string"
+                                                },
+                                                "bottleneck": {},
+                                                "balance_efficiency": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "suggestion": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "operation_id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "from_station": {},
+                                                        "to_station": {
+                                                            "type": "string"
+                                                        },
+                                                        "efficiency_after": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "operation_id",
+                                                        "name",
+                                                        "from_station",
+                                                        "to_station",
+                                                        "efficiency_after"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "hourly_target",
+                                                "efficiency_percent",
+                                                "takt_time",
+                                                "stations",
+                                                "operators",
+                                                "work_content",
+                                                "bottleneck",
+                                                "balance_efficiency",
+                                                "suggestion"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-plans/{plan}/skills": {
+            "get": {
+                "operationId": "linePlan.skills",
+                "summary": "Operator skill matrix of a line setup",
+                "tags": [
+                    "LinePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "levels": {
+                                                    "type": "string"
+                                                },
+                                                "operations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "operation_id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "operation_id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "operators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "assigned_to": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "skills": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "name",
+                                                            "assigned_to",
+                                                            "skills"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "levels",
+                                                "operations",
+                                                "operators"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "linePlan.setSkill",
+                "summary": "Set or clear an operator's skill level on an operation",
+                "tags": [
+                    "LinePlan"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "operator_id": {
+                                        "type": "integer"
+                                    },
+                                    "line_plan_operation_id": {
+                                        "type": "integer"
+                                    },
+                                    "level": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "operator_id",
+                                    "line_plan_operation_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "levels": {
+                                                    "type": "string"
+                                                },
+                                                "operations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "operation_id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "operation_id",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "operators": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "assigned_to": {
+                                                                "type": "array",
+                                                                "items": {}
+                                                            },
+                                                            "skills": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "code",
+                                                            "name",
+                                                            "assigned_to",
+                                                            "skills"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "levels",
+                                                "operations",
+                                                "operators"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/line-plans/{plan}/operations/{operation}/free": {
             "get": {
                 "operationId": "linePlan.free",
@@ -16209,7 +16827,6 @@
                     "Setting"
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -20906,12 +21523,7 @@
                                 "minimum": 0,
                                 "maximum": 10
                             }
-                        },
-                        "required": [
-                            "helper_percent",
-                            "quality_percent",
-                            "supervisors"
-                        ]
+                        }
                     },
                     "social_links": {
                         "type": "object",
@@ -20975,9 +21587,6 @@
                         }
                     }
                 },
-                "required": [
-                    "manpower_rules"
-                ],
                 "title": "UpdateSettingRequest"
             },
             "UpdateSizeRequest": {

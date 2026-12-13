@@ -173,8 +173,10 @@ class LineSetup
                 'notes' => $data['notes'] ?? null,
             ]);
 
+            $n = 0;
+
             foreach ($rows as $row) {
-                $plan->operations()->create($row);
+                $plan->operations()->create([...$row, 'station_no' => ++$n]);
             }
 
             $this->recalculate($plan);

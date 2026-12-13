@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['line_plan_id', 'operation_id', 'sequence', 'name', 'machine_type', 'smv', 'machines_required', 'operators_required'])]
+#[Fillable(['line_plan_id', 'operation_id', 'sequence', 'name', 'machine_type', 'smv', 'machines_required', 'operators_required', 'station_no'])]
 class LinePlanOperation extends Model
 {
     use Auditable;
@@ -16,7 +16,7 @@ class LinePlanOperation extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['line_plan_id' => 'integer', 'operation_id' => 'integer', 'sequence' => 'integer', 'smv' => 'decimal:3', 'machines_required' => 'integer', 'operators_required' => 'integer'];
+        return ['line_plan_id' => 'integer', 'operation_id' => 'integer', 'sequence' => 'integer', 'smv' => 'decimal:3', 'machines_required' => 'integer', 'operators_required' => 'integer', 'station_no' => 'integer'];
     }
 
     /** @return BelongsTo<LinePlan, $this> */

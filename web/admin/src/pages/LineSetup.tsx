@@ -53,7 +53,7 @@ interface Board {
 type Detail = Plan & { notes: string | null; layout: Layout }
 
 const get = async <T,>(path: string) => ((await api.request('GET', path as never)) as { data: T }).data
-const send = (method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown) => api.request(method, path as never, body === undefined ? undefined : ({ body } as never))
+const send = (method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown) => api.request(method, path as never, body === undefined ? undefined : ({ body } as never))
 const digits = (v: unknown) => String(v).replace(/\D/g, '')
 
 export function LineSetupPage() {
@@ -265,6 +265,10 @@ function PlanLayout({ id, onGone }: { id: number; onGone: () => void }) {
 
       {assigning !== null && <AssignPanel planId={id} operation={l.operations.find((o) => o.id === assigning)!} />}
 
+      <Balance planId={id} canChange={canChange} />
+
+      <SkillMatrix planId={id} canChange={canChange} />
+
       <p>
         <strong>{`${l.machines_assigned} of ${l.machines_required} machines`}</strong>
         {`, ${l.operators_assigned} of ${l.operators_required} operators. Support: ${l.support.helpers} helpers, ${l.support.quality_checkers} quality checkers, ${l.support.supervisors} supervisor${l.support.supervisors === 1 ? '' : 's'}.`}
@@ -330,6 +334,148 @@ function AssignPanel({ planId, operation }: { planId: number; operation: Operati
         </div>
         <IconButton showText type="submit" variant="primary" icon="plus" label="Add operator" disabled={operator === '' || addOperator.isPending} />
       </form>
+    </div>
+  )
+}
+
+interface Balanced {
+  takt_time: string
+  operators: number
+  work_content: string
+  bottleneck: number | null
+  balance_efficiency: string | null
+  stations: { station_no: number; operations: { id: number; name: string }[]; work_content: string; operators: number; cycle_time: string; over_takt: boolean; bottleneck: boolean }[]
+  suggestion: { operation_id: number; name: string; from_station: number; to_station: number; efficiency_after: string } | null
+}
+
+function Balance({ planId, canChange }: { planId: number; canChange: boolean }) {
+  const balance = useQuery({ queryKey: ['line-plans', planId, 'balance'], queryFn: () => get<Balanced>(`/v1/line-plans/${planId}/balance`) })
+  const [move, setMove] = useState({ operation_id: '', station_no: '' })
+  const moveOps = useSave(
+    (moves: { operation_id: number; station_no: number }[]) => send('PATCH', `/v1/line-plans/${planId}/stations`, { moves }),
+    'Stations changed',
+    () => setMove({ operation_id: '', station_no: '' }),
+  )
+
+  const b = balance.data
+  if (!b) return balance.isError ? <p role="alert" className="text-danger">Could not load the line balance.</p> : null
+
+  return (
+    <div className="space-y-2 rounded border border-line p-3">
+      <h3 className="font-semibold">Line balance</h3>
+      <p>
+        {`Takt time ${b.takt_time} min a piece, ${b.operators} operators, ${b.work_content} min of work a piece. Balance efficiency `}
+        <strong>{b.balance_efficiency === null ? 'n/a' : `${b.balance_efficiency}%`}</strong>
+        {b.bottleneck !== null ? `, bottleneck at station ${b.bottleneck}.` : '.'}
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr>
+              {['Station', 'Operations', 'Work (min)', 'Operators', 'Cycle (min)', ''].map((h, i) => (
+                <th key={i} className={th}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {b.stations.map((s) => (
+              <tr key={s.station_no} className="border-t border-line">
+                <td className={td}>{s.station_no}</td>
+                <td className={td}>{s.operations.map((o) => o.name).join(', ')}</td>
+                <td className={td}>{s.work_content}</td>
+                <td className={td}>{s.operators}</td>
+                <td className={`${td} ${s.over_takt ? 'text-danger' : ''}`}>{s.cycle_time}</td>
+                <td className={td}>{s.bottleneck ? 'Bottleneck' : ''}{s.over_takt ? ' (over takt)' : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {b.suggestion && (
+        <p className="flex flex-wrap items-center gap-2">
+          {`Move ${b.suggestion.name} from station ${b.suggestion.from_station} to station ${b.suggestion.to_station}: balance efficiency becomes ${b.suggestion.efficiency_after}%.`}
+          {canChange && <IconButton showText icon="check" label="Apply the move" disabled={moveOps.isPending} onClick={() => moveOps.mutate([{ operation_id: b.suggestion!.operation_id, station_no: b.suggestion!.to_station }])} />}
+        </p>
+      )}
+      {canChange && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            moveOps.mutate([{ operation_id: Number(move.operation_id), station_no: Number(move.station_no) }])
+          }}
+        >
+          <div className="w-64">
+            <FormField label="Operation" name="move_operation" type="select" value={move.operation_id} options={b.stations.flatMap((s) => s.operations.map((o) => ({ value: o.id, label: `${o.name} (station ${s.station_no})` })))} onChange={(v) => setMove({ ...move, operation_id: String(v) })} />
+          </div>
+          <div className="w-32">
+            <FormField label="To station" name="move_station" value={move.station_no} onChange={(v) => setMove({ ...move, station_no: digits(v) })} />
+          </div>
+          <IconButton showText type="submit" icon="check" label="Move" disabled={move.operation_id === '' || move.station_no === '' || moveOps.isPending} />
+        </form>
+      )}
+    </div>
+  )
+}
+
+interface Skills {
+  levels: Record<string, string>
+  operations: { id: number; operation_id: number | null; name: string }[]
+  operators: { id: number; code: string; name: string; skills: Record<string, number | null> }[]
+}
+
+function SkillMatrix({ planId, canChange }: { planId: number; canChange: boolean }) {
+  const skills = useQuery({ queryKey: ['line-plans', planId, 'skills'], queryFn: () => get<Skills>(`/v1/line-plans/${planId}/skills`) })
+  const setLevel = useSave((v: { operator_id: number; line_plan_operation_id: number; level: number | null }) => send('PUT', `/v1/line-plans/${planId}/skills`, v), 'Skill saved')
+
+  const s = skills.data
+  if (!s || s.operators.length === 0) return null
+
+  return (
+    <div className="space-y-2 rounded border border-line p-3">
+      <h3 className="font-semibold">Operator skills</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr>
+              <th className={th}>Operator</th>
+              {s.operations.map((op) => (
+                <th key={op.id} className={th}>
+                  {op.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {s.operators.map((o) => (
+              <tr key={o.id} className="border-t border-line">
+                <td className={td}>{o.name}</td>
+                {s.operations.map((op) => (
+                  <td key={op.id} className={td}>
+                    {op.operation_id === null ? (
+                      'n/a'
+                    ) : canChange ? (
+                      <FormField
+                        label={`${o.name}: ${op.name}`}
+                        name={`skill_${o.id}_${op.id}`}
+                        type="select"
+                        value={o.skills[op.id] === null ? '' : String(o.skills[op.id])}
+                        options={Object.entries(s.levels).map(([value, label]) => ({ value, label }))}
+                        onChange={(v) => setLevel.mutate({ operator_id: o.id, line_plan_operation_id: op.id, level: v === '' ? null : Number(v) })}
+                      />
+                    ) : (
+                      (o.skills[op.id] === null ? 'None' : s.levels[String(o.skills[op.id])])
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
