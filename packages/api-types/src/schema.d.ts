@@ -1094,6 +1094,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/line-plans/{plan}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Line balance
+         * @description Takt time, each station's cycle, the bottleneck, balance efficiency and a suggested move.
+         */
+        get: operations["linePlan.balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move operations between stations */
+        patch: operations["linePlan.moveStations"];
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operator skill matrix of a line setup */
+        get: operations["linePlan.skills"];
+        /** Set or clear an operator's skill level on an operation */
+        put: operations["linePlan.setSkill"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/line-plans/{plan}/operations/{operation}/free": {
         parameters: {
             query?: never;
@@ -3574,10 +3629,10 @@ export interface components {
                 open?: string | null;
                 close?: string | null;
             }[];
-            manpower_rules: {
-                helper_percent: number;
-                quality_percent: number;
-                supervisors: number;
+            manpower_rules?: {
+                helper_percent?: number;
+                quality_percent?: number;
+                supervisors?: number;
             };
             social_links?: {
                 /** Format: uri */
@@ -6823,6 +6878,209 @@ export interface operations {
                         data: {
                             id: number;
                             name: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            hourly_target: string;
+                            efficiency_percent: string;
+                            takt_time: string;
+                            stations: {
+                                station_no: string;
+                                operations: string;
+                                work_content: string;
+                                operators: string;
+                                cycle_time: string;
+                                over_takt: boolean;
+                                bottleneck: boolean;
+                            }[];
+                            operators: number;
+                            work_content: string;
+                            bottleneck: unknown;
+                            balance_efficiency: string | null;
+                            suggestion: {
+                                operation_id: string;
+                                name: string;
+                                from_station: unknown;
+                                to_station: string;
+                                efficiency_after: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.moveStations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    moves: {
+                        operation_id: number;
+                        station_no: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            hourly_target: string;
+                            efficiency_percent: string;
+                            takt_time: string;
+                            stations: {
+                                station_no: string;
+                                operations: string;
+                                work_content: string;
+                                operators: string;
+                                cycle_time: string;
+                                over_takt: boolean;
+                                bottleneck: boolean;
+                            }[];
+                            operators: number;
+                            work_content: string;
+                            bottleneck: unknown;
+                            balance_efficiency: string | null;
+                            suggestion: {
+                                operation_id: string;
+                                name: string;
+                                from_station: unknown;
+                                to_station: string;
+                                efficiency_after: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            levels: string;
+                            operations: {
+                                id: number;
+                                operation_id: number | null;
+                                name: string;
+                            }[];
+                            operators: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                assigned_to: unknown[];
+                                skills: (string | null)[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.setSkill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    operator_id: number;
+                    line_plan_operation_id: number;
+                    level?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            levels: string;
+                            operations: {
+                                id: number;
+                                operation_id: number | null;
+                                name: string;
+                            }[];
+                            operators: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                assigned_to: unknown[];
+                                skills: (string | null)[];
+                            }[];
                         };
                     };
                 };
@@ -10592,7 +10850,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["UpdateSettingRequest"];
             };

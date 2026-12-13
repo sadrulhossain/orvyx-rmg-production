@@ -13,7 +13,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP6 | Live analytics, wall board, planner list | `feature/phase-rp6-live-analytics` |
 | [x] | RP7 | Reports, bundle tickets, station PINs, hardening, demo data, docs | `feature/phase-rp7-reports-release` |
 | [x] | RP8 | Layout and line setup per order: buildings, floors, machine pool, machines and operators per operation, templates | `feature/phase-rp8-layout-line-setup` |
-| [ ] | RP9 | Line balancing | `feature/phase-rp9-line-balancing` |
+| [x] | RP9 | Line balancing | `feature/phase-rp9-line-balancing` |
 
 ## Foundation additions
 

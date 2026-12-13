@@ -11,6 +11,7 @@ use App\Models\MachineAssignment;
 use App\Models\OperatorAssignment;
 use App\Models\Order;
 use App\Models\OrderStage;
+use App\Services\LineBalancing;
 use App\Services\LineSetup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 
 class LinePlanController extends Controller
 {
-    public function __construct(private readonly LineSetup $setup) {}
+    public function __construct(private readonly LineSetup $setup, private readonly LineBalancing $balancing) {}
 
     /**
      * Line setups
@@ -221,6 +222,54 @@ class LinePlanController extends Controller
         $assignment->delete();
 
         return response()->json(['data' => $this->detail($plan)]);
+    }
+
+    /**
+     * Line balance
+     *
+     * Takt time, each station's cycle, the bottleneck, balance efficiency and a suggested move.
+     */
+    public function balance(LinePlan $plan): JsonResponse
+    {
+        Gate::authorize('line_plans.view');
+
+        return response()->json(['data' => $this->balancing->balance($plan)]);
+    }
+
+    /** Move operations between stations */
+    public function moveStations(Request $request, LinePlan $plan): JsonResponse
+    {
+        Gate::authorize('line_plans.update');
+        $data = $request->validate([
+            'moves' => ['required', 'array', 'min:1', 'max:200'],
+            'moves.*.operation_id' => ['required', 'integer'],
+            'moves.*.station_no' => ['required', 'integer', 'between:1,200'],
+        ]);
+        $this->balancing->assign($plan, $data['moves']);
+
+        return response()->json(['data' => $this->balancing->balance($plan)]);
+    }
+
+    /** Operator skill matrix of a line setup */
+    public function skills(LinePlan $plan): JsonResponse
+    {
+        Gate::authorize('line_plans.view');
+
+        return response()->json(['data' => $this->balancing->skills($plan)]);
+    }
+
+    /** Set or clear an operator's skill level on an operation */
+    public function setSkill(Request $request, LinePlan $plan): JsonResponse
+    {
+        Gate::authorize('line_plans.update');
+        $data = $request->validate([
+            'operator_id' => ['required', 'integer', 'exists:operators,id'],
+            'line_plan_operation_id' => ['required', 'integer'],
+            'level' => ['nullable', 'integer'],
+        ]);
+        $this->balancing->setSkill($plan, $data['operator_id'], $data['line_plan_operation_id'], $data['level'] ?? null);
+
+        return response()->json(['data' => $this->balancing->skills($plan)]);
     }
 
     /** @return array<string, mixed> */

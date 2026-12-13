@@ -227,6 +227,10 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('line-plans/{plan}', [LinePlanController::class, 'update']);
         Route::delete('line-plans/{plan}', [LinePlanController::class, 'destroy']);
         Route::post('line-plans/{plan}/template', [LinePlanController::class, 'template']);
+        Route::get('line-plans/{plan}/balance', [LinePlanController::class, 'balance']);
+        Route::patch('line-plans/{plan}/stations', [LinePlanController::class, 'moveStations']);
+        Route::get('line-plans/{plan}/skills', [LinePlanController::class, 'skills']);
+        Route::put('line-plans/{plan}/skills', [LinePlanController::class, 'setSkill']);
         Route::get('line-plans/{plan}/operations/{operation}/free', [LinePlanController::class, 'free']);
         Route::post('line-plans/{plan}/operations/{operation}/machines', [LinePlanController::class, 'assignMachine']);
         Route::delete('line-plans/{plan}/machines/{assignment}', [LinePlanController::class, 'unassignMachine']);

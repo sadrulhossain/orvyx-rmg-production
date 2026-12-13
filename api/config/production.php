@@ -21,6 +21,9 @@ return [
     /* Where a machine in the pool stands. Only an available machine can be put on a line. */
     'machine_statuses' => ['available' => 'Available', 'maintenance' => 'In maintenance', 'retired' => 'Retired'],
 
+    /* How well an operator does an operation, for the skill matrix. */
+    'skill_levels' => [1 => 'Learner', 2 => 'Basic', 3 => 'Skilled', 4 => 'Expert'],
+
     /* What happens to a faulty piece. */
     'defect_actions' => [
         'repaired' => 'Repaired on the spot',

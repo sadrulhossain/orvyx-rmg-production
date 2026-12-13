@@ -18,6 +18,9 @@ Gates (part of `sh scripts/check.sh`): `composer audit`, `php artisan security:r
 | Operator PINs | Station accounts need a PIN for every change; PINs hashed, 5 tries then a 15 minute lock, failures audited; never a substitute for sign-in | `RequireOperatorPin`, `StationReportTest` |
 | Sign-in log | Sign-in, sign-out and failed sign-in are in the audit log | `LoginController`, `StationReportTest` |
 | Cached data | Dropped when the session ends | `web/admin/src/queryClient.ts` |
+| Line setup | Every line-plan, balancing and skill route needs `line_plans.*`; a machine or operator cannot be double-booked, enforced under row locks | `LinePlanController`, `LineSetup`, `LineSetupTest`, `LineBalancingTest` |
+
+Last run 2026-12-14 (end of RP9): `composer audit` and `pnpm audit` clean after laravel/framework 13.46.0, lcobucci/jwt 5.7.0 and phpseclib 4.0.4; `security:routes`, secrets and floors checks pass. The new routes add no upload, secret or public endpoint.
 
 ## Image scan
 2026-12-08, Trivy 0.76.2, HIGH and CRITICAL: the production PHP and nginx images are clean (their Dockerfiles apply Alpine updates; nginx moved to 1.30.7). Scan a saved image so the scanner needs no access to Docker:
