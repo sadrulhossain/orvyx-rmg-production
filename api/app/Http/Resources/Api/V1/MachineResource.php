@@ -18,6 +18,11 @@ class MachineResource extends JsonResource
             'name' => $this->name,
             'machine_type' => $this->machine_type,
             'line_id' => $this->line_id,
+            'tag_number' => $this->tag_number,
+            'building_floor_id' => $this->building_floor_id,
+            'floor_name' => $this->floor ? "{$this->floor->building->code} / {$this->floor->name}" : null,
+            'status' => $this->status,
+            'status_label' => config("production.machine_statuses.{$this->status}", $this->status),
             'is_active' => $this->is_active,
             'line_code' => $this->line?->code,
         ];

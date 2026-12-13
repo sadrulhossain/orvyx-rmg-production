@@ -32,6 +32,9 @@ class StoreMachineRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'machine_type' => ['nullable', 'string', 'max:60'],
             'line_id' => ['nullable', 'integer', 'exists:lines,id'],
+            'tag_number' => ['nullable', 'string', 'max:40', Rule::unique('machines', 'tag_number')->ignore($existing?->getKey())],
+            'building_floor_id' => ['nullable', 'integer', 'exists:building_floors,id'],
+            'status' => ['sometimes', Rule::in(array_keys(config('production.machine_statuses')))],
             'is_active' => ['boolean'],
         ];
     }

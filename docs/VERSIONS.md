@@ -6,7 +6,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | Component | Pin | Floor | Source | Date | Docker Hub |
 |-----------|-----|-------|--------|------|------------|
 | PHP | 8.5.12 | 8.5.12 | https://www.php.net/releases/8.5/en.php | 2026-11-11 | `php:8.5.12-{cli,fpm}-alpine` exists |
-| Laravel | 13.45.0 (`^13.29`) | >=13.45.0 | https://github.com/laravel/framework/releases/tag/v13.45.0 | 2026-12-07 | n/a (composer) |
+| Laravel | 13.46.0 (`^13.29`) | >=13.46.0 | https://github.com/laravel/framework/releases/tag/v13.46.0 | 2026-12-08 | n/a (composer) |
 | Node.js 24 LTS "Krypton" | 24.22.3 | 24.22.3 | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 | `node:24.22.3-alpine` exists (pulled 2026-11-12) |
 | nginx | 1.30.7 | 1.30.7 | https://nginx.org/en/CHANGES-1.30 | 2026-12-08 | `nginx:1.30.7-alpine` exists |
 | PostgreSQL | 18.6 | 18.6 | https://hub.docker.com/_/postgres/tags?name=18.6-alpine | 2026-11-22 | `postgres:18.6-alpine` exists (18.7 also exists; bump deliberately) |
@@ -21,7 +21,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | dedoc/scramble | 0.13.53 | 0.13.53 | https://packagist.org/packages/dedoc/scramble#v0.13.53 | 2026-11-12 | n/a (composer) |
 | laravel/passport | 13.11.0 | 13.11.0 | https://packagist.org/packages/laravel/passport#v13.11.0 | 2026-11-12 | n/a (composer) |
 | spatie/laravel-permission | 8.5.0 | 8.5.0 | https://packagist.org/packages/spatie/laravel-permission#8.5.0 | 2026-11-12 | n/a (composer) |
-| phpseclib/phpseclib | 4.0.3 | 4.0.3 | https://packagist.org/packages/phpseclib/phpseclib#4.0.3 | 2026-11-12 | n/a (composer, via Passport) |
+| phpseclib/phpseclib | 4.0.4 | 4.0.4 | https://packagist.org/packages/phpseclib/phpseclib#4.0.4 | 2026-11-20 | n/a (composer, via Passport) |
 | pnpm | 12.18.0 | 12.18.0 | https://www.npmjs.com/package/pnpm/v/12.18.0 | 2026-11-12 | n/a (corepack, `packageManager` in root package.json) |
 | tailwindcss | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/tailwindcss/v/4.3.5 | 2026-11-12 | n/a (npm) |
 | @tailwindcss/vite | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/@tailwindcss/vite/v/4.3.5 | 2026-11-12 | n/a (npm) |
@@ -39,4 +39,5 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 - JS dependencies are pinned exactly in each package.json or in the `catalog:` of pnpm-workspace.yaml. TypeScript stays on 5.9.3: openapi-typescript 7.13.0 needs 5.x.
 - Admin pins: qrcode-generator 2.0.4 (MIT, no dependencies; bundle ticket QR codes, approved 2026-12-07), react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @playwright/test 1.65.0 (image `mcr.microsoft.com/playwright:v1.65.0-noble`).
 - 2026-12-07: laravel/framework 13.45.0 and Symfony 8.2.0 for the advisories of 2026-11-25; `composer audit` and `pnpm audit` clean.
+- 2026-12-14: laravel/framework 13.46.0, lcobucci/jwt 5.7.0 and phpseclib 4.0.4 for the open advisories; `composer audit` clean.
 - Floors equal pins and are enforced by `node scripts/check-floors.mjs`.

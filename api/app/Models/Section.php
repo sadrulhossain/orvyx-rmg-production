@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'stage_type', 'is_active'])]
+#[Fillable(['code', 'name', 'stage_type', 'building_floor_id', 'is_active'])]
 class Section extends Model
 {
     use Auditable;
@@ -19,6 +19,7 @@ class Section extends Model
     protected function casts(): array
     {
         return [
+            'building_floor_id' => 'integer',
             'is_active' => 'boolean',
         ];
     }

@@ -131,6 +131,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/buildings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List buildings
+         * @description `search`, `sort` (prefix `-` to reverse), filters `is_active`, and `all=1` to skip paging.
+         */
+        get: operations["buildings.index"];
+        put?: never;
+        /** Create a building */
+        post: operations["buildings.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buildings/{building}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a building */
+        get: operations["buildings.show"];
+        /** Update a building */
+        put: operations["buildings.update"];
+        post?: never;
+        /** Delete a building */
+        delete: operations["buildings.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/building-floors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List building floors
+         * @description `search`, `sort` (prefix `-` to reverse), filters `building_id`, `is_active`, and `all=1` to skip paging.
+         */
+        get: operations["building-floors.index"];
+        put?: never;
+        /** Create a building floor */
+        post: operations["building-floors.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/building-floors/{buildingFloor}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a building floor */
+        get: operations["building-floors.show"];
+        /** Update a building floor */
+        put: operations["building-floors.update"];
+        post?: never;
+        /** Delete a building floor */
+        delete: operations["building-floors.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/buyers/export": {
         parameters: {
             query?: never;
@@ -937,6 +1017,185 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/line-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Line setups
+         * @description Every order set up on a line, newest first, with the lines, orders and saved setups to choose from.
+         */
+        get: operations["linePlan.index"];
+        put?: never;
+        /** Set an order up on a line */
+        post: operations["linePlan.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a quotation needs
+         * @description The machines and operators a style needs for a target, and whether the machine pool can supply them on the given days.
+         */
+        get: operations["linePlan.check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The layout of a line setup */
+        get: operations["linePlan.show"];
+        put?: never;
+        post?: never;
+        /** Take a line setup away */
+        delete: operations["linePlan.destroy"];
+        options?: never;
+        head?: never;
+        /** Change the target, efficiency or days of a line setup, and work out the machines and operators again */
+        patch: operations["linePlan.update"];
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep a line setup as a template */
+        post: operations["linePlan.template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/operations/{operation}/free": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machines and operators that can still be put on an operation on the setup's days */
+        get: operations["linePlan.free"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/operations/{operation}/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a machine from the pool on an operation */
+        post: operations["linePlan.assignMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/machines/{assignment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a machine off an operation */
+        delete: operations["linePlan.unassignMachine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/operations/{operation}/operators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put an operator on an operation */
+        post: operations["linePlan.assignOperator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plans/{plan}/operators/{assignment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take an operator off an operation */
+        delete: operations["linePlan.unassignOperator"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-plan-templates/{template}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a saved setup */
+        delete: operations["linePlan.destroyTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/line-staff": {
         parameters: {
             query?: never;
@@ -1006,6 +1265,43 @@ export interface paths {
          *     login page is ended separately by visiting `/logout`.
          */
         post: operations["v1.logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/machines/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export as CSV */
+        get: operations["machine.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/machines/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import from CSV
+         * @description Multipart field `file`. Rows are matched on `code`: new codes are created, known codes updated. All or nothing.
+         */
+        post: operations["machine.import"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2579,6 +2875,22 @@ export interface components {
             wastage_percent: string;
             notes: string | null;
         };
+        /** BuildingFloorResource */
+        BuildingFloorResource: {
+            id: number;
+            building_id: number;
+            building_name: string;
+            code: string;
+            name: string;
+            is_active: boolean;
+        };
+        /** BuildingResource */
+        BuildingResource: {
+            id: number;
+            code: string;
+            name: string;
+            is_active: boolean;
+        };
         /** BuyerResource */
         BuyerResource: {
             id: number;
@@ -2675,6 +2987,11 @@ export interface components {
             name: string;
             machine_type: string | null;
             line_id: number | null;
+            tag_number: string | null;
+            building_floor_id: number | null;
+            floor_name: string | null;
+            status: string;
+            status_label: string;
             is_active: boolean;
             line_code: string | null;
         };
@@ -2880,6 +3197,7 @@ export interface components {
             code: string;
             name: string;
             stage_type: string;
+            building_floor_id: number | null;
             is_active: boolean;
             stage_type_label: string;
         };
@@ -2894,6 +3212,19 @@ export interface components {
             name: string;
             sort_order: number;
             is_active: boolean;
+        };
+        /** StoreBuildingFloorRequest */
+        StoreBuildingFloorRequest: {
+            building_id: number;
+            code: string;
+            name: string;
+            is_active?: boolean;
+        };
+        /** StoreBuildingRequest */
+        StoreBuildingRequest: {
+            code: string;
+            name: string;
+            is_active?: boolean;
         };
         /** StoreBuyerRequest */
         StoreBuyerRequest: {
@@ -2955,6 +3286,10 @@ export interface components {
             name: string;
             machine_type?: string | null;
             line_id?: number | null;
+            tag_number?: string | null;
+            building_floor_id?: number | null;
+            /** @enum {string} */
+            status?: "available" | "maintenance" | "retired";
             is_active?: boolean;
         };
         /** StoreMaterialCategoryRequest */
@@ -3016,6 +3351,7 @@ export interface components {
             name: string;
             /** @enum {string} */
             stage_type: "cutting" | "sub_assembly" | "sewing" | "processing" | "quality" | "finishing" | "packing";
+            building_floor_id?: number | null;
             is_active?: boolean;
         };
         /**
@@ -3096,6 +3432,12 @@ export interface components {
             name: string;
             is_active: boolean;
         };
+        /** UpdateBuildingRequest */
+        UpdateBuildingRequest: {
+            code?: string;
+            name?: string;
+            is_active?: boolean;
+        };
         /** UpdateBuyerRequest */
         UpdateBuyerRequest: {
             code?: string;
@@ -3144,6 +3486,10 @@ export interface components {
             name?: string;
             machine_type?: string | null;
             line_id?: number | null;
+            tag_number?: string | null;
+            building_floor_id?: number | null;
+            /** @enum {string} */
+            status?: "available" | "maintenance" | "retired";
             is_active?: boolean;
         };
         /** UpdateMaterialCategoryRequest */
@@ -3208,6 +3554,7 @@ export interface components {
             name?: string;
             /** @enum {string} */
             stage_type?: "cutting" | "sub_assembly" | "sewing" | "processing" | "quality" | "finishing" | "packing";
+            building_floor_id?: number | null;
             is_active?: boolean;
         };
         /** UpdateSettingRequest */
@@ -3227,6 +3574,11 @@ export interface components {
                 open?: string | null;
                 close?: string | null;
             }[];
+            manpower_rules: {
+                helper_percent: number;
+                quality_percent: number;
+                supervisors: number;
+            };
             social_links?: {
                 /** Format: uri */
                 facebook?: string | null;
@@ -3617,6 +3969,278 @@ export interface operations {
                         data: components["schemas"]["AuditLogResource"];
                     };
                 };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buildings.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `BuildingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "buildings.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreBuildingRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuildingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buildings.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building ID */
+                building: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BuildingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buildings.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building ID */
+                building: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateBuildingRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuildingResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buildings.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building ID */
+                building: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "building-floors.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `BuildingFloorResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingFloorResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "building-floors.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreBuildingFloorRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuildingFloorResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingFloorResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "building-floors.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building floor ID */
+                buildingFloor: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BuildingFloorResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingFloorResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "building-floors.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building floor ID */
+                buildingFloor: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BuildingFloorResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuildingFloorResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "building-floors.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The building floor ID */
+                buildingFloor: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
@@ -5788,6 +6412,819 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "linePlan.index": {
+        parameters: {
+            query?: {
+                order_id?: number | null;
+                line_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            default_efficiency_percent: string;
+                            plans: {
+                                id: number;
+                                order_id: number;
+                                order_number: string;
+                                line_id: number;
+                                line_code: string;
+                                stage_key: string;
+                                hourly_target: number;
+                                efficiency_percent: string;
+                                start_date: string;
+                                end_date: string;
+                            }[];
+                            lines: {
+                                id: number;
+                                code: string;
+                                name: string;
+                                stage_type: string;
+                            }[];
+                            orders: {
+                                id: number;
+                                number: string;
+                                style_id: number;
+                                delivery_date: string;
+                                stages: {
+                                    key: string;
+                                    label: string;
+                                    type: string;
+                                }[];
+                            }[];
+                            templates: {
+                                id: number;
+                                name: string;
+                                stage_key: string;
+                                hourly_target: number;
+                                efficiency_percent: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    line_id: number;
+                    template_id?: number | null;
+                    stage_key?: string | null;
+                    hourly_target?: number | null;
+                    efficiency_percent?: number | null;
+                    /** Format: date */
+                    start_date: string;
+                    /** Format: date */
+                    end_date: string;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.check": {
+        parameters: {
+            query: {
+                style_id: number;
+                stage_key: string;
+                hourly_target: number;
+                efficiency_percent?: number | null;
+                start_date: string;
+                end_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            operations: number;
+                            machine_types: {
+                                machine_type: string;
+                                required: number;
+                                free: number;
+                                short: unknown;
+                            }[];
+                            /** @constant */
+                            operators: 0;
+                            support: {
+                                helpers: number;
+                                quality_checkers: number;
+                                supervisors: number;
+                            };
+                            enough: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    hourly_target?: number;
+                    efficiency_percent?: number;
+                    /** Format: date */
+                    start_date?: string;
+                    /** Format: date */
+                    end_date?: string;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.free": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+                /** @description The operation ID */
+                operation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            machines: {
+                                id: string;
+                                code: string;
+                                tag_number: string;
+                                name: string;
+                            }[] | {
+                                id: number;
+                                code: string;
+                                tag_number: string | null;
+                                name: string;
+                            }[];
+                            operators: {
+                                id: number;
+                                code: string;
+                                name: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.assignMachine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+                /** @description The operation ID */
+                operation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    machine_id: number;
+                    /** Format: date */
+                    start_date?: string | null;
+                    /** Format: date */
+                    end_date?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.unassignMachine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+                /** @description The assignment ID */
+                assignment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.assignOperator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+                /** @description The operation ID */
+                operation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    operator_id: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "linePlan.unassignOperator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+                /** @description The assignment ID */
+                assignment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            stage_key: string;
+                            hourly_target: number;
+                            efficiency_percent: string;
+                            start_date: string;
+                            end_date: string;
+                            notes: string | null;
+                            layout: {
+                                operations: {
+                                    id: number;
+                                    sequence: number;
+                                    name: string;
+                                    machine_type: string | null;
+                                    smv: string;
+                                    machines_required: number;
+                                    operators_required: number;
+                                    machines: {
+                                        id: number;
+                                        machine_id: number;
+                                        code: string;
+                                        tag_number: string | null;
+                                        start_date: string;
+                                        end_date: string;
+                                    }[];
+                                    operators: {
+                                        id: number;
+                                        operator_id: number;
+                                        code: string;
+                                        name: string;
+                                    }[];
+                                }[];
+                                machines_required: number;
+                                machines_assigned: number;
+                                operators_required: number;
+                                operators_assigned: number;
+                                support: {
+                                    helpers: number;
+                                    quality_checkers: number;
+                                    supervisors: number;
+                                };
+                                complete: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "linePlan.destroyTemplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The template ID */
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "lineStaff.index": {
         parameters: {
             query?: never;
@@ -5903,6 +7340,67 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "machine.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "machine.import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 2048 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @constant */
+                            created: 0;
+                            /** @constant */
+                            updated: 0;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "machines.index": {
@@ -9094,7 +10592,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateSettingRequest"];
             };

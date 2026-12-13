@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\AlertController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\BuildingController;
+use App\Http\Controllers\Api\V1\BuildingFloorController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\CertificationController;
 use App\Http\Controllers\Api\V1\ColourController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\LineAllocationController;
 use App\Http\Controllers\Api\V1\LineController;
+use App\Http\Controllers\Api\V1\LinePlanController;
 use App\Http\Controllers\Api\V1\LineStaffController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
@@ -131,6 +134,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('shortages', [ShortageController::class, 'index']);
         Route::apiResource('sections', SectionController::class);
         Route::apiResource('lines', LineController::class);
+        Route::get('machines/export', [MachineController::class, 'export']);
+        Route::post('machines/import', [MachineController::class, 'import']);
         Route::apiResource('machines', MachineController::class);
         Route::get('operations/export', [OperationController::class, 'export']);
         Route::post('operations/import', [OperationController::class, 'import']);
@@ -212,6 +217,22 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('operators/{operator}', [OperatorController::class, 'update']);
         Route::delete('operators/{operator}', [OperatorController::class, 'destroy']);
         Route::put('stations/{user}', [OperatorController::class, 'station']);
+        Route::apiResource('buildings', BuildingController::class);
+        Route::apiResource('building-floors', BuildingFloorController::class);
+        // Line setups: operations, machines and operators per order and line
+        Route::get('line-plans', [LinePlanController::class, 'index']);
+        Route::post('line-plans', [LinePlanController::class, 'store']);
+        Route::get('line-plans/check', [LinePlanController::class, 'check']);
+        Route::get('line-plans/{plan}', [LinePlanController::class, 'show']);
+        Route::patch('line-plans/{plan}', [LinePlanController::class, 'update']);
+        Route::delete('line-plans/{plan}', [LinePlanController::class, 'destroy']);
+        Route::post('line-plans/{plan}/template', [LinePlanController::class, 'template']);
+        Route::get('line-plans/{plan}/operations/{operation}/free', [LinePlanController::class, 'free']);
+        Route::post('line-plans/{plan}/operations/{operation}/machines', [LinePlanController::class, 'assignMachine']);
+        Route::delete('line-plans/{plan}/machines/{assignment}', [LinePlanController::class, 'unassignMachine']);
+        Route::post('line-plans/{plan}/operations/{operation}/operators', [LinePlanController::class, 'assignOperator']);
+        Route::delete('line-plans/{plan}/operators/{assignment}', [LinePlanController::class, 'unassignOperator']);
+        Route::delete('line-plan-templates/{template}', [LinePlanController::class, 'destroyTemplate']);
         // <make:module routes> new modules register their routes above this line
     });
 });
