@@ -23,7 +23,7 @@ Gates (part of `sh scripts/check.sh`): `composer audit`, `php artisan security:r
 Last run 2026-12-14 (end of RP9): `composer audit` and `pnpm audit` clean after laravel/framework 13.46.0, lcobucci/jwt 5.7.0 and phpseclib 4.0.4; `security:routes`, secrets and floors checks pass. The new routes add no upload, secret or public endpoint.
 
 ## Image scan
-2026-12-08, Trivy 0.76.2, HIGH and CRITICAL: the production PHP and nginx images are clean (their Dockerfiles apply Alpine updates; nginx moved to 1.30.7). Scan a saved image so the scanner needs no access to Docker:
+2026-12-14, Trivy 0.76.2, HIGH and CRITICAL: the production PHP and nginx 1.30.7 images, built from main after RP9, are clean (their Dockerfiles apply Alpine updates). Scan a saved image so the scanner needs no access to Docker:
 
 ```sh
 docker save -o image.tar <image>
@@ -31,4 +31,4 @@ docker run --rm -v "$PWD:/scan:ro" aquasec/trivy:0.76.2 image --severity HIGH,CR
 ```
 
 ## Open
-- The stock `postgres:18.6-alpine` image has HIGH findings in Alpine libraries, and HIGH and CRITICAL ones in the Go runtime of its `gosu` helper. It is not published outside the compose network. Move to a newer tag once one scans better.
+- The stock `postgres:18.6-alpine` image (scan of 2026-12-14) has 33 HIGH findings in Alpine libraries, and 25 HIGH and 1 CRITICAL in the Go runtime of its `gosu` helper. It is not published outside the compose network. Move to a newer tag once one scans better.
