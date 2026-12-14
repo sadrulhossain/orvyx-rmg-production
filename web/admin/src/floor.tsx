@@ -74,6 +74,7 @@ export const floor: CrudConfig[] = [
       { name: 'section_id', label: 'Section', type: 'select', required: true, optionsFrom: sections },
       { name: 'operators', label: 'Operators', type: 'number', required: true, hint: 'Once machines are registered on the line, only as many operators as machines count.' },
       { name: 'helpers', label: 'Helpers', type: 'number', initial: 0 },
+      { name: 'machine_capacity', label: 'Machine capacity', type: 'number', hint: 'Blank: the machines per line from the settings.' },
       activeField,
     ],
   }),

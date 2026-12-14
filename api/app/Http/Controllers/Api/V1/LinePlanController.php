@@ -57,6 +57,13 @@ class LinePlanController extends Controller
         ]]);
     }
 
+    private function requireCalculated(): void
+    {
+        if (! LineSetup::calculated()) {
+            throw ValidationException::withMessages(['balance' => 'Line balancing is off: the planner enters the setup. Turn on calculated line setup in the settings to use it.']);
+        }
+    }
+
     /** Set an order up on a line */
     public function store(Request $request): JsonResponse
     {
@@ -232,6 +239,7 @@ class LinePlanController extends Controller
     public function balance(LinePlan $plan): JsonResponse
     {
         Gate::authorize('line_plans.view');
+        $this->requireCalculated();
 
         return response()->json(['data' => $this->balancing->balance($plan)]);
     }
@@ -245,6 +253,7 @@ class LinePlanController extends Controller
             'moves.*.operation_id' => ['required', 'integer'],
             'moves.*.station_no' => ['required', 'integer', 'between:1,200'],
         ]);
+        $this->requireCalculated();
         $this->balancing->assign($plan, $data['moves']);
 
         return response()->json(['data' => $this->balancing->balance($plan)]);

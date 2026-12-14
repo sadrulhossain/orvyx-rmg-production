@@ -81,6 +81,18 @@ export const settings: SingletonConfig = {
       ],
     },
     {
+      id: 'production',
+      label: 'Production',
+      fields: [
+        { name: 'floor_area_sqft', label: 'Floor area (square feet)' },
+        { name: 'floor_lines', label: 'Lines on the floor' },
+        { name: 'machines_per_line', label: 'Machines per line', hint: 'The most a line can hold, unless the line sets its own.' },
+        { name: 'machine_footprint_sqft', label: 'Footprint of one machine (square feet)' },
+        { name: 'production_hours_per_day', label: 'Production hours per day', hint: 'Overtime is not counted.' },
+        { name: 'calculated_line_setup', label: 'Calculate machines from standard minutes', type: 'checkbox', hint: 'Off: the planner enters the machines and operators. On: the earlier calculation from standard minutes, efficiency and manpower ratios applies.' },
+      ],
+    },
+    {
       id: 'contact',
       label: 'Contact',
       fields: [

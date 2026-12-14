@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'section_id', 'operators', 'helpers', 'is_active'])]
+#[Fillable(['code', 'name', 'section_id', 'operators', 'helpers', 'machine_capacity', 'is_active'])]
 class Line extends Model
 {
     use Auditable;
@@ -23,6 +23,7 @@ class Line extends Model
             'section_id' => 'integer',
             'operators' => 'integer',
             'helpers' => 'integer',
+            'machine_capacity' => 'integer',
             'is_active' => 'boolean',
         ];
     }

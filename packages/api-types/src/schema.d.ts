@@ -1251,6 +1251,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/line-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An order's line setups
+         * @description The lines, processes, machines and operators entered, the target per hour, the floor model, the dated moves and
+         *     the templates of the garment type.
+         */
+        get: operations["lineSetupPlanner.show"];
+        /**
+         * Set an order up on a line
+         * @description Creates the setup, or replaces it. A saved setup changes only with a date and a reason, kept as a move. A template
+         *     copies its processes into the order.
+         */
+        put: operations["lineSetupPlanner.save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/line-setup/available-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lines that no other open order holds on the given dates */
+        get: operations["lineSetupPlanner.availableLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-setups/{setup}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take an order off a line */
+        delete: operations["lineSetupPlanner.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-setups/{setup}/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep a setup as a template for its garment type */
+        post: operations["lineSetupPlanner.template"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/line-setup-templates/{template}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a template. Orders copied from it keep their setup */
+        delete: operations["lineSetupPlanner.destroyTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/garment-processes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The processes of a garment type, in order */
+        get: operations["lineSetupPlanner.processes"];
+        /** Replace the processes of a garment type (the planner's own list) */
+        put: operations["lineSetupPlanner.saveProcesses"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/floor-model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The floor model: area, lines, machines per line and the machine capacity they give */
+        get: operations["lineSetupPlanner.floor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/line-staff": {
         parameters: {
             query?: never;
@@ -3043,6 +3172,7 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            machine_capacity: number | null;
         };
         /** LineResource */
         LineResource: {
@@ -3052,11 +3182,22 @@ export interface components {
             section_id: number;
             operators: number;
             helpers: number;
+            machine_capacity: number | null;
             is_active: boolean;
             section_name: string;
             stage_type: string;
             machines_count: number;
             workers: number;
+        };
+        /** LineSetupTemplate */
+        LineSetupTemplate: {
+            id: number;
+            name: string;
+            garment_type: string;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** MachineResource */
         MachineResource: {
@@ -3233,6 +3374,34 @@ export interface components {
             }[];
         };
         /**
+         * SaveLineSetupRequest
+         * @description One order on one line: dates, target and the machines and operators of each process.
+         */
+        SaveLineSetupRequest: {
+            line_id: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            target_override?: number | null;
+            template_id?: number | null;
+            processes?: {
+                process_key: string;
+                operators?: number | null;
+                delicate?: boolean | null;
+                machines?: {
+                    machine_type: string;
+                    quantity: number;
+                }[] | null;
+            }[];
+            /**
+             * Format: date
+             * @description For a change to a saved setup: from when and why (for example a lagging process).
+             */
+            effective_from?: string | null;
+            reason?: string | null;
+        };
+        /**
          * SaveOrderLinesRequest
          * @description The whole colour and size breakdown of an order.
          */
@@ -3382,6 +3551,7 @@ export interface components {
             section_id: number;
             operators: number;
             helpers?: number;
+            machine_capacity?: number | null;
             is_active?: boolean;
         };
         /** StoreMachineRequest */
@@ -3612,6 +3782,7 @@ export interface components {
             section_id?: number;
             operators?: number;
             helpers?: number;
+            machine_capacity?: number | null;
             is_active?: boolean;
         };
         /** UpdateMachineRequest */
@@ -3718,6 +3889,12 @@ export interface components {
                 quality_percent?: number;
                 supervisors?: number;
             };
+            calculated_line_setup?: boolean;
+            floor_area_sqft?: number;
+            floor_lines?: number;
+            machines_per_line?: number;
+            machine_footprint_sqft?: number;
+            production_hours_per_day?: number;
             social_links?: {
                 /** Format: uri */
                 facebook?: string | null;
@@ -6705,6 +6882,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -6753,8 +6937,35 @@ export interface operations {
                                 helpers: number;
                                 quality_checkers: number;
                                 supervisors: number;
+                            } | {
+                                /** @constant */
+                                helpers: 0;
+                                /** @constant */
+                                quality_checkers: 0;
+                                /** @constant */
+                                supervisors: 0;
                             };
                             enough: boolean;
+                        } | {
+                            /** @constant */
+                            operations: 0;
+                            machine_types: string[];
+                            /** @constant */
+                            operators: 0;
+                            support: {
+                                helpers: number;
+                                quality_checkers: number;
+                                supervisors: number;
+                            } | {
+                                /** @constant */
+                                helpers: 0;
+                                /** @constant */
+                                quality_checkers: 0;
+                                /** @constant */
+                                supervisors: 0;
+                            };
+                            enough: boolean;
+                            calculated: boolean;
                         };
                     };
                 };
@@ -6826,6 +7037,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -6936,6 +7154,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -7309,6 +7534,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -7386,6 +7618,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -7468,6 +7707,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -7545,6 +7791,13 @@ export interface operations {
                                     helpers: number;
                                     quality_checkers: number;
                                     supervisors: number;
+                                } | {
+                                    /** @constant */
+                                    helpers: 0;
+                                    /** @constant */
+                                    quality_checkers: 0;
+                                    /** @constant */
+                                    supervisors: 0;
                                 };
                                 complete: boolean;
                             };
@@ -7579,6 +7832,391 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order_id: number;
+                            garment_type: string;
+                            processes: unknown[] | string[];
+                            target: {
+                                quantity: number;
+                                days: number;
+                                hours: number;
+                                lines: number;
+                                unrounded: string;
+                                rounded: number;
+                            } | {
+                                quantity: number;
+                                days: number;
+                                hours: number;
+                                lines: number;
+                                unrounded: null;
+                                rounded: null;
+                            };
+                            floor: {
+                                area_sqft: number;
+                                footprint_sqft: unknown;
+                                lines: number;
+                                machines_per_line: number;
+                                capacity_by_area: number;
+                                capacity_by_lines: number;
+                            };
+                            templates: components["schemas"]["LineSetupTemplate"][];
+                            setups: {
+                                id: number;
+                                line_id: number;
+                                line_code: string;
+                                start_date: string;
+                                end_date: string;
+                                target_override: number | null;
+                                target_per_hour: number | null;
+                                machines: number;
+                                machine_capacity: number;
+                                processes: {
+                                    process_key: string;
+                                    name: string;
+                                    complicated: boolean;
+                                    delicate: boolean;
+                                    operators: number;
+                                    machines: {
+                                        machine_type: string;
+                                        quantity: number;
+                                    }[];
+                                }[];
+                                moves: {
+                                    effective_from: string;
+                                    reason: string;
+                                    before: unknown[];
+                                    after: unknown[];
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveLineSetupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            order_id: number;
+                            garment_type: string;
+                            processes: unknown[] | string[];
+                            target: {
+                                quantity: number;
+                                days: number;
+                                hours: number;
+                                lines: number;
+                                unrounded: string;
+                                rounded: number;
+                            } | {
+                                quantity: number;
+                                days: number;
+                                hours: number;
+                                lines: number;
+                                unrounded: null;
+                                rounded: null;
+                            };
+                            floor: {
+                                area_sqft: number;
+                                footprint_sqft: unknown;
+                                lines: number;
+                                machines_per_line: number;
+                                capacity_by_area: number;
+                                capacity_by_lines: number;
+                            };
+                            templates: components["schemas"]["LineSetupTemplate"][];
+                            setups: {
+                                id: number;
+                                line_id: number;
+                                line_code: string;
+                                start_date: string;
+                                end_date: string;
+                                target_override: number | null;
+                                target_per_hour: number | null;
+                                machines: number;
+                                machine_capacity: number;
+                                processes: {
+                                    process_key: string;
+                                    name: string;
+                                    complicated: boolean;
+                                    delicate: boolean;
+                                    operators: number;
+                                    machines: {
+                                        machine_type: string;
+                                        quantity: number;
+                                    }[];
+                                }[];
+                                moves: {
+                                    effective_from: string;
+                                    reason: string;
+                                    before: unknown[];
+                                    after: unknown[];
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.availableLines": {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            code: string;
+                            name: string;
+                            machine_capacity: number | null;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.destroyTemplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The template ID */
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lineSetupPlanner.processes": {
+        parameters: {
+            query: {
+                garment_type: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[] | string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.saveProcesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    garment_type: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
+                    processes: {
+                        process_key: string;
+                        name: string;
+                        complicated?: boolean | null;
+                        delicate?: boolean | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[] | string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lineSetupPlanner.floor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            area_sqft: number;
+                            footprint_sqft: unknown;
+                            lines: number;
+                            machines_per_line: number;
+                            capacity_by_area: number;
+                            capacity_by_lines: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "lineStaff.index": {

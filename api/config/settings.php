@@ -58,6 +58,14 @@ return [
                 'manpower_rules.supervisors' => ['sometimes', 'required', 'integer', 'between:0,10'],
             ],
         ],
+        // Off: the planner enters machines and operators. On: the machines needed come from standard minutes and an efficiency percent.
+        'calculated_line_setup' => ['type' => 'boolean', 'default' => false, 'public' => false, 'rules' => ['required', 'boolean']],
+        // The floor model: how many machines fit, against the lines the planner has.
+        'floor_area_sqft' => ['type' => 'integer', 'default' => 25000, 'public' => false, 'rules' => ['required', 'integer', 'min:0', 'max:100000000']],
+        'floor_lines' => ['type' => 'integer', 'default' => 25, 'public' => false, 'rules' => ['required', 'integer', 'min:0', 'max:1000']],
+        'machines_per_line' => ['type' => 'integer', 'default' => 40, 'public' => false, 'rules' => ['required', 'integer', 'min:0', 'max:1000']],
+        'machine_footprint_sqft' => ['type' => 'integer', 'default' => 25, 'public' => false, 'rules' => ['required', 'integer', 'min:1', 'max:10000']],
+        'production_hours_per_day' => ['type' => 'integer', 'default' => 8, 'public' => false, 'rules' => ['required', 'integer', 'min:1', 'max:24']],
         'social_links' => [
             'type' => 'json',
             'default' => [],

@@ -8,6 +8,7 @@ import { CrudForm, type Row } from '../components/CrudPage'
 import { IconButton } from '../components/IconButton'
 import { BomEditor } from '../components/orders/BomEditor'
 import { Documents } from '../components/orders/Documents'
+import { LineSetupPlanner } from '../components/orders/LineSetupPlanner'
 import { Packing } from '../components/orders/Packing'
 import { Plan } from '../components/orders/Plan'
 import { Quantities } from '../components/orders/Quantities'
@@ -89,6 +90,7 @@ export function OrderDetailPage() {
       />
       <Packing key={`p${JSON.stringify(order.packing_rule)}`} order={order} editable={canUpdate && ['draft', 'confirmed', 'planned', 'in_production'].includes(order.status)} />
       {can('order_plans.view') && <Plan order={order} />}
+      {can('line_plans.view') && ['confirmed', 'planned', 'in_production'].includes(order.status) && <LineSetupPlanner orderId={order.id} editable={can('line_plans.update')} />}
       <Stages order={order} />
       <Documents endpoint={`/v1/orders/${order.id}`} documents={order.documents} editable={canUpdate} />
 

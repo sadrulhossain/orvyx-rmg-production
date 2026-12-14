@@ -6482,22 +6482,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -6624,68 +6650,176 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "operations": {
-                                                    "type": "integer"
-                                                },
-                                                "machine_types": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "machine_type": {
-                                                                "type": "string"
-                                                            },
-                                                            "required": {
-                                                                "type": "integer"
-                                                            },
-                                                            "free": {
-                                                                "type": "integer"
-                                                            },
-                                                            "short": {}
-                                                        },
-                                                        "required": [
-                                                            "machine_type",
-                                                            "required",
-                                                            "free",
-                                                            "short"
-                                                        ]
-                                                    }
-                                                },
-                                                "operators": {
-                                                    "type": "integer",
-                                                    "const": 0
-                                                },
-                                                "support": {
+                                            "anyOf": [
+                                                {
                                                     "type": "object",
                                                     "properties": {
-                                                        "helpers": {
+                                                        "operations": {
                                                             "type": "integer"
                                                         },
-                                                        "quality_checkers": {
-                                                            "type": "integer"
+                                                        "machine_types": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "machine_type": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "required": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "free": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "short": {}
+                                                                },
+                                                                "required": [
+                                                                    "machine_type",
+                                                                    "required",
+                                                                    "free",
+                                                                    "short"
+                                                                ]
+                                                            }
                                                         },
-                                                        "supervisors": {
-                                                            "type": "integer"
+                                                        "operators": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "support": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        "enough": {
+                                                            "type": "boolean"
                                                         }
                                                     },
                                                     "required": [
-                                                        "helpers",
-                                                        "quality_checkers",
-                                                        "supervisors"
+                                                        "operations",
+                                                        "machine_types",
+                                                        "operators",
+                                                        "support",
+                                                        "enough"
                                                     ]
                                                 },
-                                                "enough": {
-                                                    "type": "boolean"
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "operations": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "machine_types": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "operators": {
+                                                            "type": "integer",
+                                                            "const": 0
+                                                        },
+                                                        "support": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        },
+                                                        "enough": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "calculated": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "operations",
+                                                        "machine_types",
+                                                        "operators",
+                                                        "support",
+                                                        "enough",
+                                                        "calculated"
+                                                    ]
                                                 }
-                                            },
-                                            "required": [
-                                                "operations",
-                                                "machine_types",
-                                                "operators",
-                                                "support",
-                                                "enough"
                                             ]
                                         }
                                     },
@@ -6895,22 +7029,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -7182,22 +7342,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -8373,22 +8559,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -8640,22 +8852,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -8922,22 +9160,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -9189,22 +9453,48 @@
                                                             "type": "integer"
                                                         },
                                                         "support": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "helpers": {
-                                                                    "type": "integer"
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 },
-                                                                "quality_checkers": {
-                                                                    "type": "integer"
-                                                                },
-                                                                "supervisors": {
-                                                                    "type": "integer"
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "helpers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "quality_checkers": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        },
+                                                                        "supervisors": {
+                                                                            "type": "integer",
+                                                                            "const": 0
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "helpers",
+                                                                        "quality_checkers",
+                                                                        "supervisors"
+                                                                    ]
                                                                 }
-                                                            },
-                                                            "required": [
-                                                                "helpers",
-                                                                "quality_checkers",
-                                                                "supervisors"
                                                             ]
                                                         },
                                                         "complete": {
@@ -9284,6 +9574,1130 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/line-setup": {
+            "get": {
+                "operationId": "lineSetupPlanner.show",
+                "description": "The lines, processes, machines and operators entered, the target per hour, the floor model, the dated moves and\nthe templates of the garment type.",
+                "summary": "An order's line setups",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "garment_type": {
+                                                    "type": "string"
+                                                },
+                                                "processes": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "array"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                "target": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "quantity": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "days": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "hours": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "lines": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "unrounded": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rounded": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "quantity",
+                                                                "days",
+                                                                "hours",
+                                                                "lines",
+                                                                "unrounded",
+                                                                "rounded"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "quantity": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "days": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "hours": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "lines": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "unrounded": {
+                                                                    "type": "null"
+                                                                },
+                                                                "rounded": {
+                                                                    "type": "null"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "quantity",
+                                                                "days",
+                                                                "hours",
+                                                                "lines",
+                                                                "unrounded",
+                                                                "rounded"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "floor": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "area_sqft": {
+                                                            "type": "integer"
+                                                        },
+                                                        "footprint_sqft": {},
+                                                        "lines": {
+                                                            "type": "integer"
+                                                        },
+                                                        "machines_per_line": {
+                                                            "type": "integer"
+                                                        },
+                                                        "capacity_by_area": {
+                                                            "type": "integer"
+                                                        },
+                                                        "capacity_by_lines": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "area_sqft",
+                                                        "footprint_sqft",
+                                                        "lines",
+                                                        "machines_per_line",
+                                                        "capacity_by_area",
+                                                        "capacity_by_lines"
+                                                    ]
+                                                },
+                                                "templates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/LineSetupTemplate"
+                                                    }
+                                                },
+                                                "setups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "start_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "target_override": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "target_per_hour": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "machines": {
+                                                                "type": "integer"
+                                                            },
+                                                            "machine_capacity": {
+                                                                "type": "integer"
+                                                            },
+                                                            "processes": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "process_key": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "complicated": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "delicate": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "operators": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "machines": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "machine_type": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "quantity": {
+                                                                                        "type": "integer"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "machine_type",
+                                                                                    "quantity"
+                                                                                ]
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "process_key",
+                                                                        "name",
+                                                                        "complicated",
+                                                                        "delicate",
+                                                                        "operators",
+                                                                        "machines"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "moves": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "effective_from": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "reason": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "before": {
+                                                                            "type": "array",
+                                                                            "items": {}
+                                                                        },
+                                                                        "after": {
+                                                                            "type": "array",
+                                                                            "items": {}
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "effective_from",
+                                                                        "reason",
+                                                                        "before",
+                                                                        "after"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "line_id",
+                                                            "line_code",
+                                                            "start_date",
+                                                            "end_date",
+                                                            "target_override",
+                                                            "target_per_hour",
+                                                            "machines",
+                                                            "machine_capacity",
+                                                            "processes",
+                                                            "moves"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order_id",
+                                                "garment_type",
+                                                "processes",
+                                                "target",
+                                                "floor",
+                                                "templates",
+                                                "setups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "lineSetupPlanner.save",
+                "description": "Creates the setup, or replaces it. A saved setup changes only with a date and a reason, kept as a move. A template\ncopies its processes into the order.",
+                "summary": "Set an order up on a line",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveLineSetupRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "garment_type": {
+                                                    "type": "string"
+                                                },
+                                                "processes": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "array"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    ]
+                                                },
+                                                "target": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "quantity": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "days": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "hours": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "lines": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "unrounded": {
+                                                                    "type": "string"
+                                                                },
+                                                                "rounded": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "quantity",
+                                                                "days",
+                                                                "hours",
+                                                                "lines",
+                                                                "unrounded",
+                                                                "rounded"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "quantity": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "days": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "hours": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "lines": {
+                                                                    "type": "integer",
+                                                                    "minimum": 0
+                                                                },
+                                                                "unrounded": {
+                                                                    "type": "null"
+                                                                },
+                                                                "rounded": {
+                                                                    "type": "null"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "quantity",
+                                                                "days",
+                                                                "hours",
+                                                                "lines",
+                                                                "unrounded",
+                                                                "rounded"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "floor": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "area_sqft": {
+                                                            "type": "integer"
+                                                        },
+                                                        "footprint_sqft": {},
+                                                        "lines": {
+                                                            "type": "integer"
+                                                        },
+                                                        "machines_per_line": {
+                                                            "type": "integer"
+                                                        },
+                                                        "capacity_by_area": {
+                                                            "type": "integer"
+                                                        },
+                                                        "capacity_by_lines": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "area_sqft",
+                                                        "footprint_sqft",
+                                                        "lines",
+                                                        "machines_per_line",
+                                                        "capacity_by_area",
+                                                        "capacity_by_lines"
+                                                    ]
+                                                },
+                                                "templates": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/LineSetupTemplate"
+                                                    }
+                                                },
+                                                "setups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "start_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "target_override": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "target_per_hour": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "machines": {
+                                                                "type": "integer"
+                                                            },
+                                                            "machine_capacity": {
+                                                                "type": "integer"
+                                                            },
+                                                            "processes": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "process_key": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "complicated": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "delicate": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "operators": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "machines": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "machine_type": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "quantity": {
+                                                                                        "type": "integer"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "machine_type",
+                                                                                    "quantity"
+                                                                                ]
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "process_key",
+                                                                        "name",
+                                                                        "complicated",
+                                                                        "delicate",
+                                                                        "operators",
+                                                                        "machines"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "moves": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "effective_from": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "reason": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "before": {
+                                                                            "type": "array",
+                                                                            "items": {}
+                                                                        },
+                                                                        "after": {
+                                                                            "type": "array",
+                                                                            "items": {}
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "effective_from",
+                                                                        "reason",
+                                                                        "before",
+                                                                        "after"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "line_id",
+                                                            "line_code",
+                                                            "start_date",
+                                                            "end_date",
+                                                            "target_override",
+                                                            "target_per_hour",
+                                                            "machines",
+                                                            "machine_capacity",
+                                                            "processes",
+                                                            "moves"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "order_id",
+                                                "garment_type",
+                                                "processes",
+                                                "target",
+                                                "floor",
+                                                "templates",
+                                                "setups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/line-setup/available-lines": {
+            "get": {
+                "operationId": "lineSetupPlanner.availableLines",
+                "summary": "Lines that no other open order holds on the given dates",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "code": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "machine_capacity": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "code",
+                                                    "name",
+                                                    "machine_capacity"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-setups/{setup}": {
+            "delete": {
+                "operationId": "lineSetupPlanner.destroy",
+                "summary": "Take an order off a line",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-setups/{setup}/template": {
+            "post": {
+                "operationId": "lineSetupPlanner.template",
+                "summary": "Keep a setup as a template for its garment type",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/line-setup-templates/{template}": {
+            "delete": {
+                "operationId": "lineSetupPlanner.destroyTemplate",
+                "summary": "Delete a template. Orders copied from it keep their setup",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "template",
+                        "in": "path",
+                        "required": true,
+                        "description": "The template ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/garment-processes": {
+            "get": {
+                "operationId": "lineSetupPlanner.processes",
+                "summary": "The processes of a garment type, in order",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "parameters": [
+                    {
+                        "name": "garment_type",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "woven_shirt",
+                                "knit_tshirt",
+                                "polo",
+                                "sweater",
+                                "pants",
+                                "jeans",
+                                "jacket"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "lineSetupPlanner.saveProcesses",
+                "summary": "Replace the processes of a garment type (the planner's own list)",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "garment_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "woven_shirt",
+                                            "knit_tshirt",
+                                            "polo",
+                                            "sweater",
+                                            "pants",
+                                            "jeans",
+                                            "jacket"
+                                        ]
+                                    },
+                                    "processes": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "process_key": {
+                                                    "type": "string",
+                                                    "pattern": "^[a-z0-9_]+$",
+                                                    "maxLength": 40
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "maxLength": 100
+                                                },
+                                                "complicated": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "delicate": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "process_key",
+                                                "name"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 60,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "garment_type",
+                                    "processes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "array"
+                                                },
+                                                {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/floor-model": {
+            "get": {
+                "operationId": "lineSetupPlanner.floor",
+                "summary": "The floor model: area, lines, machines per line and the machine capacity they give",
+                "tags": [
+                    "LineSetupPlanner"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "area_sqft": {
+                                                    "type": "integer"
+                                                },
+                                                "footprint_sqft": {},
+                                                "lines": {
+                                                    "type": "integer"
+                                                },
+                                                "machines_per_line": {
+                                                    "type": "integer"
+                                                },
+                                                "capacity_by_area": {
+                                                    "type": "integer"
+                                                },
+                                                "capacity_by_lines": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "area_sqft",
+                                                "footprint_sqft",
+                                                "lines",
+                                                "machines_per_line",
+                                                "capacity_by_area",
+                                                "capacity_by_lines"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -19200,6 +20614,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "machine_capacity": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -19211,7 +20631,8 @@
                     "helpers",
                     "is_active",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "machine_capacity"
                 ],
                 "title": "Line"
             },
@@ -19235,6 +20656,12 @@
                     },
                     "helpers": {
                         "type": "integer"
+                    },
+                    "machine_capacity": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "is_active": {
                         "type": "boolean"
@@ -19260,6 +20687,7 @@
                     "section_id",
                     "operators",
                     "helpers",
+                    "machine_capacity",
                     "is_active",
                     "section_name",
                     "stage_type",
@@ -19267,6 +20695,42 @@
                     "workers"
                 ],
                 "title": "LineResource"
+            },
+            "LineSetupTemplate": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "garment_type": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "garment_type",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "LineSetupTemplate"
             },
             "MachineResource": {
                 "type": "object",
@@ -20036,6 +21500,114 @@
                 ],
                 "title": "SaveLayRequest"
             },
+            "SaveLineSetupRequest": {
+                "type": "object",
+                "description": "One order on one line: dates, target and the machines and operators of each process.",
+                "properties": {
+                    "line_id": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "target_override": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "template_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "processes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "process_key": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                },
+                                "operators": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 1000
+                                },
+                                "delicate": {
+                                    "type": [
+                                        "boolean",
+                                        "null"
+                                    ]
+                                },
+                                "machines": {
+                                    "type": [
+                                        "array",
+                                        "null"
+                                    ],
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "machine_type": {
+                                                "type": "string",
+                                                "maxLength": 60
+                                            },
+                                            "quantity": {
+                                                "type": "integer",
+                                                "minimum": 1,
+                                                "maximum": 1000
+                                            }
+                                        },
+                                        "required": [
+                                            "machine_type",
+                                            "quantity"
+                                        ]
+                                    },
+                                    "maxItems": 20
+                                }
+                            },
+                            "required": [
+                                "process_key"
+                            ]
+                        },
+                        "maxItems": 60,
+                        "uniqueItems": true
+                    },
+                    "effective_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date",
+                        "description": "For a change to a saved setup: from when and why (for example a lagging process)."
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "line_id",
+                    "start_date",
+                    "end_date"
+                ],
+                "title": "SaveLineSetupRequest"
+            },
             "SaveOrderLinesRequest": {
                 "type": "object",
                 "description": "The whole colour and size breakdown of an order.",
@@ -20613,6 +22185,14 @@
                     "helpers": {
                         "type": "integer",
                         "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "machine_capacity": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
                         "maximum": 1000
                     },
                     "is_active": {
@@ -21580,6 +23160,14 @@
                         "minimum": 0,
                         "maximum": 1000
                     },
+                    "machine_capacity": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
                     "is_active": {
                         "type": "boolean"
                     }
@@ -21999,6 +23587,34 @@
                                 "maximum": 10
                             }
                         }
+                    },
+                    "calculated_line_setup": {
+                        "type": "boolean"
+                    },
+                    "floor_area_sqft": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000000
+                    },
+                    "floor_lines": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "machines_per_line": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "machine_footprint_sqft": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                    },
+                    "production_hours_per_day": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 24
                     },
                     "social_links": {
                         "type": "object",

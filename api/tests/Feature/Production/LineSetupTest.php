@@ -5,9 +5,11 @@ use App\Models\Operation;
 use App\Models\Operator;
 use App\Models\Order;
 use App\Services\LineSetup;
+use App\Support\Settings;
 use Database\Seeders\LinePlanModuleSeeder;
 
 beforeEach(function () {
+    Settings::set(['calculated_line_setup' => true]);
     $this->f = orderFixtures();
     actingAsRole('planner_t', [...productionPermissions(), 'line_plans.view', 'line_plans.create', 'line_plans.update', 'line_plans.delete']);
     $this->order = plannedOrder($this);
