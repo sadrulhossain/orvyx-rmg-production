@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Order;
-use App\Models\OrderLine;
 use App\Models\OrderPlan;
 use App\Support\Audit;
 use App\Support\SyncLines;
@@ -13,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 /** The order plan: material requirements with wastage, and the batches the pieces travel in. */
 class OrderPlanner
 {
-    public function __construct(private readonly ProcessTemplates $templates) {}
+    public function __construct(private readonly ProcessTemplates $templates, private readonly Requirements $requirements) {}
 
     /**
      * Creates or rebuilds the plan and marks the order planned.
@@ -29,7 +28,7 @@ class OrderPlanner
                 throw ValidationException::withMessages(['order' => 'Only a confirmed or planned order can be planned.']);
             }
 
-            $requirements = $this->requirements($order);
+            $requirements = $this->requirements->forOrder($order, (int) ($data['batch_size'] ?? config('production.batch_size')));
 
             if ($requirements === []) {
                 throw ValidationException::withMessages(['order' => 'The bill of materials does not cover any ordered colour and size.']);
@@ -69,38 +68,14 @@ class OrderPlanner
     }
 
     /**
-     * Exact decimal arithmetic in the database: consumption x pieces x (1 + wastage), rounded up to 4 places.
-     *
-     * @return list<array{material_id: int, required_quantity: string}>
+     * A batch is a pack of one colour in the order's size ratio. Each colour is cut into batches of `$size`; the last
+     * one of a colour holds the remainder.
      */
-    private function requirements(Order $order): array
-    {
-        return DB::table('order_bom_lines as b')
-            ->join('order_lines as l', function ($join): void {
-                $join->on('l.order_id', '=', 'b.order_id')
-                    ->whereRaw('(b.colour_id is null or b.colour_id = l.colour_id)')
-                    ->whereRaw('(b.size_id is null or b.size_id = l.size_id)');
-            })
-            ->where('b.order_id', $order->id)
-            ->groupBy('b.material_id')
-            ->orderBy('b.material_id')
-            ->selectRaw('b.material_id, trunc(ceil(sum(b.consumption * l.quantity * (1 + b.wastage_percent / 100)) * 10000) / 10000, 4) as required_quantity')
-            ->get()
-            ->map(fn ($row) => ['material_id' => (int) $row->material_id, 'required_quantity' => (string) $row->required_quantity])
-            ->all();
-    }
-
-    /** Each colour and size is cut into batches of `$size`; the remainder makes a smaller one. */
     private function batches(Order $order, int $size): void
     {
-        $lines = $order->lines()
-            ->join('sizes', 'sizes.id', '=', 'order_lines.size_id')
-            ->orderBy('order_lines.colour_id')
-            ->orderBy('sizes.sort_order')
-            ->orderBy('sizes.id')
-            ->get(['order_lines.*']);
+        $colours = $order->lines()->groupBy('colour_id')->orderBy('colour_id')->selectRaw('colour_id, sum(quantity) as quantity')->get();
 
-        $count = $lines->sum(fn (OrderLine $l) => (int) ceil($l->quantity / $size));
+        $count = $colours->sum(fn ($c) => (int) ceil($c->quantity / $size));
 
         if ($count > config('orders.max_batches')) {
             throw ValidationException::withMessages(['batch_size' => "This would make {$count} batches. Use a larger batch size."]);
@@ -110,10 +85,10 @@ class OrderPlanner
         $number = 0;
         $now = now();
 
-        foreach ($lines as $line) {
-            for ($left = $line->quantity; $left > 0; $left -= $size) {
+        foreach ($colours as $colour) {
+            for ($left = (int) $colour->quantity; $left > 0; $left -= $size) {
                 $rows[] = [
-                    'order_id' => $order->id, 'number' => ++$number, 'colour_id' => $line->colour_id, 'size_id' => $line->size_id,
+                    'order_id' => $order->id, 'number' => ++$number, 'colour_id' => $colour->colour_id, 'size_id' => null,
                     'quantity' => min($left, $size), 'created_at' => $now, 'updated_at' => $now,
                 ];
             }

@@ -1825,6 +1825,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Split the quantity across colours and the batch size ratio
+         * @description Replaces the colour and size breakdown: equal shares by colour unless each colour has a quantity.
+         */
+        put: operations["order.split"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order}/bom": {
         parameters: {
             query?: never;
@@ -2926,8 +2946,11 @@ export interface components {
             unit_code: string;
             colour_id: number | null;
             size_id: number | null;
+            basis: string;
             consumption: string;
             wastage_percent: string;
+            rounding: string;
+            by_colour_set: boolean;
             notes: string | null;
         };
         /** BuildingFloorResource */
@@ -3064,6 +3087,8 @@ export interface components {
             name: string;
             material_category_id: number;
             unit_id: number;
+            purchase_unit_id: number | null;
+            purchase_factor: string | null;
             composition: string | null;
             specification: string | null;
             wastage_percent: string;
@@ -3119,6 +3144,9 @@ export interface components {
             buyer_po: string | null;
             order_date: string;
             delivery_date: string;
+            currency: string;
+            exchange_rate: string;
+            size_ratio: unknown[];
             status: string;
             status_label: string;
             notes: string | null;
@@ -3163,6 +3191,11 @@ export interface components {
                 material_id: number;
                 colour_id?: number | null;
                 size_id?: number | null;
+                /** @enum {string|null} */
+                basis?: "per_piece" | "per_batch" | "per_order" | null;
+                /** @enum {string|null} */
+                rounding?: "none" | "up" | "nearest_100" | "nearest_1000" | "purchase_unit" | null;
+                by_colour_set?: boolean | null;
                 consumption: number;
                 /** @description Left out: the material's own wastage applies. */
                 wastage_percent?: number | null;
@@ -3208,6 +3241,22 @@ export interface components {
                 colour_id: number;
                 size_id: number;
                 quantity: number;
+            }[];
+        };
+        /**
+         * SaveOrderSplitRequest
+         * @description The order quantity, its colours and the size ratio of one batch. The colour and size breakdown follows from them:
+         *     equal shares by colour unless a quantity is given for each.
+         */
+        SaveOrderSplitRequest: {
+            quantity: number;
+            colours: {
+                colour_id: number;
+                quantity?: number | null;
+            }[];
+            size_ratio: {
+                size_id: number;
+                pieces: number;
             }[];
         };
         /** SavePackingRuleRequest */
@@ -3319,7 +3368,7 @@ export interface components {
         /** StoreDocumentRequest */
         StoreDocumentRequest: {
             /** @enum {string} */
-            kind: "tech_pack" | "measurement" | "purchase_order" | "inspection" | "other";
+            kind: "tech_pack" | "measurement" | "purchase_order" | "inspection" | "embroidery" | "other";
             /**
              * Format: binary
              * @description Both the name and the content must be of an accepted type.
@@ -3367,6 +3416,8 @@ export interface components {
             name: string;
             material_category_id: number;
             unit_id: number;
+            purchase_unit_id?: number | null;
+            purchase_factor?: number | null;
             composition?: string | null;
             specification?: string | null;
             wastage_percent?: number;
@@ -3390,6 +3441,9 @@ export interface components {
             order_date: string;
             /** Format: date */
             delivery_date: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
             notes?: string | null;
             certification_codes?: string[];
             /** @description The buyer follows the style. */
@@ -3436,6 +3490,20 @@ export interface components {
             garment_type: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
             description?: string | null;
             is_active?: boolean;
+            label_main?: string | null;
+            label_size?: string | null;
+            label_care?: string | null;
+            fabric_composition?: {
+                fibre: string;
+                percent: number;
+            }[] | null;
+            fabric_quality?: string | null;
+            fabric_certification?: string | null;
+            supplier_preference?: string | null;
+            buttons_front?: number | null;
+            buttons_cuff?: number | null;
+            pocket_count?: number | null;
+            wash_instruction?: string | null;
         };
         /** StoreUnitConversionRequest */
         StoreUnitConversionRequest: {
@@ -3468,6 +3536,17 @@ export interface components {
             garment_type_label: string;
             description: string | null;
             is_active: boolean;
+            label_main: string | null;
+            label_size: string | null;
+            label_care: string | null;
+            fabric_composition: unknown[];
+            fabric_quality: string | null;
+            fabric_certification: string | null;
+            supplier_preference: string | null;
+            buttons_front: number | null;
+            buttons_cuff: number | null;
+            pocket_count: number | null;
+            wash_instruction: string | null;
             bom_lines?: components["schemas"]["BomLineResource"][];
             documents?: components["schemas"]["DocumentResource"][];
         };
@@ -3559,6 +3638,8 @@ export interface components {
             name?: string;
             material_category_id?: number;
             unit_id?: number;
+            purchase_unit_id?: number | null;
+            purchase_factor?: number | null;
             composition?: string | null;
             specification?: string | null;
             wastage_percent?: number;
@@ -3588,6 +3669,9 @@ export interface components {
             order_date?: string;
             /** Format: date */
             delivery_date?: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
             notes?: string | null;
             certification_codes?: string[];
         };
@@ -3667,6 +3751,20 @@ export interface components {
             garment_type?: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
             description?: string | null;
             is_active?: boolean;
+            label_main?: string | null;
+            label_size?: string | null;
+            label_care?: string | null;
+            fabric_composition?: {
+                fibre?: string;
+                percent?: number;
+            }[] | null;
+            fabric_quality?: string | null;
+            fabric_certification?: string | null;
+            supplier_preference?: string | null;
+            buttons_front?: number | null;
+            buttons_cuff?: number | null;
+            pocket_count?: number | null;
+            wash_instruction?: string | null;
         };
         /**
          * UpdateUnitConversionRequest
@@ -6921,12 +7019,12 @@ export interface operations {
                             }[];
                             operators: number;
                             work_content: string;
-                            bottleneck: unknown;
+                            bottleneck: string | null;
                             balance_efficiency: string | null;
                             suggestion: {
                                 operation_id: string;
                                 name: string;
-                                from_station: unknown;
+                                from_station: string;
                                 to_station: string;
                                 efficiency_after: string | null;
                             } | null;
@@ -6981,12 +7079,12 @@ export interface operations {
                             }[];
                             operators: number;
                             work_content: string;
-                            bottleneck: unknown;
+                            bottleneck: string | null;
                             balance_efficiency: string | null;
                             suggestion: {
                                 operation_id: string;
                                 name: string;
-                                from_station: unknown;
+                                from_station: string;
                                 to_station: string;
                                 efficiency_after: string | null;
                             } | null;
@@ -8855,6 +8953,39 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "order.split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveOrderSplitRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "order.bom": {
         parameters: {
             query?: never;
@@ -9148,6 +9279,9 @@ export interface operations {
                             defect_categories: unknown[];
                             defect_severities: unknown[];
                             packing_methods: unknown[];
+                            bom_bases: unknown[];
+                            roundings: unknown[];
+                            currencies: unknown[];
                             document_kinds: unknown[];
                             max_upload_mb: string;
                         };
@@ -9187,6 +9321,7 @@ export interface operations {
                             } | null;
                             default_batch_size: string;
                             batches: number;
+                            size_ratio: unknown[];
                             materials: unknown[];
                             receipts: {
                                 id: number;
@@ -9238,6 +9373,7 @@ export interface operations {
                             } | null;
                             default_batch_size: string;
                             batches: number;
+                            size_ratio: unknown[];
                             materials: unknown[];
                             receipts: {
                                 id: number;
@@ -9302,7 +9438,7 @@ export interface operations {
                         data: {
                             number: number;
                             colour: string;
-                            size: string;
+                            size: string | null;
                             quantity: number;
                         }[];
                         meta: {
@@ -9351,6 +9487,7 @@ export interface operations {
                             } | null;
                             default_batch_size: string;
                             batches: number;
+                            size_ratio: unknown[];
                             materials: unknown[];
                             receipts: {
                                 id: number;

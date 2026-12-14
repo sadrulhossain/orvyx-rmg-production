@@ -55,7 +55,7 @@ class OrderPlanController extends Controller
 
         return response()->json([
             'data' => collect($page->items())->map(fn (Batch $b) => [
-                'number' => $b->number, 'colour' => $b->colour->name, 'size' => $b->size->code, 'quantity' => $b->quantity,
+                'number' => $b->number, 'colour' => $b->colour->name, 'size' => $b->size?->code, 'quantity' => $b->quantity,
             ]),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ]);
@@ -93,12 +93,14 @@ class OrderPlanController extends Controller
 
         // Computed in the database to keep the decimals exact.
         $materials = $plan === null ? [] : DB::select(<<<'SQL'
-            select p.material_id, m.code, m.name, u.code as unit_code, p.required_quantity,
+            select p.material_id, m.code, m.name, u.code as unit_code, p.required_quantity, p.raw_quantity, p.rounding_loss,
+                   p.purchase_quantity, pu.code as purchase_unit_code, p.inputs,
                    coalesce(r.total, 0)::numeric(18,4) as received_quantity,
                    greatest(p.required_quantity - coalesce(r.total, 0), 0)::numeric(18,4) as shortage_quantity
             from plan_materials p
             join materials m on m.id = p.material_id
             join units u on u.id = m.unit_id
+            left join units pu on pu.id = p.purchase_unit_id
             left join (select material_id, sum(quantity) as total from material_readiness where order_id = ? group by material_id) r
                 on r.material_id = p.material_id
             where p.order_plan_id = ?
@@ -116,7 +118,12 @@ class OrderPlanController extends Controller
             ],
             'default_batch_size' => config('production.batch_size'),
             'batches' => $order->batches()->count(),
-            'materials' => $materials,
+            'size_ratio' => $order->size_ratio ?? [],
+            'materials' => array_map(function (object $m): object {
+                $m->inputs = $m->inputs === null ? [] : json_decode($m->inputs, true);
+
+                return $m;
+            }, $materials),
             'receipts' => $order->receipts()->with('material')->orderByDesc('received_on')->orderByDesc('id')->get()
                 ->map(fn (MaterialReceipt $r) => [
                     'id' => $r->id, 'material_id' => $r->material_id, 'material_code' => $r->material->code,

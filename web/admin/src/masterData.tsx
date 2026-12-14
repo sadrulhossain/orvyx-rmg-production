@@ -71,6 +71,8 @@ export const masterData: CrudConfig[] = [
       nameField,
       { name: 'material_category_id', label: 'Category', type: 'select', required: true, optionsFrom: categories },
       { name: 'unit_id', label: 'Unit', type: 'select', required: true, optionsFrom: units },
+      { name: 'purchase_unit_id', label: 'Purchase unit', type: 'select', optionsFrom: units, hint: 'For example gross. Leave blank when the item is bought in its own unit.' },
+      { name: 'purchase_factor', label: 'Stock units per purchase unit', type: 'number', hint: 'For example 144 buttons in a gross.' },
       { name: 'composition', label: 'Composition', hint: 'For example 100% cotton.' },
       { name: 'specification', label: 'Specification', type: 'textarea' },
       { name: 'wastage_percent', label: 'Wastage %', type: 'number', initial: 0 },

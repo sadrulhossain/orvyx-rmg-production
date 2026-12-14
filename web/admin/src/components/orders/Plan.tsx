@@ -20,7 +20,7 @@ interface PlanView {
   plan: PlanDates | null
   default_batch_size: number
   batches: number
-  materials: { material_id: number; code: string; name: string; unit_code: string; required_quantity: string; received_quantity: string; shortage_quantity: string }[]
+  materials: { material_id: number; code: string; name: string; unit_code: string; required_quantity: string; raw_quantity: string | null; rounding_loss: string; purchase_quantity: string | null; purchase_unit_code: string | null; received_quantity: string; shortage_quantity: string }[]
   receipts: { id: number; material_code: string; quantity: string; received_on: string; note: string | null }[]
 }
 
@@ -154,6 +154,12 @@ function Materials({ order, view }: { order: Order; view: PlanView }) {
                   </td>
                   <td className={`${td} text-right`}>
                     {trimDecimal(m.required_quantity)} {m.unit_code}
+                    {m.purchase_quantity && (
+                      <span className="block text-sm text-ink-muted">
+                        {trimDecimal(m.purchase_quantity)} {m.purchase_unit_code}
+                      </span>
+                    )}
+                    {Number(m.rounding_loss) > 0 && <span className="block text-sm text-ink-muted">{trimDecimal(m.rounding_loss)} lost to rounding</span>}
                   </td>
                   <td className={`${td} text-right`}>{trimDecimal(m.received_quantity)}</td>
                   <td className={`${td} text-right ${Number(m.shortage_quantity) > 0 ? 'font-semibold text-danger' : 'text-ink-muted'}`}>{Number(m.shortage_quantity) > 0 ? trimDecimal(m.shortage_quantity) : 'Ready'}</td>
@@ -198,7 +204,7 @@ function Materials({ order, view }: { order: Order; view: PlanView }) {
 }
 
 interface BatchPage {
-  data: { number: number; colour: string; size: string; quantity: number }[]
+  data: { number: number; colour: string; size: string | null; quantity: number }[]
   meta: { current_page: number; last_page: number; total: number }
 }
 
@@ -229,7 +235,7 @@ function Batches({ orderId }: { orderId: number }) {
             <tr key={b.number} className="border-t border-line">
               <td className={td}>{b.number}</td>
               <td className={td}>{b.colour}</td>
-              <td className={td}>{b.size}</td>
+              <td className={td}>{b.size ?? 'By ratio'}</td>
               <td className={td}>{b.quantity}</td>
             </tr>
           ))}

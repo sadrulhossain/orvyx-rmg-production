@@ -11,11 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $material_id
  * @property int|null $colour_id
  * @property int|null $size_id
+ * @property string $basis
  * @property string $consumption
  * @property string $wastage_percent
+ * @property string $rounding
+ * @property bool $by_colour_set
  * @property string|null $notes
  */
-#[Fillable(['order_id', 'material_id', 'colour_id', 'size_id', 'consumption', 'wastage_percent', 'notes'])]
+#[Fillable(['order_id', 'material_id', 'colour_id', 'size_id', 'basis', 'consumption', 'wastage_percent', 'rounding', 'by_colour_set', 'notes'])]
 class OrderBomLine extends Model
 {
     use Auditable;
@@ -25,7 +28,7 @@ class OrderBomLine extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['material_id' => 'integer', 'colour_id' => 'integer', 'size_id' => 'integer', 'consumption' => 'decimal:4', 'wastage_percent' => 'decimal:2'];
+        return ['material_id' => 'integer', 'colour_id' => 'integer', 'size_id' => 'integer', 'consumption' => 'decimal:4', 'wastage_percent' => 'decimal:2', 'by_colour_set' => 'boolean'];
     }
 
     /** @return BelongsTo<Material, $this> */

@@ -11,6 +11,7 @@ import { Documents } from '../components/orders/Documents'
 import { Packing } from '../components/orders/Packing'
 import { Plan } from '../components/orders/Plan'
 import { Quantities } from '../components/orders/Quantities'
+import { SplitQuantities } from '../components/orders/SplitQuantities'
 import { Stages } from '../components/orders/Stages'
 import { useCatalogs, useReload, useSave } from '../components/orders/shared'
 import { statusMoves, type Option, type Order } from '../lib/orders'
@@ -77,6 +78,7 @@ export function OrderDetailPage() {
         </div>
       </header>
 
+      {changeable && <SplitQuantities key={`s${JSON.stringify(order.size_ratio)}${order.quantity}`} order={order} />}
       <Quantities key={`q${JSON.stringify(order.lines)}${changeable}`} order={order} editable={changeable} />
       <BomEditor
         key={`b${JSON.stringify(order.bom_lines)}`}

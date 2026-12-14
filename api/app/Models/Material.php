@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['code', 'name', 'material_category_id', 'unit_id', 'composition', 'specification', 'wastage_percent', 'is_active'])]
+#[Fillable(['code', 'name', 'material_category_id', 'unit_id', 'purchase_unit_id', 'purchase_factor', 'composition', 'specification', 'wastage_percent', 'is_active'])]
 class Material extends Model
 {
     use Auditable;
@@ -21,6 +21,8 @@ class Material extends Model
         return [
             'material_category_id' => 'integer',
             'unit_id' => 'integer',
+            'purchase_unit_id' => 'integer',
+            'purchase_factor' => 'decimal:4',
             'wastage_percent' => 'decimal:2',
             'is_active' => 'boolean',
         ];

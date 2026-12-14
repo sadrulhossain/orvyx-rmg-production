@@ -32,6 +32,8 @@ class StoreOrderRequest extends FormRequest
             'buyer_po' => ['nullable', 'string', 'max:60'],
             'order_date' => ['required', 'date_format:Y-m-d'],
             'delivery_date' => ['required', 'date_format:Y-m-d'],
+            'currency' => ['sometimes', 'string', Rule::in(array_keys(config('orders.currencies')))],
+            'exchange_rate' => ['sometimes', 'numeric', 'gt:0', 'lt:1000000', 'decimal:0,6'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'certification_codes' => ['array'],
             'certification_codes.*' => ['string', 'distinct', 'exists:certifications,code'],
