@@ -77,6 +77,7 @@ export interface Order {
   delivery_date: string
   status: string
   status_label: string
+  is_abnormal: boolean
   currency: string
   exchange_rate: string
   size_ratio: { size_id: number; pieces: number }[] | Record<string, number>

@@ -32,6 +32,7 @@ export function OrderDetailPage() {
   const status = useSave((to: string) => api.request('PATCH' as never, `/v1/orders/${id}/status` as never, { body: { status: to } as never }), 'Status changed', () => setMoving(null))
   const copy = useSave(() => api.request('POST', `/v1/orders/${id}/bom/copy` as never), 'Copied from the style')
   const reload = useReload()
+  const abnormal = useSave((value: boolean) => api.request('PATCH' as never, `/v1/orders/${id}/abnormal` as never, { body: { is_abnormal: value } as never }), 'Saved')
 
   if (query.isError) return <p role="alert" className="text-danger">Could not load the order.</p>
   const order = query.data
@@ -72,6 +73,9 @@ export function OrderDetailPage() {
             <Link to={`/packing/${order.id}`} className="btn btn-secondary">
               Packing
             </Link>
+          )}
+          {canUpdate && ['packed', 'delivered', 'closed'].includes(order.status) && (
+            <IconButton showText variant="secondary" icon="shield" label={order.is_abnormal ? 'Mark as normal' : 'Mark as abnormal'} disabled={abnormal.isPending} onClick={() => abnormal.mutate(!order.is_abnormal)} />
           )}
           {statusMoves(catalogs, order.status, can).map((m) => (
             <IconButton key={m.value} showText variant={m.value === 'cancelled' ? 'secondary' : 'primary'} icon={m.value === 'cancelled' ? 'x' : 'check'} label={m.label} onClick={() => setMoving(m)} />

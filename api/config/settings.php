@@ -66,6 +66,15 @@ return [
         'machines_per_line' => ['type' => 'integer', 'default' => 40, 'public' => false, 'rules' => ['required', 'integer', 'min:0', 'max:1000']],
         'machine_footprint_sqft' => ['type' => 'integer', 'default' => 25, 'public' => false, 'rules' => ['required', 'integer', 'min:1', 'max:10000']],
         'production_hours_per_day' => ['type' => 'integer', 'default' => 8, 'public' => false, 'rules' => ['required', 'integer', 'min:1', 'max:24']],
+        // The work calendar: hours are whole hours of the day, 0 to 24. A break whose start equals its end is not a break.
+        'shift_start_hour' => ['type' => 'integer', 'default' => 8, 'public' => false, 'rules' => ['required', 'integer', 'between:0,23']],
+        'shift_end_hour' => ['type' => 'integer', 'default' => 18, 'public' => false, 'rules' => ['required', 'integer', 'between:1,24']],
+        'break1_start_hour' => ['type' => 'integer', 'default' => 13, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        'break1_end_hour' => ['type' => 'integer', 'default' => 14, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        'break2_start_hour' => ['type' => 'integer', 'default' => 16, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        'break2_end_hour' => ['type' => 'integer', 'default' => 17, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        'overtime_start_hour' => ['type' => 'integer', 'default' => 18, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        'overtime_end_hour' => ['type' => 'integer', 'default' => 20, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
         'social_links' => [
             'type' => 'json',
             'default' => [],

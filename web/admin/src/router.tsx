@@ -9,6 +9,7 @@ import { Callback, SignedOut } from './pages/auth'
 import { CuttingListPage } from './pages/CuttingList'
 import { CuttingOrderPage } from './pages/CuttingOrder'
 import { FloorPage } from './pages/Floor'
+import { HourlyReportPage } from './pages/HourlyReport'
 import { InspectionsPage } from './pages/Inspections'
 import { LineLoadingPage } from './pages/LineLoading'
 import { LineSetupPage } from './pages/LineSetup'
@@ -188,6 +189,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="floor_tracking.view">
             <FloorPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'hourly',
+        element: (
+          <RequirePermission permission="floor_tracking.view">
+            <HourlyReportPage />
           </RequirePermission>
         ),
       },

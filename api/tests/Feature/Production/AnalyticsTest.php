@@ -57,7 +57,7 @@ it('protects the live figures, the planner list and alerts', function () {
     $this->getJson('/api/v1/analytics')->assertUnauthorized();
 });
 
-it('works out output against target, efficiency and defects from the hours worked', function () {
+it('works out output against target, the required rate and defects from the hours worked', function () {
     liveCount($this, 'assembly', 9, 43, 20);
     liveCount($this, 'assembly', 10, 0, 20);
     liveCount($this, 'inline_qc', 10, 40, 36);
@@ -66,11 +66,11 @@ it('works out output against target, efficiency and defects from the hours worke
         'defect_code' => 'open_seam', 'quantity' => 4, 'action' => 'rejected', 'reject_grade' => 'b',
     ])->assertCreated();
 
-    // 40 of 60 expected; 40 x 12 minutes over 10 workers x 2 hours; 4 defects in 36 passed + 4 rejected.
+    // 40 of 60 expected; 4 defects in 36 passed + 4 rejected.
     $line = $this->getJson('/api/v1/analytics')->assertOk()->assertJsonPath('data.date', $this->day)->json('data.sections.0.lines.0');
     expect($line)->toMatchArray(['output' => 40, 'expected' => 60, 'behind' => true, 'hours_worked' => 2, 'checked' => 40, 'defects' => 4])
         ->and($line['attainment'])->toEqual(66.7)
-        ->and($line['efficiency'])->toEqual(40)
+        ->and($line)->toHaveKeys(['current_per_hour', 'required_per_hour'])->not->toHaveKey('efficiency')
         ->and($line['dhu'])->toEqual(10)
         ->and($line['right_first_time'])->toEqual(90);
 

@@ -869,6 +869,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/hourly-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lines with a setup, for choosing what to report on
+         * @description Only the user's own lines unless they may work on every line.
+         */
+        get: operations["hourlyReport.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hourly-report/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The daily line production report: all lines side by side for one day */
+        get: operations["hourlyReport.daily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hourly-report/{setup}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One line's hourly report on an order
+         * @description A row per day, a column per hour (breaks and overtime shown), the totals, and under them the expected, current
+         *     and remaining output, the hours, and the target, current and required output per hour.
+         */
+        get: operations["hourlyReport.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hourly-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter the pieces a line made in one hour. Entering the hour again replaces it */
+        post: operations["hourlyReport.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hourly-counts/{count}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an hour entered by mistake */
+        delete: operations["hourlyReport.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/abnormal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark a finished order as abnormal, so that learning leaves it out */
+        patch: operations["hourlyReport.abnormal"];
+        trace?: never;
+    };
     "/v1/inspections": {
         parameters: {
             query?: never;
@@ -3288,6 +3397,7 @@ export interface components {
             currency: string;
             exchange_rate: string;
             size_ratio: unknown[];
+            is_abnormal: boolean;
             status: string;
             status_label: string;
             notes: string | null;
@@ -3895,6 +4005,14 @@ export interface components {
             machines_per_line?: number;
             machine_footprint_sqft?: number;
             production_hours_per_day?: number;
+            shift_start_hour?: number;
+            shift_end_hour?: number;
+            break1_start_hour?: number;
+            break1_end_hour?: number;
+            break2_start_hour?: number;
+            break2_end_hour?: number;
+            overtime_start_hour?: number;
+            overtime_end_hour?: number;
             social_links?: {
                 /** Format: uri */
                 facebook?: string | null;
@@ -6326,6 +6444,249 @@ export interface operations {
                     "application/json": string;
                 };
             };
+        };
+    };
+    "hourlyReport.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            calendar: unknown[];
+                            setups: {
+                                id: number;
+                                order_id: number;
+                                order_number: string;
+                                line_id: number;
+                                line_code: string;
+                                start_date: string;
+                                end_date: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "hourlyReport.daily": {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            date: string;
+                            calendar: unknown[];
+                            lines: {
+                                line_id: number;
+                                line_code: string;
+                                cells: string;
+                                total: number;
+                            }[];
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "hourlyReport.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The setup ID */
+                setup: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            setup_id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            calendar: unknown[];
+                            days: {
+                                day: number;
+                                date: string;
+                                cells: string | string[];
+                                total: number;
+                            }[];
+                            summary: {
+                                expected: number;
+                                total_output: number;
+                                remaining: unknown;
+                                total_hours: number;
+                                hours_spent: number;
+                                remaining_hours: unknown;
+                                target_per_hour: string | null;
+                                target_override: number | null;
+                                current_per_hour: string | null;
+                                required_per_hour: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "hourlyReport.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    line_id: number;
+                    /** Format: date */
+                    work_date: string;
+                    hour: number;
+                    quantity: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            setup_id: number;
+                            order_id: number;
+                            order_number: string;
+                            line_id: number;
+                            line_code: string;
+                            calendar: unknown[];
+                            days: {
+                                day: number;
+                                date: string;
+                                cells: string | string[];
+                                total: number;
+                            }[];
+                            summary: {
+                                expected: number;
+                                total_output: number;
+                                remaining: unknown;
+                                total_hours: number;
+                                hours_spent: number;
+                                remaining_hours: unknown;
+                                target_per_hour: string | null;
+                                target_override: number | null;
+                                current_per_hour: string | null;
+                                required_per_hour: string | null;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "hourlyReport.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The count ID */
+                count: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "hourlyReport.abnormal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    is_abnormal: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            is_abnormal: boolean;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "inspection.index": {

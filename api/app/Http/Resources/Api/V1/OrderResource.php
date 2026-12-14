@@ -25,6 +25,7 @@ class OrderResource extends JsonResource
             'currency' => $this->currency,
             'exchange_rate' => $this->exchange_rate,
             'size_ratio' => $this->size_ratio ?? [],
+            'is_abnormal' => $this->is_abnormal,
             'status' => $this->status,
             'status_label' => config("statuses.order.states.{$this->status}.label", $this->status),
             'notes' => $this->notes,
