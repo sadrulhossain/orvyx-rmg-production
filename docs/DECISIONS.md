@@ -73,3 +73,6 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 024 - Reports
 2026-12-08. Reports are built on request from the records, up to 92 days, the same table on screen and in CSV. Fabric utilisation lists orders with a lay cut in the period and shows whole-order quantities.
+
+## 025 - Batches, requirements and money
+2026-12-14. A batch is a pack of 12 pieces of one colour in the order's size ratio (`orders.size_ratio`); `batches.size_id` is empty for new batches. Total batches = quantity / 12 rounded up once; the batches of one colour are not rounded. A bill of materials line has a basis (per piece, per batch, per order), a wastage percent, a rounding rule and a flag `by_colour_set` (counts total batches / number of colours, for cartons). The conversion to a purchase unit (144 buttons = 1 gross) is on the item. A plan keeps for each material the required quantity in its stock unit, the raw quantity, the quantity lost to rounding, the purchase quantity and the inputs of each line. Orders have a currency (USD or BDT) and an exchange rate (value of one unit in BDT). Money values are stored as integers in 1/10000 of the currency (`App\Support\Money`); the code base held no money values before RP10, so nothing was migrated.

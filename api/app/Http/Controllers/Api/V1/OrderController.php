@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SaveBomRequest;
 use App\Http\Requests\Api\V1\SaveOrderLinesRequest;
+use App\Http\Requests\Api\V1\SaveOrderSplitRequest;
 use App\Http\Requests\Api\V1\SavePackingRuleRequest;
 use App\Http\Requests\Api\V1\StoreOrderRequest;
 use App\Http\Requests\Api\V1\UpdateOrderRequest;
@@ -14,6 +15,7 @@ use App\Models\PackingRule;
 use App\Models\Style;
 use App\Services\DocumentStore;
 use App\Support\ListQuery;
+use App\Support\OrderSplit;
 use App\Support\SyncLines;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -100,6 +102,38 @@ class OrderController extends Controller
         }
 
         SyncLines::sync($order->lines(), $lines, ['colour_id', 'size_id']);
+
+        return $this->detail($order);
+    }
+
+    /**
+     * Split the quantity across colours and the batch size ratio
+     *
+     * Replaces the colour and size breakdown: equal shares by colour unless each colour has a quantity.
+     */
+    public function split(SaveOrderSplitRequest $request, Order $order): OrderResource
+    {
+        $this->requireEditable($order);
+        $data = $request->validated();
+        $ratio = [];
+        $perColour = [];
+
+        foreach ($data['size_ratio'] as $r) {
+            $ratio[(int) $r['size_id']] = (int) $r['pieces'];
+        }
+
+        foreach ($data['colours'] as $c) {
+            if (isset($c['quantity'])) {
+                $perColour[(int) $c['colour_id']] = (int) $c['quantity'];
+            }
+        }
+
+        $colours = array_column($data['colours'], 'colour_id');
+
+        DB::transaction(function () use ($order, $data, $ratio, $colours, $perColour): void {
+            SyncLines::sync($order->lines(), OrderSplit::lines($data['quantity'], $colours, $ratio, $perColour), ['colour_id', 'size_id']);
+            $order->update(['size_ratio' => $ratio]);
+        });
 
         return $this->detail($order);
     }
@@ -213,7 +247,7 @@ class OrderController extends Controller
     private function copyStyleBom(Order $order): void
     {
         $this->syncBom($order, $order->style->bomLines()->get()
-            ->map(fn ($l) => $l->only(['material_id', 'colour_id', 'size_id', 'consumption', 'wastage_percent', 'notes']))
+            ->map(fn ($l) => $l->only(['material_id', 'colour_id', 'size_id', 'basis', 'consumption', 'wastage_percent', 'rounding', 'by_colour_set', 'notes']))
             ->values()->all());
     }
 

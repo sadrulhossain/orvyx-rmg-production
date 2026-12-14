@@ -14,18 +14,18 @@ use Illuminate\Support\Carbon;
  * @property Carbon $order_date
  * @property Carbon $delivery_date
  */
-#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_po', 'order_date', 'delivery_date', 'status', 'notes'])]
+#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_po', 'order_date', 'delivery_date', 'currency', 'exchange_rate', 'size_ratio', 'status', 'notes'])]
 class Order extends Model
 {
     use Auditable;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['status' => 'draft'];
+    protected $attributes = ['status' => 'draft', 'currency' => 'BDT'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['buyer_id' => 'integer', 'style_id' => 'integer', 'order_date' => 'date:Y-m-d', 'delivery_date' => 'date:Y-m-d'];
+        return ['buyer_id' => 'integer', 'style_id' => 'integer', 'order_date' => 'date:Y-m-d', 'delivery_date' => 'date:Y-m-d', 'exchange_rate' => 'decimal:6', 'size_ratio' => 'array'];
     }
 
     /** @return BelongsTo<Buyer, $this> */

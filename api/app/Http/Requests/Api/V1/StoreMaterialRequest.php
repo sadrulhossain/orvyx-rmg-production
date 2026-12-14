@@ -43,6 +43,8 @@ class StoreMaterialRequest extends FormRequest
                     $fail('The material is on a bill of materials, so its unit cannot change.');
                 }
             }],
+            'purchase_unit_id' => ['nullable', 'integer', 'exists:units,id', 'required_with:purchase_factor'],
+            'purchase_factor' => ['nullable', 'numeric', 'gt:0', 'lt:1000000000', 'decimal:0,4', 'required_with:purchase_unit_id'],
             'composition' => ['nullable', 'string', 'max:150'],
             'specification' => ['nullable', 'string', 'max:500'],
             'wastage_percent' => ['numeric', 'between:0,100', 'decimal:0,2'],

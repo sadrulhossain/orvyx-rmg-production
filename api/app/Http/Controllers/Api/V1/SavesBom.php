@@ -18,8 +18,11 @@ trait SavesBom
             'material_id' => (int) $line['material_id'],
             'colour_id' => isset($line['colour_id']) ? (int) $line['colour_id'] : null,
             'size_id' => isset($line['size_id']) ? (int) $line['size_id'] : null,
+            'basis' => $line['basis'] ?? 'per_piece',
             'consumption' => $line['consumption'],
             'wastage_percent' => $line['wastage_percent'] ?? $wastage[$line['material_id']],
+            'rounding' => $line['rounding'] ?? 'none',
+            'by_colour_set' => (bool) ($line['by_colour_set'] ?? false),
             'notes' => $line['notes'] ?? null,
         ], $lines);
 

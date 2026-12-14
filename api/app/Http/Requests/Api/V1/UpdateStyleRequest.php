@@ -22,7 +22,7 @@ class UpdateStyleRequest extends FormRequest
     /** @return array<int, \Closure> */
     public function after(): array
     {
-        return [function (Validator $validator): void {
+        return [StoreStyleRequest::compositionCheck(...), function (Validator $validator): void {
             $style = $this->route('style');
 
             if ($this->has('buyer_id') && (int) $this->input('buyer_id') !== $style->buyer_id && $style->orders()->exists()) {

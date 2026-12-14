@@ -23,8 +23,11 @@ class BomLineResource extends JsonResource
             'unit_code' => $this->material->unit->code,
             'colour_id' => $this->colour_id,
             'size_id' => $this->size_id,
+            'basis' => $this->basis,
             'consumption' => $this->consumption,
             'wastage_percent' => $this->wastage_percent,
+            'rounding' => $this->rounding,
+            'by_colour_set' => $this->by_colour_set,
             'notes' => $this->notes,
         ];
     }

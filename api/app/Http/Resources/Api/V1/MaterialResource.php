@@ -18,6 +18,8 @@ class MaterialResource extends JsonResource
             'name' => $this->name,
             'material_category_id' => $this->material_category_id,
             'unit_id' => $this->unit_id,
+            'purchase_unit_id' => $this->purchase_unit_id,
+            'purchase_factor' => $this->purchase_factor,
             'composition' => $this->composition,
             'specification' => $this->specification,
             'wastage_percent' => $this->wastage_percent,

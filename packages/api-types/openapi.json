@@ -7451,7 +7451,12 @@
                                                 "work_content": {
                                                     "type": "string"
                                                 },
-                                                "bottleneck": {},
+                                                "bottleneck": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "balance_efficiency": {
                                                     "type": [
                                                         "string",
@@ -7470,7 +7475,9 @@
                                                         "name": {
                                                             "type": "string"
                                                         },
-                                                        "from_station": {},
+                                                        "from_station": {
+                                                            "type": "string"
+                                                        },
                                                         "to_station": {
                                                             "type": "string"
                                                         },
@@ -7641,7 +7648,12 @@
                                                 "work_content": {
                                                     "type": "string"
                                                 },
-                                                "bottleneck": {},
+                                                "bottleneck": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "balance_efficiency": {
                                                     "type": [
                                                         "string",
@@ -7660,7 +7672,9 @@
                                                         "name": {
                                                             "type": "string"
                                                         },
-                                                        "from_station": {},
+                                                        "from_station": {
+                                                            "type": "string"
+                                                        },
                                                         "to_station": {
                                                             "type": "string"
                                                         },
@@ -11920,6 +11934,83 @@
                 }
             }
         },
+        "/v1/orders/{order}/split": {
+            "put": {
+                "operationId": "order.split",
+                "description": "Replaces the colour and size breakdown: equal shares by colour unless each colour has a quantity.",
+                "summary": "Split the quantity across colours and the batch size ratio",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveOrderSplitRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/v1/orders/{order}/bom": {
             "put": {
                 "operationId": "order.bom",
@@ -12565,6 +12656,18 @@
                                                     "type": "array",
                                                     "items": {}
                                                 },
+                                                "bom_bases": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "roundings": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "currencies": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
                                                 "document_kinds": {
                                                     "type": "array",
                                                     "items": {}
@@ -12580,6 +12683,9 @@
                                                 "defect_categories",
                                                 "defect_severities",
                                                 "packing_methods",
+                                                "bom_bases",
+                                                "roundings",
+                                                "currencies",
                                                 "document_kinds",
                                                 "max_upload_mb"
                                             ]
@@ -12677,6 +12783,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "size_ratio": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
                                                 "materials": {
                                                     "type": "array",
                                                     "items": {}
@@ -12724,6 +12834,7 @@
                                                 "plan",
                                                 "default_batch_size",
                                                 "batches",
+                                                "size_ratio",
                                                 "materials",
                                                 "receipts"
                                             ]
@@ -12831,6 +12942,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "size_ratio": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
                                                 "materials": {
                                                     "type": "array",
                                                     "items": {}
@@ -12878,6 +12993,7 @@
                                                 "plan",
                                                 "default_batch_size",
                                                 "batches",
+                                                "size_ratio",
                                                 "materials",
                                                 "receipts"
                                             ]
@@ -12975,7 +13091,10 @@
                                                         "type": "string"
                                                     },
                                                     "size": {
-                                                        "type": "string"
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
                                                     },
                                                     "quantity": {
                                                         "type": "integer"
@@ -13114,6 +13233,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "size_ratio": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
                                                 "materials": {
                                                     "type": "array",
                                                     "items": {}
@@ -13161,6 +13284,7 @@
                                                 "plan",
                                                 "default_batch_size",
                                                 "batches",
+                                                "size_ratio",
                                                 "materials",
                                                 "receipts"
                                             ]
@@ -18707,11 +18831,20 @@
                             "null"
                         ]
                     },
+                    "basis": {
+                        "type": "string"
+                    },
                     "consumption": {
                         "type": "string"
                     },
                     "wastage_percent": {
                         "type": "string"
+                    },
+                    "rounding": {
+                        "type": "string"
+                    },
+                    "by_colour_set": {
+                        "type": "boolean"
                     },
                     "notes": {
                         "type": [
@@ -18727,8 +18860,11 @@
                     "unit_code",
                     "colour_id",
                     "size_id",
+                    "basis",
                     "consumption",
                     "wastage_percent",
+                    "rounding",
+                    "by_colour_set",
                     "notes"
                 ],
                 "title": "BomLineResource"
@@ -19248,6 +19384,18 @@
                     "unit_id": {
                         "type": "integer"
                     },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "composition": {
                         "type": [
                             "string",
@@ -19279,6 +19427,8 @@
                     "name",
                     "material_category_id",
                     "unit_id",
+                    "purchase_unit_id",
+                    "purchase_factor",
                     "composition",
                     "specification",
                     "wastage_percent",
@@ -19482,6 +19632,16 @@
                     "delivery_date": {
                         "type": "string"
                     },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "exchange_rate": {
+                        "type": "string"
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {}
+                    },
                     "status": {
                         "type": "string"
                     },
@@ -19593,6 +19753,9 @@
                     "buyer_po",
                     "order_date",
                     "delivery_date",
+                    "currency",
+                    "exchange_rate",
+                    "size_ratio",
                     "status",
                     "status_label",
                     "notes",
@@ -19668,6 +19831,38 @@
                                 "size_id": {
                                     "type": [
                                         "integer",
+                                        "null"
+                                    ]
+                                },
+                                "basis": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "per_piece",
+                                        "per_batch",
+                                        "per_order",
+                                        null
+                                    ]
+                                },
+                                "rounding": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "none",
+                                        "up",
+                                        "nearest_100",
+                                        "nearest_1000",
+                                        "purchase_unit",
+                                        null
+                                    ]
+                                },
+                                "by_colour_set": {
+                                    "type": [
+                                        "boolean",
                                         "null"
                                     ]
                                 },
@@ -19875,6 +20070,70 @@
                     "lines"
                 ],
                 "title": "SaveOrderLinesRequest"
+            },
+            "SaveOrderSplitRequest": {
+                "type": "object",
+                "description": "The order quantity, its colours and the size ratio of one batch. The colour and size breakdown follows from them:\nequal shares by colour unless a quantity is given for each.",
+                "properties": {
+                    "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                    },
+                    "colours": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 10000000
+                                }
+                            },
+                            "required": [
+                                "colour_id"
+                            ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "uniqueItems": true
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "pieces": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "pieces"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "quantity",
+                    "colours",
+                    "size_ratio"
+                ],
+                "title": "SaveOrderSplitRequest"
             },
             "SavePackingRuleRequest": {
                 "type": "object",
@@ -20314,6 +20573,7 @@
                             "measurement",
                             "purchase_order",
                             "inspection",
+                            "embroidery",
                             "other"
                         ]
                     },
@@ -20491,6 +20751,18 @@
                     "unit_id": {
                         "type": "integer"
                     },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
                     "composition": {
                         "type": [
                             "string",
@@ -20588,6 +20860,16 @@
                     "delivery_date": {
                         "type": "string",
                         "format": "date"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "BDT"
+                        ]
+                    },
+                    "exchange_rate": {
+                        "type": "number"
                     },
                     "notes": {
                         "type": [
@@ -20759,6 +21041,102 @@
                     },
                     "is_active": {
                         "type": "boolean"
+                    },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_composition": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fibre": {
+                                    "type": "string",
+                                    "maxLength": 50
+                                },
+                                "percent": {
+                                    "type": "number",
+                                    "maximum": 100
+                                }
+                            },
+                            "required": [
+                                "fibre",
+                                "percent"
+                            ]
+                        },
+                        "maxItems": 10
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_certification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
                     }
                 },
                 "required": [
@@ -20878,6 +21256,70 @@
                     "is_active": {
                         "type": "boolean"
                     },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fabric_composition": {
+                        "type": "array",
+                        "items": {}
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fabric_certification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "bom_lines": {
                         "type": "array",
                         "items": {
@@ -20900,7 +21342,18 @@
                     "garment_type",
                     "garment_type_label",
                     "description",
-                    "is_active"
+                    "is_active",
+                    "label_main",
+                    "label_size",
+                    "label_care",
+                    "fabric_composition",
+                    "fabric_quality",
+                    "fabric_certification",
+                    "supplier_preference",
+                    "buttons_front",
+                    "buttons_cuff",
+                    "pocket_count",
+                    "wash_instruction"
                 ],
                 "title": "StyleResource"
             },
@@ -21221,6 +21674,18 @@
                     "unit_id": {
                         "type": "integer"
                     },
+                    "purchase_unit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_factor": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
                     "composition": {
                         "type": [
                             "string",
@@ -21326,6 +21791,16 @@
                     "delivery_date": {
                         "type": "string",
                         "format": "date"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "BDT"
+                        ]
+                    },
+                    "exchange_rate": {
+                        "type": "number"
                     },
                     "notes": {
                         "type": [
@@ -21648,6 +22123,98 @@
                     },
                     "is_active": {
                         "type": "boolean"
+                    },
+                    "label_main": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "label_care": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_composition": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fibre": {
+                                    "type": "string",
+                                    "maxLength": 50
+                                },
+                                "percent": {
+                                    "type": "number",
+                                    "maximum": 100
+                                }
+                            }
+                        },
+                        "maxItems": 10
+                    },
+                    "fabric_quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "fabric_certification": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "supplier_preference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 150
+                    },
+                    "buttons_front": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "buttons_cuff": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "pocket_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "wash_instruction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
                     }
                 },
                 "title": "UpdateStyleRequest"

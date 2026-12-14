@@ -24,6 +24,9 @@ class OrderCatalogController extends Controller
             'defect_categories' => self::options(config('defect_codes.categories')),
             'defect_severities' => self::options(config('defect_codes.severities')),
             'packing_methods' => self::options(config('orders.packing_methods')),
+            'bom_bases' => self::options(config('orders.bom_bases')),
+            'roundings' => self::options(config('orders.roundings')),
+            'currencies' => self::options(config('orders.currencies')),
             'document_kinds' => self::options(config('orders.document_kinds')),
             'max_upload_mb' => config('uploads.max_mb'),
         ]]);

@@ -10,6 +10,9 @@ export interface Catalogs {
   order_statuses: (Option & { next: string[] })[]
   packing_methods: Option[]
   document_kinds: Option[]
+  bom_bases: Option[]
+  roundings: Option[]
+  currencies: Option[]
   max_upload_mb: number
 }
 
@@ -20,8 +23,11 @@ export interface BomLine {
   unit_code?: string
   colour_id: number | null
   size_id: number | null
+  basis: string
   consumption: string
   wastage_percent: string | null
+  rounding: string
+  by_colour_set: boolean
   notes: string | null
 }
 
@@ -55,6 +61,7 @@ export interface Style {
   garment_type_label: string
   description: string | null
   is_active: boolean
+  fabric_composition: { fibre: string; percent: number }[]
   bom_lines: BomLine[]
   documents: DocumentFile[]
 }
@@ -70,6 +77,9 @@ export interface Order {
   delivery_date: string
   status: string
   status_label: string
+  currency: string
+  exchange_rate: string
+  size_ratio: { size_id: number; pieces: number }[] | Record<string, number>
   notes: string | null
   quantity: number
   editable: boolean

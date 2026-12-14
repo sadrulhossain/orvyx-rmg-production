@@ -13,21 +13,21 @@ beforeEach(function () {
     $this->dates = ['batch_size' => 12, 'material_need_by' => '2026-12-15', 'cutting_start' => '2026-12-20'];
 });
 
-it('computes requirements with wastage and cuts batches by colour and size', function () {
+it('computes requirements with wastage and cuts batches by colour', function () {
     $response = $this->putJson("/api/v1/orders/{$this->order}/plan", $this->dates)->assertOk()
         ->assertJsonPath('data.status', 'planned')
-        // 3 + 2 + 1 batches.
-        ->assertJsonPath('data.batches', 6);
+        // Red 43 pieces in 4 batches, blue 7 in 1.
+        ->assertJsonPath('data.batches', 5);
 
     $materials = collect($response->json('data.materials'))->keyBy('code');
     expect($materials['FAB']['required_quantity'])->toBe('78.0000') // 50 x 1.5 x 1.04
         ->and($materials['BTN']['required_quantity'])->toBe('20.0000')
-        ->and(Batch::orderBy('number')->pluck('quantity')->all())->toBe([12, 12, 6, 12, 1, 7]);
+        ->and(Batch::orderBy('number')->pluck('quantity')->all())->toBe([12, 12, 12, 7, 7]);
 
-    $this->getJson("/api/v1/orders/{$this->order}/batches")->assertOk()->assertJsonPath('meta.total', 6)->assertJsonPath('data.0.size', 'M');
+    $this->getJson("/api/v1/orders/{$this->order}/batches")->assertOk()->assertJsonPath('meta.total', 5)->assertJsonPath('data.0.size', null);
 
     // Planning again rebuilds, never duplicates.
-    $this->putJson("/api/v1/orders/{$this->order}/plan", [...$this->dates, 'batch_size' => 50])->assertOk()->assertJsonPath('data.batches', 3);
+    $this->putJson("/api/v1/orders/{$this->order}/plan", [...$this->dates, 'batch_size' => 50])->assertOk()->assertJsonPath('data.batches', 2);
 });
 
 it('rejects key dates out of order or after delivery', function () {

@@ -22,8 +22,27 @@ return [
         'measurement' => 'Measurement sheet',
         'purchase_order' => 'Buyer purchase order',
         'inspection' => 'Inspection report',
+        'embroidery' => 'Embroidery design',
         'other' => 'Other',
     ],
+
+    /* What a bill of materials quantity is counted against. */
+    'bom_bases' => [
+        'per_piece' => 'Per piece',
+        'per_batch' => 'Per batch',
+        'per_order' => 'Per order',
+    ],
+
+    /* How a requirement is rounded. 'none' keeps four decimals; 'purchase_unit' rounds up to a whole purchase unit of the item. */
+    'roundings' => [
+        'none' => 'No rounding',
+        'up' => 'Up to a whole unit',
+        'nearest_100' => 'Nearest 100',
+        'nearest_1000' => 'Nearest 1000',
+        'purchase_unit' => 'Up to a whole purchase unit',
+    ],
+
+    'currencies' => ['USD' => 'US dollar', 'BDT' => 'Bangladeshi taka'],
 
     /* Accepted attachment types, checked against the name and the content. */
     'document_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'xlsx', 'xls', 'docx', 'doc', 'csv', 'txt', 'zip'],
