@@ -70,6 +70,12 @@ class Order extends Model
         return $this->hasMany(Document::class);
     }
 
+    /** @return HasMany<OrderLineSetup, $this> */
+    public function lineSetups(): HasMany
+    {
+        return $this->hasMany(OrderLineSetup::class);
+    }
+
     /** @return HasOne<OrderPlan, $this> */
     public function plan(): HasOne
     {

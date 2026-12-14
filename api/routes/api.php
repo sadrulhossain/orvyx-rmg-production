@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\LineAllocationController;
 use App\Http\Controllers\Api\V1\LineController;
 use App\Http\Controllers\Api\V1\LinePlanController;
+use App\Http\Controllers\Api\V1\LineSetupPlannerController;
 use App\Http\Controllers\Api\V1\LineStaffController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
@@ -221,6 +222,16 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('buildings', BuildingController::class);
         Route::apiResource('building-floors', BuildingFloorController::class);
         // Line setups: operations, machines and operators per order and line
+        // Line setup entered by the planner
+        Route::get('orders/{order}/line-setup', [LineSetupPlannerController::class, 'show']);
+        Route::put('orders/{order}/line-setup', [LineSetupPlannerController::class, 'save']);
+        Route::get('orders/{order}/line-setup/available-lines', [LineSetupPlannerController::class, 'availableLines']);
+        Route::delete('line-setups/{setup}', [LineSetupPlannerController::class, 'destroy']);
+        Route::post('line-setups/{setup}/template', [LineSetupPlannerController::class, 'template']);
+        Route::delete('line-setup-templates/{template}', [LineSetupPlannerController::class, 'destroyTemplate']);
+        Route::get('garment-processes', [LineSetupPlannerController::class, 'processes']);
+        Route::put('garment-processes', [LineSetupPlannerController::class, 'saveProcesses']);
+        Route::get('floor-model', [LineSetupPlannerController::class, 'floor']);
         Route::get('line-plans', [LinePlanController::class, 'index']);
         Route::post('line-plans', [LinePlanController::class, 'store']);
         Route::get('line-plans/check', [LinePlanController::class, 'check']);

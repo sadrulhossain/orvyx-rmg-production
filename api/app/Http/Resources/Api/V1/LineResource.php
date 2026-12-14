@@ -19,6 +19,7 @@ class LineResource extends JsonResource
             'section_id' => $this->section_id,
             'operators' => $this->operators,
             'helpers' => $this->helpers,
+            'machine_capacity' => $this->machine_capacity,
             'is_active' => $this->is_active,
             'section_name' => $this->section->name,
             'stage_type' => $this->section->stage_type,

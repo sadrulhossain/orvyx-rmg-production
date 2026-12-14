@@ -30,6 +30,12 @@ class LineSetup
 
     public function __construct(private readonly ProcessTemplates $templates) {}
 
+    /** The machines-needed calculation, the efficiency percent and the manpower ratios apply only when the setting is on. */
+    public static function calculated(): bool
+    {
+        return (bool) Settings::get('calculated_line_setup');
+    }
+
     /**
      * Machines for one operation: ceil(SMV x pieces an hour / (60 x efficiency)), in whole numbers so rounding
      * cannot move it.
@@ -56,6 +62,10 @@ class LineSetup
      */
     public static function support(int $operators): array
     {
+        if (! self::calculated()) {
+            return ['helpers' => 0, 'quality_checkers' => 0, 'supervisors' => 0];
+        }
+
         /** @var array{helper_percent: int, quality_percent: int, supervisors: int} $rules */
         $rules = Settings::get('manpower_rules');
 
@@ -92,6 +102,10 @@ class LineSetup
      */
     public function check(int $styleId, string $stageKey, int $target, string $efficiency, string $start, string $end): array
     {
+        if (! self::calculated()) {
+            return ['operations' => 0, 'machine_types' => collect(), 'operators' => 0, 'support' => self::support(0), 'enough' => false, 'calculated' => false];
+        }
+
         $operations = $this->breakdown($styleId, $stageKey);
         $needs = [];
         $operators = 0;
@@ -188,6 +202,10 @@ class LineSetup
     /** Works out the machines and operators each operation needs at the plan's target and efficiency. */
     public function recalculate(LinePlan $plan): void
     {
+        if (! self::calculated()) {
+            return;
+        }
+
         foreach ($plan->operations()->get() as $op) {
             $count = self::required((string) $op->smv, $plan->hourly_target, (string) $plan->efficiency_percent);
             $op->update(['machines_required' => $op->machine_type === null ? 0 : $count, 'operators_required' => $count]);

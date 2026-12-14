@@ -33,6 +33,7 @@ class StoreLineRequest extends FormRequest
             'section_id' => ['required', 'integer', 'exists:sections,id'],
             'operators' => ['required', 'integer', 'between:0,1000'],
             'helpers' => ['integer', 'between:0,1000'],
+            'machine_capacity' => ['nullable', 'integer', 'between:1,1000'],
             'is_active' => ['boolean'],
         ];
     }
