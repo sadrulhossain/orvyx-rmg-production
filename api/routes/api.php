@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\FloorController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\HourlyReportController;
 use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\LineAllocationController;
 use App\Http\Controllers\Api\V1\LineController;
@@ -222,6 +223,13 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('buildings', BuildingController::class);
         Route::apiResource('building-floors', BuildingFloorController::class);
         // Line setups: operations, machines and operators per order and line
+        // The hourly line report
+        Route::get('hourly-report', [HourlyReportController::class, 'index']);
+        Route::get('hourly-report/daily', [HourlyReportController::class, 'daily']);
+        Route::get('hourly-report/{setup}', [HourlyReportController::class, 'show']);
+        Route::post('hourly-counts', [HourlyReportController::class, 'store']);
+        Route::delete('hourly-counts/{count}', [HourlyReportController::class, 'destroy']);
+        Route::patch('orders/{order}/abnormal', [HourlyReportController::class, 'abnormal']);
         // Line setup entered by the planner
         Route::get('orders/{order}/line-setup', [LineSetupPlannerController::class, 'show']);
         Route::put('orders/{order}/line-setup', [LineSetupPlannerController::class, 'save']);

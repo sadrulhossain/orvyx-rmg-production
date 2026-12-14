@@ -5147,6 +5147,672 @@
                 }
             }
         },
+        "/v1/hourly-report": {
+            "get": {
+                "operationId": "hourlyReport.index",
+                "description": "Only the user's own lines unless they may work on every line.",
+                "summary": "Lines with a setup, for choosing what to report on",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "calendar": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "setups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "order_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "order_number": {
+                                                                "type": "string"
+                                                            },
+                                                            "line_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "start_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "end_date": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "order_id",
+                                                            "order_number",
+                                                            "line_id",
+                                                            "line_code",
+                                                            "start_date",
+                                                            "end_date"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "calendar",
+                                                "setups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/hourly-report/daily": {
+            "get": {
+                "operationId": "hourlyReport.daily",
+                "summary": "The daily line production report: all lines side by side for one day",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "date": {
+                                                    "type": "string"
+                                                },
+                                                "calendar": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "line_id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "cells": {
+                                                                "type": "string"
+                                                            },
+                                                            "total": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "line_id",
+                                                            "line_code",
+                                                            "cells",
+                                                            "total"
+                                                        ]
+                                                    }
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "date",
+                                                "calendar",
+                                                "lines",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/hourly-report/{setup}": {
+            "get": {
+                "operationId": "hourlyReport.show",
+                "description": "A row per day, a column per hour (breaks and overtime shown), the totals, and under them the expected, current\nand remaining output, the hours, and the target, current and required output per hour.",
+                "summary": "One line's hourly report on an order",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "setup",
+                        "in": "path",
+                        "required": true,
+                        "description": "The setup ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "setup_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_number": {
+                                                    "type": "string"
+                                                },
+                                                "line_id": {
+                                                    "type": "integer"
+                                                },
+                                                "line_code": {
+                                                    "type": "string"
+                                                },
+                                                "calendar": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "days": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "integer"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "cells": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "total": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "day",
+                                                            "date",
+                                                            "cells",
+                                                            "total"
+                                                        ]
+                                                    }
+                                                },
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expected": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_output": {
+                                                            "type": "integer"
+                                                        },
+                                                        "remaining": {},
+                                                        "total_hours": {
+                                                            "type": "integer"
+                                                        },
+                                                        "hours_spent": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "remaining_hours": {},
+                                                        "target_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "target_override": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "current_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "required_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expected",
+                                                        "total_output",
+                                                        "remaining",
+                                                        "total_hours",
+                                                        "hours_spent",
+                                                        "remaining_hours",
+                                                        "target_per_hour",
+                                                        "target_override",
+                                                        "current_per_hour",
+                                                        "required_per_hour"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "setup_id",
+                                                "order_id",
+                                                "order_number",
+                                                "line_id",
+                                                "line_code",
+                                                "calendar",
+                                                "days",
+                                                "summary"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/hourly-counts": {
+            "post": {
+                "operationId": "hourlyReport.store",
+                "summary": "Enter the pieces a line made in one hour. Entering the hour again replaces it",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order_id": {
+                                        "type": "integer"
+                                    },
+                                    "line_id": {
+                                        "type": "integer"
+                                    },
+                                    "work_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "hour": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23
+                                    },
+                                    "quantity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    }
+                                },
+                                "required": [
+                                    "order_id",
+                                    "line_id",
+                                    "work_date",
+                                    "hour",
+                                    "quantity"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "setup_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_id": {
+                                                    "type": "integer"
+                                                },
+                                                "order_number": {
+                                                    "type": "string"
+                                                },
+                                                "line_id": {
+                                                    "type": "integer"
+                                                },
+                                                "line_code": {
+                                                    "type": "string"
+                                                },
+                                                "calendar": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "days": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "integer"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "cells": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "total": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "day",
+                                                            "date",
+                                                            "cells",
+                                                            "total"
+                                                        ]
+                                                    }
+                                                },
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "expected": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_output": {
+                                                            "type": "integer"
+                                                        },
+                                                        "remaining": {},
+                                                        "total_hours": {
+                                                            "type": "integer"
+                                                        },
+                                                        "hours_spent": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        },
+                                                        "remaining_hours": {},
+                                                        "target_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "target_override": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "current_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "required_per_hour": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "expected",
+                                                        "total_output",
+                                                        "remaining",
+                                                        "total_hours",
+                                                        "hours_spent",
+                                                        "remaining_hours",
+                                                        "target_per_hour",
+                                                        "target_override",
+                                                        "current_per_hour",
+                                                        "required_per_hour"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "setup_id",
+                                                "order_id",
+                                                "order_number",
+                                                "line_id",
+                                                "line_code",
+                                                "calendar",
+                                                "days",
+                                                "summary"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/hourly-counts/{count}": {
+            "delete": {
+                "operationId": "hourlyReport.destroy",
+                "summary": "Remove an hour entered by mistake",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "count",
+                        "in": "path",
+                        "required": true,
+                        "description": "The count ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/orders/{order}/abnormal": {
+            "patch": {
+                "operationId": "hourlyReport.abnormal",
+                "summary": "Mark a finished order as abnormal, so that learning leaves it out",
+                "tags": [
+                    "HourlyReport"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "is_abnormal": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "is_abnormal"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "is_abnormal": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "is_abnormal"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/inspections": {
             "get": {
                 "operationId": "inspection.index",
@@ -21106,6 +21772,9 @@
                         "type": "array",
                         "items": {}
                     },
+                    "is_abnormal": {
+                        "type": "boolean"
+                    },
                     "status": {
                         "type": "string"
                     },
@@ -21220,6 +21889,7 @@
                     "currency",
                     "exchange_rate",
                     "size_ratio",
+                    "is_abnormal",
                     "status",
                     "status_label",
                     "notes",
@@ -23614,6 +24284,46 @@
                     "production_hours_per_day": {
                         "type": "integer",
                         "minimum": 1,
+                        "maximum": 24
+                    },
+                    "shift_start_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 23
+                    },
+                    "shift_end_hour": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 24
+                    },
+                    "break1_start_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                    },
+                    "break1_end_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                    },
+                    "break2_start_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                    },
+                    "break2_end_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                    },
+                    "overtime_start_hour": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 24
+                    },
+                    "overtime_end_hour": {
+                        "type": "integer",
+                        "minimum": 0,
                         "maximum": 24
                     },
                     "social_links": {

@@ -9,7 +9,8 @@ export interface LiveLine {
   expected: number
   attainment: number | null
   behind: boolean
-  efficiency: number | null
+  current_per_hour: string | null
+  required_per_hour: string | null
   dhu: number | null
   right_first_time: number | null
   last_entry_at: string | null
@@ -20,7 +21,6 @@ export interface LiveSection {
   name: string
   output: number
   attainment: number | null
-  efficiency: number | null
   dhu: number | null
   right_first_time: number | null
   behind: number

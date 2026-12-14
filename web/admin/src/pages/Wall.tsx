@@ -13,7 +13,7 @@ export function WallPage() {
       <header className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-5xl font-bold">{section?.name ?? 'Wall board'}</h1>
         <p className="text-3xl">
-          {section && `${section.output} pieces, ${percent(section.attainment)} of target, efficiency ${percent(section.efficiency)}`}
+          {section && `${section.output} pieces, ${percent(section.attainment)} of target`}
         </p>
         <Link to="/live" className="underline">
           Leave the wall board
@@ -34,7 +34,7 @@ export function WallPage() {
             </p>
             <p className="text-7xl font-bold">{l.output}</p>
             <p className="text-2xl">{`${percent(l.attainment)} of target`}</p>
-            <p className="text-xl text-ink-muted">{`Efficiency ${percent(l.efficiency)} | Right first time ${percent(l.right_first_time)}`}</p>
+            <p className="text-xl text-ink-muted">{`Now ${l.current_per_hour ?? '-'} an hour, need ${l.required_per_hour ?? '-'} | Right first time ${percent(l.right_first_time)}`}</p>
             <p className="text-lg text-ink-muted">{`Last entry: ${age(l.last_entry_at)}`}</p>
           </li>
         ))}

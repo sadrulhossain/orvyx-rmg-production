@@ -31,6 +31,7 @@ class ProductionModuleSeeder extends ModuleSeeder
             ['title' => 'Production', 'sort' => 25, 'children' => [
                 ['title' => 'Cutting', 'permission' => 'cutting.view', 'path' => '/cutting', 'icon' => 'briefcase', 'sort' => 10],
                 ['title' => 'Floor tracking', 'permission' => 'floor_tracking.view', 'path' => '/floor', 'icon' => 'list', 'sort' => 20],
+                ['title' => 'Hourly report', 'permission' => 'floor_tracking.view', 'path' => '/hourly', 'icon' => 'list', 'sort' => 25],
                 ['title' => 'Outsourced work', 'permission' => 'outsourced_jobs.view', 'path' => '/outsourced', 'icon' => 'globe', 'sort' => 30],
                 ['title' => 'Quality', 'permission' => 'quality.view', 'path' => '/quality', 'icon' => 'shield', 'sort' => 40],
                 ['title' => 'Final inspections', 'permission' => 'inspections.view', 'path' => '/inspections', 'icon' => 'check', 'sort' => 50],

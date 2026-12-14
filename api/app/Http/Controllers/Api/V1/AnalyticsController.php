@@ -40,7 +40,6 @@ class AnalyticsController extends Controller
             'name' => $rows[0]['section_name'],
             'output' => $rows->sum('output'),
             'attainment' => Analytics::percent($rows->sum('against_target'), $rows->sum('expected')),
-            'efficiency' => Analytics::percent($rows->sum('earned_minutes'), $rows->sum('available_minutes')),
             'dhu' => Analytics::percent($rows->sum('defects'), $rows->sum('checked')),
             'right_first_time' => $rows->sum('checked') > 0 ? max(0, round(100 - $rows->sum('defects') * 100 / $rows->sum('checked'), 1)) : null,
             'behind' => $rows->where('behind', true)->count(),

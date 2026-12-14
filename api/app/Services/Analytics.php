@@ -7,6 +7,7 @@ use App\Models\Line;
 use App\Models\LineAllocation;
 use App\Models\LineHourOutput;
 use App\Models\Order;
+use App\Models\OrderLineSetup;
 use App\Models\OrderStage;
 use App\Models\StageCount;
 use App\Support\Settings;
@@ -18,7 +19,7 @@ use Illuminate\Support\Collection;
  */
 class Analytics
 {
-    public function __construct(private readonly FloorTracking $floor, private readonly LineLoading $loading) {}
+    public function __construct(private readonly FloorTracking $floor, private readonly HourlyReport $hourly) {}
 
     /** Today where the factory is. */
     public static function today(): string
@@ -37,26 +38,23 @@ class Analytics
             ->filter(fn (LineHourOutput $t) => $t->quantity_in + $t->quantity_out + $t->quantity_rejected + $t->quantity_reworked > 0);
         $allocations = LineAllocation::query()->whereIn('line_id', $ids)->where('start_date', '<=', $date)->where('end_date', '>=', $date)->get();
         $orderIds = $totals->pluck('order_id')->merge($allocations->pluck('order_id'))->unique()->values();
-        $orders = Order::query()->with('style')->whereIn('id', $orderIds)->get()->keyBy('id');
         $types = OrderStage::query()->whereIn('order_id', $orderIds)->get()->mapWithKeys(fn (OrderStage $s) => ["{$s->order_id}:{$s->key}" => $s->type]);
         $defects = DefectEntry::query()->toBase()->whereIn('line_id', $ids)->where('work_date', $date)
             ->groupBy('line_id')->selectRaw('line_id, sum(quantity) as total')->pluck('total', 'line_id');
         $last = StageCount::query()->toBase()->whereIn('line_id', $ids)->where('work_date', $date)
             ->groupBy('line_id')->selectRaw('line_id, max(created_at) as at')->pluck('at', 'line_id');
-        $smvs = [];
+        $setups = OrderLineSetup::query()->whereIn('line_id', $ids)->where('start_date', '<=', $date)->where('end_date', '>=', $date)
+            ->whereHas('order', fn ($q) => $q->whereIn('status', ['confirmed', 'planned', 'in_production']))->orderBy('id')->get()->unique('line_id')->keyBy('line_id');
 
-        return $lines->map(function (Line $line) use ($totals, $allocations, $orders, $types, $defects, $last, &$smvs): array {
+        return $lines->map(function (Line $line) use ($totals, $allocations, $types, $defects, $last, $setups): array {
             $type = $line->section->stage_type;
             $mine = $totals->where('line_id', $line->id);
             $own = $mine->filter(fn (LineHourOutput $t) => ($types["{$t->order_id}:{$t->stage_key}"] ?? null) === $type);
             $loaded = $allocations->where('line_id', $line->id);
             $expected = 0;
             $against = 0;
-            $minutes = 0.0;
-            $available = 0;
 
             foreach ($own->groupBy(fn (LineHourOutput $t) => "{$t->order_id}:{$t->stage_key}") as $key => $rows) {
-                $first = $rows->firstOrFail();
                 $allocation = $loaded->first(fn (LineAllocation $a) => "{$a->order_id}:{$a->stage_key}" === $key);
                 $hours = $rows->pluck('hour')->unique()->count();
                 $out = (int) $rows->sum('quantity_out');
@@ -66,13 +64,6 @@ class Analytics
                     $against += $out;
                 }
 
-                $smvs[$key] ??= $this->loading->smv($orders[$first->order_id], $first->stage_key) ?? '';
-                $smv = (float) ($allocation?->getAttribute('smv') ?? $smvs[$key]);
-
-                if ($smv > 0) {
-                    $minutes += $out * $smv;
-                    $available += (int) ($allocation?->getAttribute('workers') ?? $line->workers()) * $hours * 60;
-                }
             }
 
             // Pieces looked at: those through a quality check on the line, or its own output where it has none.
@@ -80,6 +71,7 @@ class Analytics
             $seen = $quality->isEmpty() ? $own : $quality;
             $checked = (int) $seen->sum('quantity_out') + (int) $seen->sum('quantity_rejected');
             $found = (int) ($defects[$line->id] ?? 0);
+            $summary = isset($setups[$line->id]) ? $this->hourly->report($setups[$line->id])['summary'] : [];
 
             return [
                 'id' => $line->id,
@@ -93,9 +85,9 @@ class Analytics
                 'against_target' => $against,
                 'attainment' => self::percent($against, $expected),
                 'behind' => $expected > 0 && $against * 100 < $expected * (int) config('production.behind_target_percent'),
-                'earned_minutes' => round($minutes, 1),
-                'available_minutes' => $available,
-                'efficiency' => self::percent($minutes, $available),
+                // From the hourly report: the rate the line has made and the rate it must make from now on.
+                'current_per_hour' => $summary['current_per_hour'] ?? null,
+                'required_per_hour' => $summary['required_per_hour'] ?? null,
                 'checked' => $checked,
                 'defects' => $found,
                 'dhu' => self::percent($found, $checked),

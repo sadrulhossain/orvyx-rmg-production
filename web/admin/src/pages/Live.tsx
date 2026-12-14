@@ -62,7 +62,7 @@ export function LivePage() {
           title={section.name}
           actions={
             <>
-              <span className="text-ink-muted">{`${section.output} pieces, ${percent(section.attainment)} of target, efficiency ${percent(section.efficiency)}, ${section.dhu ?? '-'} defects per 100, right first time ${percent(section.right_first_time)}`}</span>
+              <span className="text-ink-muted">{`${section.output} pieces, ${percent(section.attainment)} of target, ${section.dhu ?? '-'} defects per 100, right first time ${percent(section.right_first_time)}`}</span>
               <Link to={`/wall?section=${section.id}`} className="btn btn-secondary">
                 Wall board
               </Link>
@@ -73,7 +73,7 @@ export function LivePage() {
             <table className="w-full">
               <thead>
                 <tr>
-                  {['Line', 'Passed', 'Of target', 'Efficiency', 'Defects per 100', 'Right first time', 'Last entry'].map((h) => (
+                  {['Line', 'Passed', 'Of target', 'Per hour now', 'Per hour needed', 'Defects per 100', 'Right first time', 'Last entry'].map((h) => (
                     <th key={h} className={th}>
                       {h}
                     </th>
@@ -91,7 +91,8 @@ export function LivePage() {
                     </td>
                     <td className={td}>{l.output}</td>
                     <td className={`${td} font-semibold ${l.behind ? 'text-danger' : ''}`}>{`${percent(l.attainment)}${l.behind ? ' behind' : ''}`}</td>
-                    <td className={td}>{percent(l.efficiency)}</td>
+                    <td className={td}>{l.current_per_hour ?? '-'}</td>
+                    <td className={td}>{l.required_per_hour ?? '-'}</td>
                     <td className={td}>{l.dhu ?? '-'}</td>
                     <td className={td}>{percent(l.right_first_time)}</td>
                     <td className={td}>{age(l.last_entry_at)}</td>
