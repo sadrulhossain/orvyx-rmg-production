@@ -75,6 +75,8 @@ return [
         'break2_end_hour' => ['type' => 'integer', 'default' => 17, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
         'overtime_start_hour' => ['type' => 'integer', 'default' => 18, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
         'overtime_end_hour' => ['type' => 'integer', 'default' => 20, 'public' => false, 'rules' => ['required', 'integer', 'between:0,24']],
+        // Manufacturing cost heads of a new quotation, saved from a quotation: {currency, exchange_rate, heads}.
+        'quotation_cost_defaults' => ['type' => 'json', 'default' => null, 'public' => false, 'rules' => ['nullable', 'array:currency,exchange_rate,heads']],
         'social_links' => [
             'type' => 'json',
             'default' => [],

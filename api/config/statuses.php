@@ -28,6 +28,15 @@ return [
         ],
     ],
 
+    'quotation' => [
+        'initial' => 'draft',
+        'states' => [
+            'draft' => ['label' => 'Draft', 'next' => ['confirmed']],
+            // Confirming makes the order; the quotation is then fixed.
+            'confirmed' => ['label' => 'Confirmed', 'next' => []],
+        ],
+    ],
+
     'lay' => [
         'initial' => 'draft',
         'states' => [

@@ -31,6 +31,8 @@ import { OrderDetailPage } from './pages/OrderDetail'
 import { ShortagesPage } from './pages/Shortages'
 import { StyleDetailPage } from './pages/StyleDetail'
 import { NotFound } from './pages/errors'
+import { QuotationDetailPage } from './pages/QuotationDetail'
+import { QuotationPrintPage } from './pages/QuotationPrint'
 import { ProfilePage } from './pages/Profile'
 import { SettingsPage } from './pages/Settings'
 import { settings } from './settingsConfig'
@@ -71,6 +73,17 @@ export const router = createBrowserRouter([
       <RequireAuth>
         <RequirePermission permission="cartons.view">
           <PackingPrintPage note />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+  },
+
+  {
+    path: '/quotations/:id/print',
+    element: (
+      <RequireAuth>
+        <RequirePermission permission="quotations.view">
+          <QuotationPrintPage />
         </RequirePermission>
       </RequireAuth>
     ),
@@ -125,6 +138,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="styles.view">
             <StyleDetailPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'quotations/:id',
+        element: (
+          <RequirePermission permission="quotations.view">
+            <QuotationDetailPage />
           </RequirePermission>
         ),
       },

@@ -2629,6 +2629,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/quotations/{quotation}/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the cost sheet, profit and breakdown */
+        put: operations["quotation.sheet"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/bom/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the goods lines with the style's bill of materials, keeping the prices already typed */
+        post: operations["quotation.copyBom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/cost-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Keep this quotation's cost heads as the defaults of new quotations */
+        put: operations["quotation.saveCostDefaults"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the quotation and make it an order
+         * @description The price per piece and the production days are fixed on the order.
+         */
+        post: operations["quotation.confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List quotations */
+        get: operations["quotations.index"];
+        put?: never;
+        /**
+         * Create a quotation
+         * @description Takes the style's buyer and bill of materials (without prices) and the saved cost heads.
+         */
+        post: operations["quotations.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a quotation with its cost sheet */
+        get: operations["quotations.show"];
+        /** Change the quantity, days, rate and other inputs of a draft quotation */
+        put: operations["quotations.update"];
+        post?: never;
+        /** Delete a draft quotation */
+        delete: operations["quotations.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/reports/{report}": {
         parameters: {
             query?: never;
@@ -3234,6 +3345,18 @@ export interface components {
             hex: string | null;
             is_active: boolean;
         };
+        /**
+         * ConfirmQuotationRequest
+         * @description The order a confirmed quotation becomes.
+         */
+        ConfirmQuotationRequest: {
+            number: string;
+            buyer_po?: string | null;
+            /** Format: date */
+            order_date: string;
+            /** Format: date */
+            delivery_date: string;
+        };
         /** DefectCode */
         DefectCode: {
             id: number;
@@ -3396,6 +3519,9 @@ export interface components {
             delivery_date: string;
             currency: string;
             exchange_rate: string;
+            /** @description Agreed on the quotation and fixed: no request changes them. The price only for those who see quotations. */
+            unit_price: string | null;
+            production_days: number | null;
             size_ratio: unknown[];
             is_abnormal: boolean;
             status: string;
@@ -3420,6 +3546,52 @@ export interface components {
                 instructions: string | null;
             } | null;
             documents?: components["schemas"]["DocumentResource"][];
+        };
+        /** QuotationResource */
+        QuotationResource: {
+            id: number | unknown;
+            number: string | unknown;
+            status: string | unknown;
+            status_label: string | unknown;
+            style_id: number | unknown;
+            style_code: string | unknown;
+            style_name: string | unknown;
+            buyer_id: number | unknown;
+            buyer_name: string | unknown;
+            order_id: (number | null) | unknown;
+            order_number: (string | null) | unknown;
+            currency: string | unknown;
+            exchange_rate: string | unknown;
+            order_quantity: number | unknown;
+            production_days: number | unknown;
+            total_lines: (number | null) | unknown;
+            lines_required: (number | null) | unknown;
+            machines_per_line: (number | null) | unknown;
+            normal_rate: (number | null) | unknown;
+            profit_amount: (string | null) | unknown;
+            profit_percent: (string | null) | unknown;
+            notes: (string | null) | unknown;
+            batches: string | unknown;
+            totals: unknown[] | unknown;
+            totals_bdt: unknown[] | unknown;
+            goods?: string[];
+            lumps?: string[];
+            costs?: {
+                key: string;
+                label: string;
+                amount: string;
+            }[];
+            colours?: {
+                colour_id: number;
+                quantity: number | null;
+            }[];
+            size_ratio?: {
+                size_id: number;
+                pieces: number;
+            }[];
+            breakdown?: unknown[];
+        } & {
+            [key: string]: unknown;
         };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
@@ -3574,6 +3746,42 @@ export interface components {
                 outsourceable?: boolean;
             }[];
         };
+        /**
+         * SaveQuotationSheetRequest
+         * @description The cost sheet of one batch, and the colour and size breakdown of the quantity.
+         */
+        SaveQuotationSheetRequest: {
+            goods: {
+                material_id?: number | null;
+                description: string;
+                unit_label?: string | null;
+                quantity: number;
+                unit_price: number;
+            }[];
+            lumps: {
+                description: string;
+                amount: number;
+            }[];
+            costs: {
+                building?: number | null;
+                machinery?: number | null;
+                utility?: number | null;
+                salary?: number | null;
+                commercial?: number | null;
+                transport?: number | null;
+                risk?: number | null;
+            };
+            profit_amount?: number | null;
+            profit_percent?: number | null;
+            colours: {
+                colour_id: number;
+                quantity?: number | null;
+            }[];
+            size_ratio: {
+                size_id: number;
+                pieces: number;
+            }[];
+        };
         /** SectionResource */
         SectionResource: {
             id: number;
@@ -3726,6 +3934,22 @@ export interface components {
             exchange_rate?: number;
             notes?: string | null;
             certification_codes?: string[];
+            /** @description The buyer follows the style. */
+            style_id: number;
+        };
+        /** StoreQuotationRequest */
+        StoreQuotationRequest: {
+            number: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
+            order_quantity: number;
+            production_days: number;
+            total_lines?: number | null;
+            lines_required?: number | null;
+            machines_per_line?: number | null;
+            normal_rate?: number | null;
+            notes?: string | null;
             /** @description The buyer follows the style. */
             style_id: number;
         };
@@ -3963,6 +4187,20 @@ export interface components {
             password?: string;
             password_confirmation?: string;
         };
+        /** UpdateQuotationRequest */
+        UpdateQuotationRequest: {
+            number?: string;
+            /** @enum {string} */
+            currency?: "USD" | "BDT";
+            exchange_rate?: number;
+            order_quantity?: number;
+            production_days?: number;
+            total_lines?: number | null;
+            lines_required?: number | null;
+            machines_per_line?: number | null;
+            normal_rate?: number | null;
+            notes?: string | null;
+        };
         /** UpdateRoleRequest */
         UpdateRoleRequest: {
             name?: string;
@@ -4013,6 +4251,11 @@ export interface components {
             break2_end_hour?: number;
             overtime_start_hour?: number;
             overtime_end_hour?: number;
+            quotation_cost_defaults?: {
+                currency?: string;
+                exchange_rate?: string;
+                heads?: string;
+            };
             social_links?: {
                 /** Format: uri */
                 facebook?: string | null;
@@ -11586,6 +11829,265 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotation.sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveQuotationSheetRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotation.copyBom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "quotation.saveCostDefaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "quotation.confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmQuotationRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotations.index": {
+        parameters: {
+            query?: {
+                status?: "draft" | "confirmed" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotations.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreQuotationRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotations.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "quotations.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateQuotationRequest"];
+            };
+        };
+        responses: {
+            /** @description `QuotationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["QuotationResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "quotations.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "report.show": {

@@ -68,6 +68,8 @@ export interface Style {
 
 export interface Order {
   id: number
+  unit_price: string | null
+  production_days: number | null
   number: string
   buyer_name: string
   style_id: number

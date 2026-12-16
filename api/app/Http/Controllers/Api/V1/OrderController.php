@@ -244,13 +244,6 @@ class OrderController extends Controller
         }
     }
 
-    private function copyStyleBom(Order $order): void
-    {
-        $this->syncBom($order, $order->style->bomLines()->get()
-            ->map(fn ($l) => $l->only(['material_id', 'colour_id', 'size_id', 'basis', 'consumption', 'wastage_percent', 'rounding', 'by_colour_set', 'notes']))
-            ->values()->all());
-    }
-
     /** @param  list<string>  $codes */
     private function syncCertifications(Order $order, array $codes): void
     {
