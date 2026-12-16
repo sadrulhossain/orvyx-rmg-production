@@ -40,4 +40,5 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 - Admin pins: qrcode-generator 2.0.4 (MIT, no dependencies; bundle ticket QR codes, approved 2026-12-07), react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @playwright/test 1.65.0 (image `mcr.microsoft.com/playwright:v1.65.0-noble`).
 - 2026-12-07: laravel/framework 13.45.0 and Symfony 8.2.0 for the advisories of 2026-11-25; `composer audit` and `pnpm audit` clean.
 - 2026-12-14: laravel/framework 13.46.0, lcobucci/jwt 5.7.0 and phpseclib 4.0.4 for the open advisories; `composer audit` clean.
+- 2026-12-16: Symfony 8.2.2 for the advisories published that day; `composer audit` clean.
 - Floors equal pins and are enforced by `node scripts/check-floors.mjs`.
