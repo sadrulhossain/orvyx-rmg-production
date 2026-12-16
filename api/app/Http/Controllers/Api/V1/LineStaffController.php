@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class LineStaffController extends Controller
 {
@@ -40,6 +41,10 @@ class LineStaffController extends Controller
             'user_ids' => ['present', 'array', 'max:100'],
             'user_ids.*' => ['integer', 'distinct', 'exists:users,id'],
         ]);
+
+        if ($line->section->stage_type === 'cutting' && count($data['user_ids']) > 1) {
+            throw ValidationException::withMessages(['user_ids' => 'A cutting table has one cutting user.']);
+        }
 
         DB::transaction(function () use ($line, $data): void {
             LineStaff::query()->where('line_id', $line->id)->whereNotIn('user_id', $data['user_ids'])->get()

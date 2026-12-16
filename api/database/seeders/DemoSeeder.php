@@ -74,6 +74,7 @@ class DemoSeeder extends Seeder
                 $order = Order::query()->create([
                     'number' => $number, 'buyer_id' => $buyer->id, 'style_id' => $style->id, 'status' => 'confirmed',
                     'order_date' => $day(-20), 'delivery_date' => $day($delivery),
+                    'approval_date' => $day(-15), 'approval_reference' => 'DEMO-APPROVAL', 'approved_by' => 'Demo Buyer',
                 ]);
 
                 foreach ($sizes as $size => $quantity) {
@@ -95,7 +96,7 @@ class DemoSeeder extends Seeder
             $lay = $running->lays()->create([
                 'number' => 1, 'line_id' => $table->id, 'material_id' => $fabric, 'colour_id' => $colour->id,
                 'ratio' => array_map(fn (int $size) => ['size_id' => $size, 'pieces' => 3], array_keys($sizes)),
-                'marker_length' => '9.8', 'marker_efficiency' => '84', 'lay_date' => $day(-2),
+                'marker_length' => '9.8', 'marker_efficiency' => '84', 'fabric_cut' => '392', 'lay_date' => $day(-2),
             ]);
             $lay->rolls()->create(['roll_number' => 'R-1', 'shade_lot' => 'A', 'plies' => 40, 'fabric_used' => '394']);
             $cutting->cut($lay);

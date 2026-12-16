@@ -18,7 +18,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP11 | Line setup by the planner (change on top of RP8) | `feature/phase-rp11-line-setup-by-planner` |
 | [x] | RP12 | Hourly line report and required rate | `feature/phase-rp12-hourly-report` |
 | [x] | RP13 | Costing and quotation | `feature/phase-rp13-costing-quotation` |
-| [ ] | RP14 | Cutting | `feature/phase-rp14-cutting` |
+| [x] | RP14 | Cutting | `feature/phase-rp14-cutting` |
 | [ ] | RP15 | Finishing, QC and packing | `feature/phase-rp15-finishing-qc-packing` |
 | [ ] | RP16 | Learning and suggestions (after the first real orders) | `feature/phase-rp16-learning-suggestions` |
 

@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $lay_date
  * @property list<array{size_id: int, pieces: int}> $ratio
  */
-#[Fillable(['order_id', 'number', 'line_id', 'material_id', 'colour_id', 'ratio', 'marker_length', 'marker_efficiency', 'status', 'lay_date', 'notes'])]
+#[Fillable(['order_id', 'number', 'line_id', 'material_id', 'colour_id', 'ratio', 'marker_length', 'marker_efficiency', 'fabric_cut', 'status', 'lay_date', 'notes'])]
 class Lay extends Model
 {
     use Auditable;
@@ -24,7 +24,7 @@ class Lay extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['number' => 'integer', 'line_id' => 'integer', 'material_id' => 'integer', 'colour_id' => 'integer', 'ratio' => 'array', 'marker_length' => 'decimal:3', 'marker_efficiency' => 'decimal:2', 'lay_date' => 'date:Y-m-d'];
+        return ['number' => 'integer', 'line_id' => 'integer', 'material_id' => 'integer', 'colour_id' => 'integer', 'ratio' => 'array', 'marker_length' => 'decimal:3', 'marker_efficiency' => 'decimal:2', 'fabric_cut' => 'decimal:4', 'lay_date' => 'date:Y-m-d'];
     }
 
     /** @return BelongsTo<Order, $this> */

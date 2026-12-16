@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Models\Section;
+use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SaveLayRequest extends FormRequest
 {
@@ -25,7 +28,10 @@ class SaveLayRequest extends FormRequest
         $on = fn (string $table, string $column) => Rule::exists($table, $column)->where('order_id', $order->id);
 
         return [
-            'line_id' => ['nullable', 'integer', Rule::exists('lines', 'id')->where('is_active', true)],
+            // The cutting table.
+            'line_id' => ['required', 'integer', Rule::exists('lines', 'id')->where('is_active', true)->whereIn('section_id', Section::query()->where('stage_type', 'cutting')->pluck('id')->all())],
+            // Left out: marker length x plies.
+            'fabric_cut' => ['nullable', 'numeric', 'gt:0', 'lt:1000000000', 'decimal:0,4'],
             'material_id' => ['required', 'integer', $on('order_bom_lines', 'material_id')],
             'colour_id' => ['required', 'integer', $on('order_lines', 'colour_id')],
             'ratio' => ['required', 'array', 'min:1', 'max:30'],
@@ -41,6 +47,36 @@ class SaveLayRequest extends FormRequest
             'rolls.*.plies' => ['required', 'integer', 'min:1', 'max:1000'],
             'rolls.*.fabric_used' => ['required', 'numeric', 'gt:0', 'lt:1000000000', 'decimal:0,4'],
         ];
+    }
+
+    /**
+     * No more can be cut than was taken off the rolls.
+     *
+     * @return array<int, \Closure>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $used = BigDecimal::zero();
+
+            foreach ((array) $this->input('rolls') as $roll) {
+                $used = $used->plus((string) $roll['fabric_used']);
+            }
+
+            if (BigDecimal::of($this->fabricCut())->isGreaterThan($used)) {
+                $validator->errors()->add('fabric_cut', "The fabric cut ({$this->fabricCut()}) cannot be more than the fabric used ({$used}).");
+            }
+        }];
+    }
+
+    public function fabricCut(): string
+    {
+        return (string) ($this->input('fabric_cut') ?? BigDecimal::of((string) $this->input('marker_length'))
+            ->multipliedBy((int) array_sum(array_column((array) $this->input('rolls'), 'plies'))));
     }
 
     /** @return array<string, string> */

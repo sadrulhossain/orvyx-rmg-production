@@ -67,6 +67,9 @@ export interface Style {
 }
 
 export interface Order {
+  approval_date: string | null
+  approval_reference: string | null
+  approved_by: string | null
   id: number
   unit_price: string | null
   production_days: number | null
@@ -153,4 +156,11 @@ export function today(): string {
   const d = new Date()
 
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Piece numbers as typed, "3, 7 12"; null when none. */
+export const pieceList = (text: string) => {
+  const numbers = text.split(/[^0-9]+/).filter(Boolean).map(Number)
+
+  return numbers.length > 0 ? numbers : null
 }

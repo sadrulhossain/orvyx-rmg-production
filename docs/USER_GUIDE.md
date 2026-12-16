@@ -11,6 +11,8 @@ What to do, in the order a factory does it. A screen shows only what your role a
 
 ## For each order
 
+**Before cutting:** record the buyer approval on the order. Each lay names its cutting table; cutting it makes one bundle per piece position on the marker, with pieces numbered by ply.
+
 **Pricing an order:** under Orders > Quotations add a quotation (style, quantity, production days, dollar rate). Price the goods, enter the cost heads and the profit, choose the colours and the size ratio, and save the cost sheet. Print it for the buyer. "Confirm as order" creates the order with the price and production days fixed.
 1. Create the **style** with its bill of materials and operation breakdown.
 2. Create the **order** with colour and size quantities and packing rules, then confirm it.

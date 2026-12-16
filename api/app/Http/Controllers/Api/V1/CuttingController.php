@@ -10,6 +10,7 @@ use App\Models\LayRoll;
 use App\Models\Line;
 use App\Models\Order;
 use App\Services\Cutting;
+use App\Support\LineScope;
 use App\Support\SyncLines;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,7 +54,9 @@ class CuttingController extends Controller
                 'number' => $order->number,
                 'status' => $order->status,
                 'style_code' => $order->style->code,
-                'bundle_size' => $order->plan()->value('batch_size') ?? config('production.batch_size'),
+                'approval' => $order->approval_date === null ? null : [
+                    'date' => $order->approval_date->format('Y-m-d'), 'reference' => $order->approval_reference, 'by' => $order->approved_by,
+                ],
             ],
             // What the lay form chooses from, so cutting staff need no master data screens.
             'materials' => $order->bomLines()->with('material.unit')->get()->unique('material_id')->values()
@@ -75,6 +78,7 @@ class CuttingController extends Controller
                 'ratio' => $lay->ratio,
                 'marker_length' => $lay->marker_length,
                 'marker_efficiency' => $lay->marker_efficiency,
+                'fabric_cut' => $lay->fabric_cut,
                 'lay_date' => $lay->lay_date->format('Y-m-d'),
                 'notes' => $lay->notes,
                 'rolls' => $lay->rolls->map(fn (LayRoll $r) => $r->only(['roll_number', 'shade_lot', 'plies', 'fabric_used'])),
@@ -91,10 +95,12 @@ class CuttingController extends Controller
     public function store(SaveLayRequest $request, Order $order): JsonResponse
     {
         $this->cutting->requireCuttable($order);
+        $this->cutting->requireApproval($order);
+        LineScope::requireTable($request->user(), (int) $request->validated('line_id'));
 
         DB::transaction(function () use ($request, $order): void {
             Order::query()->lockForUpdate()->findOrFail($order->id);
-            $this->write($order->lays()->make(['number' => (int) $order->lays()->max('number') + 1]), $request->validated());
+            $this->write($order->lays()->make(['number' => (int) $order->lays()->max('number') + 1]), [...$request->validated(), 'fabric_cut' => $request->fabricCut()]);
         });
 
         return $this->show($order)->setStatusCode(201);
@@ -105,15 +111,19 @@ class CuttingController extends Controller
     {
         $this->requireDraft($lay);
         $this->cutting->requireCuttable($lay->order);
-        DB::transaction(fn () => $this->write($lay, $request->validated()));
+        $this->cutting->requireApproval($lay->order);
+        LineScope::requireTable($request->user(), $lay->line_id);
+        LineScope::requireTable($request->user(), (int) $request->validated('line_id'));
+        DB::transaction(fn () => $this->write($lay, [...$request->validated(), 'fabric_cut' => $request->fabricCut()]));
 
         return $this->show($lay->order);
     }
 
     /** Delete a lay that is not cut */
-    public function destroy(Lay $lay): Response
+    public function destroy(Request $request, Lay $lay): Response
     {
         Gate::authorize('cutting.delete');
+        LineScope::requireTable($request->user(), $lay->line_id);
         $this->requireDraft($lay);
         $lay->delete();
 
@@ -121,18 +131,20 @@ class CuttingController extends Controller
     }
 
     /** Record the lay as cut and make its bundles */
-    public function cut(Lay $lay): JsonResponse
+    public function cut(Request $request, Lay $lay): JsonResponse
     {
         Gate::authorize('cutting.update');
+        LineScope::requireTable($request->user(), $lay->line_id);
         $this->cutting->cut($lay);
 
         return $this->show($lay->order->refresh());
     }
 
     /** Take back a cut entered by mistake */
-    public function reopen(Lay $lay): JsonResponse
+    public function reopen(Request $request, Lay $lay): JsonResponse
     {
         Gate::authorize('cutting.delete');
+        LineScope::requireTable($request->user(), $lay->line_id);
         $this->cutting->reopen($lay);
 
         return $this->show($lay->order->refresh());
@@ -161,6 +173,8 @@ class CuttingController extends Controller
             'colour' => $b->colour->name,
             'size' => $b->size->code,
             'shade_lot' => $b->shade_lot,
+            'first_piece' => $b->first_piece,
+            'last_piece' => $b->lastPiece(),
             'quantity' => $b->quantity,
             'replaced' => (int) $b->getAttribute('events_sum_quantity'),
         ])]);
@@ -175,12 +189,16 @@ class CuttingController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
             'fabric_used' => ['required', 'numeric', 'gt:0', 'lt:1000000000', 'decimal:0,4'],
             'note' => ['required', 'string', 'max:255'],
+            // Which pieces were found defective.
+            'piece_numbers' => ['nullable', 'array', 'max:10000'],
+            'piece_numbers.*' => ['integer', 'min:1'],
         ]);
 
         if (! $bundle->order->isOpen()) {
             throw ValidationException::withMessages(['bundle' => 'The order is closed or cancelled.']);
         }
 
+        $data['piece_numbers'] = Cutting::pieceNumbers($bundle, $data['piece_numbers'] ?? null, (int) $data['quantity']);
         $bundle->events()->create([...$data, 'type' => 'panel_replacement']);
 
         return response()->json(['data' => ['bundle_id' => $bundle->id]], 201);

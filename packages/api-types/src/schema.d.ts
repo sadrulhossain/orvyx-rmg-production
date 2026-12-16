@@ -2046,6 +2046,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the buyer's approval; cutting cannot start without it */
+        put: operations["order.approve"];
+        post?: never;
+        /** Take back an approval entered by mistake, while nothing is cut */
+        delete: operations["order.unapprove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order}/lines": {
         parameters: {
             query?: never;
@@ -3524,6 +3542,9 @@ export interface components {
             production_days: number | null;
             size_ratio: unknown[];
             is_abnormal: boolean;
+            approval_date: string | null;
+            approval_reference: string | null;
+            approved_by: string | null;
             status: string;
             status_label: string;
             notes: string | null;
@@ -3606,6 +3627,17 @@ export interface components {
             permissions: unknown[];
         };
         /**
+         * SaveApprovalRequest
+         * @description The buyer's approval of an order.
+         */
+        SaveApprovalRequest: {
+            /** Format: date */
+            approval_date: string;
+            approval_reference: string;
+            /** @description Who gave it, on the buyer's side. */
+            approved_by: string;
+        };
+        /**
          * SaveBomRequest
          * @description The whole bill of materials of a style or an order.
          */
@@ -3636,7 +3668,10 @@ export interface components {
         };
         /** SaveLayRequest */
         SaveLayRequest: {
-            line_id?: number | null;
+            /** @description The cutting table. */
+            line_id: number;
+            /** @description Left out: marker length x plies. */
+            fabric_cut?: number | null;
             material_id: number;
             colour_id: number;
             ratio: {
@@ -5521,7 +5556,11 @@ export interface operations {
                                 number: string;
                                 status: string;
                                 style_code: string;
-                                bundle_size: unknown;
+                                approval: {
+                                    date: string;
+                                    reference: string | null;
+                                    by: string | null;
+                                } | null;
                             };
                             /** @description What the lay form chooses from, so cutting staff need no master data screens. */
                             materials: {
@@ -5556,6 +5595,7 @@ export interface operations {
                                 }[];
                                 marker_length: string;
                                 marker_efficiency: string | null;
+                                fabric_cut: string | null;
                                 lay_date: string;
                                 notes: string | null;
                                 rolls: {
@@ -5607,7 +5647,11 @@ export interface operations {
                                 number: string;
                                 status: string;
                                 style_code: string;
-                                bundle_size: unknown;
+                                approval: {
+                                    date: string;
+                                    reference: string | null;
+                                    by: string | null;
+                                } | null;
                             };
                             /** @description What the lay form chooses from, so cutting staff need no master data screens. */
                             materials: {
@@ -5642,6 +5686,7 @@ export interface operations {
                                 }[];
                                 marker_length: string;
                                 marker_efficiency: string | null;
+                                fabric_cut: string | null;
                                 lay_date: string;
                                 notes: string | null;
                                 rolls: {
@@ -5694,7 +5739,11 @@ export interface operations {
                                 number: string;
                                 status: string;
                                 style_code: string;
-                                bundle_size: unknown;
+                                approval: {
+                                    date: string;
+                                    reference: string | null;
+                                    by: string | null;
+                                } | null;
                             };
                             /** @description What the lay form chooses from, so cutting staff need no master data screens. */
                             materials: {
@@ -5729,6 +5778,7 @@ export interface operations {
                                 }[];
                                 marker_length: string;
                                 marker_efficiency: string | null;
+                                fabric_cut: string | null;
                                 lay_date: string;
                                 notes: string | null;
                                 rolls: {
@@ -5801,7 +5851,11 @@ export interface operations {
                                 number: string;
                                 status: string;
                                 style_code: string;
-                                bundle_size: unknown;
+                                approval: {
+                                    date: string;
+                                    reference: string | null;
+                                    by: string | null;
+                                } | null;
                             };
                             /** @description What the lay form chooses from, so cutting staff need no master data screens. */
                             materials: {
@@ -5836,6 +5890,7 @@ export interface operations {
                                 }[];
                                 marker_length: string;
                                 marker_efficiency: string | null;
+                                fabric_cut: string | null;
                                 lay_date: string;
                                 notes: string | null;
                                 rolls: {
@@ -5883,7 +5938,11 @@ export interface operations {
                                 number: string;
                                 status: string;
                                 style_code: string;
-                                bundle_size: unknown;
+                                approval: {
+                                    date: string;
+                                    reference: string | null;
+                                    by: string | null;
+                                } | null;
                             };
                             /** @description What the lay form chooses from, so cutting staff need no master data screens. */
                             materials: {
@@ -5918,6 +5977,7 @@ export interface operations {
                                 }[];
                                 marker_length: string;
                                 marker_efficiency: string | null;
+                                fabric_cut: string | null;
                                 lay_date: string;
                                 notes: string | null;
                                 rolls: {
@@ -5970,6 +6030,8 @@ export interface operations {
                             colour: string;
                             size: string;
                             shade_lot: string;
+                            first_piece: number;
+                            last_piece: number;
                             quantity: number;
                             replaced: number;
                         }[];
@@ -5998,6 +6060,8 @@ export interface operations {
                     quantity: number;
                     fabric_used: number;
                     note: string;
+                    /** @description Which pieces were found defective. */
+                    piece_numbers?: number[] | null;
                 };
             };
         };
@@ -10162,6 +10226,67 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "order.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "order.unapprove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "order.lines": {
         parameters: {
             query?: never;
@@ -11736,6 +11861,7 @@ export interface operations {
                     operation_id?: number | null;
                     operator_ref?: string | null;
                     quantity: number;
+                    piece_numbers?: number[] | null;
                     /** @enum {string} */
                     action: "repaired" | "rework" | "rejected";
                     /** @enum {string|null} */

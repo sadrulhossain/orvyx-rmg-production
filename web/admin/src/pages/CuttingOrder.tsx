@@ -8,7 +8,7 @@ import { FormField } from '../components/FormField'
 import { IconButton } from '../components/IconButton'
 import { Section, td, th, useSave } from '../components/orders/shared'
 import { toast } from '../components/Toast'
-import { today, trimDecimal } from '../lib/orders'
+import { pieceList, today, trimDecimal } from '../lib/orders'
 import type { BundleRow } from './Tickets'
 
 interface Roll {
@@ -19,6 +19,7 @@ interface Roll {
 }
 
 interface Lay {
+  fabric_cut: string | null
   id: number
   number: number
   status: 'draft' | 'cut'
@@ -41,14 +42,14 @@ interface Lay {
 }
 
 interface CuttingView {
-  order: { id: number; number: string; status: string; style_code: string; bundle_size: number }
+  order: { id: number; number: string; status: string; style_code: string; approval: { date: string; reference: string; by: string } | null }
   materials: { id: number; code: string; name: string; unit_code: string }[]
   colours: { id: number; name: string }[]
   sizes: { id: number; code: string }[]
   tables: { id: number; code: string; name: string }[]
   lays: Lay[]
   counts: { colour_id: number; size_id: number; ordered: number; cut: number }[]
-  fabric: { material_id: number; code: string; name: string; unit_code: string; allowed: string; used: string; balance: string }[]
+  fabric: { material_id: number; code: string; name: string; unit_code: string; allowed: string; used: string; balance: string; cut: string; wastage_percent: string | null; allowance_percent: string }[]
 }
 
 type Action = { title: string; message: string; label: string; method: 'POST' | 'DELETE'; path: string; done: string; danger?: boolean }
@@ -68,7 +69,9 @@ export function CuttingOrderPage() {
   const view = query.data
   if (!view) return <p className="text-ink-muted">Loading...</p>
 
+  const approval = view.order.approval
   const open = ['planned', 'in_production'].includes(view.order.status)
+  const startable = open && approval !== null
   const sizeCode = (sizeId: number) => view.sizes.find((s) => s.id === sizeId)?.code ?? sizeId
 
   return (
@@ -79,8 +82,14 @@ export function CuttingOrderPage() {
         </Link>
         <h1 className="text-2xl font-semibold">{view.order.number}</h1>
         <p className="text-ink-muted">
-          Style {view.order.style_code}, bundles of {view.order.bundle_size}
+          Style {view.order.style_code}
+          {approval && `, approved by ${approval.by} on ${approval.date} (${approval.reference})`}
         </p>
+        {!approval && (
+          <p role="alert" className="text-danger">
+            Cutting starts once the buyer approval is recorded on the <Link to={`/orders/${view.order.id}`} className="underline">order</Link>.
+          </p>
+        )}
       </header>
 
       <Section title="Cut against ordered">
@@ -118,7 +127,7 @@ export function CuttingOrderPage() {
         </div>
       </Section>
 
-      <Section title="Lays" actions={open && can('cutting.create') && editing === null && <IconButton showText variant="primary" icon="plus" label="New lay" onClick={() => setEditing('new')} />}>
+      <Section title="Lays" actions={startable && can('cutting.create') && editing === null && <IconButton showText variant="primary" icon="plus" label="New lay" onClick={() => setEditing('new')} />}>
         {view.lays.length === 0 && <p className="text-ink-muted">No lays yet.</p>}
         <ul className="divide-y divide-line">
           {view.lays.map((lay) => (
@@ -134,7 +143,7 @@ export function CuttingOrderPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {lay.status === 'draft' && open && can('cutting.update') && (
+                {lay.status === 'draft' && startable && can('cutting.update') && (
                   <>
                     <IconButton variant="row" icon="pencil" label={`Edit lay ${lay.number}`} onClick={() => setEditing(lay)} />
                     <IconButton showText variant="primary" icon="check" label="Cut" onClick={() => setAction({ title: `Cut lay ${lay.number}`, message: `${lay.pieces} pieces will be bundled and numbered. The order goes into production.`, label: 'Cut', method: 'POST', path: `/v1/lays/${lay.id}/cut`, done: 'Lay cut' })} />
@@ -169,6 +178,8 @@ export function CuttingOrderPage() {
                 <th className={`${th} text-right`}>Allowed for pieces cut</th>
                 <th className={`${th} text-right`}>Used</th>
                 <th className={`${th} text-right`}>Saved (over)</th>
+                <th className={`${th} text-right`}>Cut</th>
+                <th className={`${th} text-right`}>Wastage (allowed)</th>
               </tr>
             </thead>
             <tbody>
@@ -182,6 +193,10 @@ export function CuttingOrderPage() {
                   </td>
                   <td className={`${td} text-right`}>{trimDecimal(f.used)}</td>
                   <td className={`${td} text-right ${Number(f.balance) < 0 ? 'font-semibold text-danger' : ''}`}>{Number(f.balance) < 0 ? `(${trimDecimal(f.balance.slice(1))})` : trimDecimal(f.balance)}</td>
+                  <td className={`${td} text-right`}>{trimDecimal(f.cut)}</td>
+                  <td className={`${td} text-right ${Number(f.wastage_percent) > Number(f.allowance_percent) ? 'font-semibold text-danger' : ''}`}>
+                    {f.wastage_percent === null ? '-' : `${trimDecimal(f.wastage_percent)}%`} ({trimDecimal(f.allowance_percent)}%)
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -226,6 +241,8 @@ function LayForm({ view, lay, onClose }: { view: CuttingView; lay: Lay | null; o
     lay_date: lay?.lay_date ?? today(),
     marker_length: trimDecimal(lay?.marker_length),
     marker_efficiency: trimDecimal(lay?.marker_efficiency),
+    // Left empty when it is just marker length x plies, so it follows a change of plies.
+    fabric_cut: lay?.fabric_cut && Number(lay.fabric_cut) !== Number(lay.marker_length) * lay.plies ? trimDecimal(lay.fabric_cut) : '',
     notes: lay?.notes ?? '',
   }))
   const [ratio, setRatio] = useState<Record<number, string>>(() => Object.fromEntries((lay?.ratio ?? []).map((r) => [r.size_id, String(r.pieces)])))
@@ -263,10 +280,11 @@ function LayForm({ view, lay, onClose }: { view: CuttingView; lay: Lay | null; o
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label="Fabric" name="material_id" type="select" required value={values.material_id} options={view.materials.map((m) => ({ value: m.id, label: `${m.code} - ${m.name} (${m.unit_code})` }))} onChange={(v) => set('material_id', v)} />
         <FormField label="Colour" name="colour_id" type="select" required value={values.colour_id} options={view.colours.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => set('colour_id', v)} />
-        <FormField label="Cutting table" name="line_id" type="select" value={values.line_id} options={view.tables.map((t) => ({ value: t.id, label: `${t.code} - ${t.name}` }))} onChange={(v) => set('line_id', v)} />
+        <FormField label="Cutting table" name="line_id" type="select" required value={values.line_id} options={view.tables.map((t) => ({ value: t.id, label: `${t.code} - ${t.name}` }))} onChange={(v) => set('line_id', v)} />
         <FormField label="Date" name="lay_date" type="date" required value={values.lay_date} onChange={(v) => set('lay_date', v)} />
         <FormField label="Marker length" name="marker_length" required value={values.marker_length} onChange={(v) => set('marker_length', v)} />
         <FormField label="Marker efficiency %" name="marker_efficiency" value={values.marker_efficiency} onChange={(v) => set('marker_efficiency', v)} />
+        <FormField label="Fabric cut (empty: marker length x plies)" name="fabric_cut" value={values.fabric_cut} onChange={(v) => set('fabric_cut', v)} />
       </div>
 
       <fieldset className="flex flex-wrap gap-3">
@@ -326,7 +344,7 @@ function LayForm({ view, lay, onClose }: { view: CuttingView; lay: Lay | null; o
 }
 
 function Replacement({ orderId }: { orderId: number }) {
-  const empty = { number: '', quantity: '', fabric_used: '', note: '' }
+  const empty = { number: '', quantity: '', fabric_used: '', note: '', pieces: '' }
   const [entry, setEntry] = useState(empty)
   const set = (name: keyof typeof empty, value: unknown) => setEntry((v) => ({ ...v, [name]: String(value) }))
   const bundles = useQuery({
@@ -336,7 +354,7 @@ function Replacement({ orderId }: { orderId: number }) {
   const bundle = bundles?.find((b) => String(b.number) === entry.number)
 
   const save = useSave(
-    () => api.request('POST', `/v1/bundles/${bundle!.id}/replacements` as never, { body: { quantity: entry.quantity || null, fabric_used: entry.fabric_used || null, note: entry.note || null } as never }),
+    () => api.request('POST', `/v1/bundles/${bundle!.id}/replacements` as never, { body: { quantity: entry.quantity || null, fabric_used: entry.fabric_used || null, note: entry.note || null, piece_numbers: pieceList(entry.pieces) } as never }),
     'Replacement recorded',
     () => setEntry(empty),
   )
@@ -351,16 +369,17 @@ function Replacement({ orderId }: { orderId: number }) {
         else toast.error('There is no bundle with that number.')
       }}
     >
-      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_2fr_auto]">
+      <div className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_1fr_2fr_auto]">
         <FormField label="Bundle number" name="number" value={entry.number} onChange={(v) => set('number', String(v).replace(/\D/g, ''))} />
         <FormField label="Panels" name="quantity" value={entry.quantity} onChange={(v) => set('quantity', String(v).replace(/\D/g, ''))} />
+        <FormField label="Piece numbers" name="pieces" value={entry.pieces} onChange={(v) => set('pieces', v)} />
         <FormField label="Fabric used" name="fabric_used" value={entry.fabric_used} onChange={(v) => set('fabric_used', v)} />
         <FormField label="Reason" name="note" value={entry.note} onChange={(v) => set('note', v)} />
         <IconButton showText type="submit" variant="primary" icon="plus" label="Record" disabled={save.isPending} />
       </div>
       {bundle && (
         <p className="text-ink-muted">
-          Bundle {bundle.number}: {bundle.colour}, size {bundle.size}, shade {bundle.shade_lot}, {bundle.quantity} pieces, {bundle.replaced} panels replaced so far.
+          Bundle {bundle.number}: {bundle.colour}, size {bundle.size}, shade {bundle.shade_lot}, pieces {bundle.first_piece} to {bundle.last_piece}, {bundle.replaced} panels replaced so far.
         </p>
       )}
     </form>

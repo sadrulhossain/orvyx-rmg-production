@@ -12,6 +12,8 @@ export interface BundleRow {
   colour: string
   size: string
   shade_lot: string
+  first_piece: number
+  last_piece: number
   quantity: number
   replaced: number
 }
@@ -52,7 +54,7 @@ export function TicketsPage() {
                   {b.colour}, size <strong>{b.size}</strong>
                 </p>
                 <p>
-                  Shade {b.shade_lot}, <strong>{b.quantity} pcs</strong>, lay {b.lay_number}
+                  Shade {b.shade_lot}, <strong>{b.quantity} pcs</strong> (no. {b.first_piece}-{b.last_piece}), lay {b.lay_number}
                 </p>
               </div>
             </li>
