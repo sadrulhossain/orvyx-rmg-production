@@ -26,6 +26,8 @@ What to do, in the order a factory does it. A screen shows only what your role a
 ## Every day
 
 **After sewing:** on "Finishing stations" each station types the pieces in and out per order and day; each check point types the pieces checked and the defective ones by the process at fault, then how they ended.
+
+**Suggestions:** once orders are finished, the line setup and the quotation show the normal output, lines and machines learned from them beside your figures. Type your own values under "Planner values". Mark a finished order abnormal to leave it out.
 - **Planner list**: what needs action, urgent first.
 - **Live dashboard** and **wall board**: lines against target. Figures are only as fresh as the entries; check "last entry".
 - **Reports**: production, quality and fabric utilisation for up to 92 days, with CSV export.

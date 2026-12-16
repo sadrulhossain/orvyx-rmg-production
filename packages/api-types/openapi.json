@@ -21628,6 +21628,788 @@
                 }
             }
         },
+        "/v1/orders/{order}/suggestions": {
+            "get": {
+                "operationId": "suggestion.order",
+                "summary": "Suggestions for an order's line setups",
+                "tags": [
+                    "Suggestion"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "garment_type": {
+                                                    "type": "string"
+                                                },
+                                                "lines": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "chosen": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "chosen"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
+                                                "setups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "line_code": {
+                                                                "type": "string"
+                                                            },
+                                                            "target_per_hour": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "rate": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "value": {
+                                                                        "type": "number"
+                                                                    },
+                                                                    "orders": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "difference": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "value",
+                                                                    "orders",
+                                                                    "difference"
+                                                                ]
+                                                            },
+                                                            "processes": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "process_key": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mmp": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "orders": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                {
+                                                                                    "type": "integer",
+                                                                                    "enum": [
+                                                                                        0
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "allocated": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "needed": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "difference": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "balance": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "capacity": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "efficiency": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ],
+                                                                            "description": "pieces x SMV / (operators x minutes)."
+                                                                        },
+                                                                        "observed_efficiency": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "process_key",
+                                                                        "name",
+                                                                        "mmp",
+                                                                        "orders",
+                                                                        "allocated",
+                                                                        "needed",
+                                                                        "difference",
+                                                                        "balance",
+                                                                        "capacity",
+                                                                        "efficiency",
+                                                                        "observed_efficiency"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "capacity": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "bottleneck": {
+                                                                "type": "string"
+                                                            },
+                                                            "cumulative": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "day": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "date": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "expected": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "actual": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ],
+                                                                            "enum": [
+                                                                                0,
+                                                                                null
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "day",
+                                                                        "date",
+                                                                        "expected",
+                                                                        "actual"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "line_code",
+                                                            "target_per_hour",
+                                                            "rate",
+                                                            "processes",
+                                                            "capacity",
+                                                            "bottleneck",
+                                                            "cumulative"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "garment_type",
+                                                "lines",
+                                                "setups"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations/{quotation}/suggestions": {
+            "get": {
+                "operationId": "suggestion.quotation",
+                "summary": "Suggestions for a quotation: the normal rate and the lines needed at it",
+                "tags": [
+                    "Suggestion"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "chosen_rate": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "chosen_lines": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "chosen_rate",
+                                                "chosen_lines"
+                                            ],
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/planner-values": {
+            "get": {
+                "operationId": "suggestion.values",
+                "summary": "What is learned and typed for a garment type",
+                "tags": [
+                    "Suggestion"
+                ],
+                "parameters": [
+                    {
+                        "name": "garment_type",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "woven_shirt",
+                                "knit_tshirt",
+                                "polo",
+                                "sweater",
+                                "pants",
+                                "jeans",
+                                "jacket"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "processes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "process_key": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "process_key",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "rate": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "value": {
+                                                            "type": "number"
+                                                        },
+                                                        "learned": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "typed": {
+                                                            "type": "string"
+                                                        },
+                                                        "orders": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "value",
+                                                        "learned",
+                                                        "typed",
+                                                        "orders"
+                                                    ]
+                                                },
+                                                "mmp": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                },
+                                                "smv": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                },
+                                                "ramp": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "processes",
+                                                "rate",
+                                                "mmp",
+                                                "smv",
+                                                "ramp"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "suggestion.save",
+                "summary": "Type a value over the learned one, or remove the typed value",
+                "tags": [
+                    "Suggestion"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "garment_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "woven_shirt",
+                                            "knit_tshirt",
+                                            "polo",
+                                            "sweater",
+                                            "pants",
+                                            "jeans",
+                                            "jacket"
+                                        ]
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "rate",
+                                            "mmp",
+                                            "smv",
+                                            "ramp"
+                                        ]
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9_]+$",
+                                        "maxLength": 40
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "garment_type",
+                                    "kind",
+                                    "subject",
+                                    "value"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "processes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "process_key": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "process_key",
+                                                            "name"
+                                                        ]
+                                                    }
+                                                },
+                                                "rate": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "value": {
+                                                            "type": "number"
+                                                        },
+                                                        "learned": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "typed": {
+                                                            "type": "string"
+                                                        },
+                                                        "orders": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "value",
+                                                        "learned",
+                                                        "typed",
+                                                        "orders"
+                                                    ]
+                                                },
+                                                "mmp": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                },
+                                                "smv": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                },
+                                                "ramp": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "subject": {
+                                                                "type": "string"
+                                                            },
+                                                            "value": {
+                                                                "type": "number"
+                                                            },
+                                                            "learned": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "typed": {
+                                                                "type": "string"
+                                                            },
+                                                            "orders": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "subject",
+                                                            "value",
+                                                            "learned",
+                                                            "typed",
+                                                            "orders"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "processes",
+                                                "rate",
+                                                "mmp",
+                                                "smv",
+                                                "ramp"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/units": {
             "get": {
                 "operationId": "units.index",
