@@ -20,7 +20,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP13 | Costing and quotation | `feature/phase-rp13-costing-quotation` |
 | [x] | RP14 | Cutting | `feature/phase-rp14-cutting` |
 | [x] | RP15 | Finishing, QC and packing | `feature/phase-rp15-finishing-qc-packing` |
-| [ ] | RP16 | Learning and suggestions (after the first real orders) | `feature/phase-rp16-learning-suggestions` |
+| [x] | RP16 | Learning and suggestions (after the first real orders) | `feature/phase-rp16-learning-suggestions` |
 
 ## Foundation additions
 

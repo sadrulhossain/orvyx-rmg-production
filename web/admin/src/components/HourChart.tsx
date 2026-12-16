@@ -15,15 +15,15 @@ const LEFT = 40
  * Pieces passed each hour as bars, the target as a mark across each bar. One series and one axis; a missed hour is
  * also written under the bar, so it does not rest on colour.
  */
-export function HourChart({ hours }: { hours: Hour[] }) {
+export function HourChart({ hours, caption = 'Pieces passed each hour. The dark line across a bar is its target.', label = hourLabel }: { hours: Hour[]; caption?: string; label?: (hour: number) => string }) {
   const top = axisTop(hours.flatMap((h) => [h.output, h.target ?? 0]))
   const y = (value: number) => HEIGHT - (value / top) * HEIGHT
   const width = LEFT + hours.length * SLOT
 
   return (
     <figure className="space-y-1 overflow-x-auto">
-      <figcaption className="text-sm text-ink-muted">Pieces passed each hour. The dark line across a bar is its target.</figcaption>
-      <svg width={width} height={HEIGHT + 56} role="img" aria-label="Pieces passed each hour against target" className="text-ink-muted">
+      <figcaption className="text-sm text-ink-muted">{caption}</figcaption>
+      <svg width={width} height={HEIGHT + 56} role="img" aria-label={caption} className="text-ink-muted">
         <g transform="translate(0 16)">
           {[0, 0.5, 1].map((share) => (
             <g key={share}>
@@ -41,12 +41,12 @@ export function HourChart({ hours }: { hours: Hour[] }) {
 
             return (
               <g key={h.hour}>
-                <title>{`${hourLabel(h.hour)}: ${h.output} passed${h.target === null ? '' : `, target ${h.target}`}`}</title>
+                <title>{`${label(h.hour)}: ${h.output} passed${h.target === null ? '' : `, target ${h.target}`}`}</title>
                 <rect x={x - 14} y={0} width={SLOT} height={HEIGHT} fill="transparent" />
                 <path d={`M${x} ${HEIGHT}v${radius - height}q0 -${radius} ${radius} -${radius}h${28 - 2 * radius}q${radius} 0 ${radius} ${radius}V${HEIGHT}z`} className="fill-primary-600" />
                 {h.target !== null && <line x1={x - 6} x2={x + 34} y1={y(h.target)} y2={y(h.target)} strokeWidth="2" className="stroke-ink" />}
                 <text x={x + 14} y={HEIGHT + 16} textAnchor="middle" fontSize="11" fill="currentColor">
-                  {hourLabel(h.hour)}
+                  {label(h.hour)}
                 </text>
                 <text x={x + 14} y={HEIGHT + 31} textAnchor="middle" fontSize="11" className={missed ? 'fill-danger' : 'fill-ink'}>
                   {missed ? `${h.output} low` : h.output}

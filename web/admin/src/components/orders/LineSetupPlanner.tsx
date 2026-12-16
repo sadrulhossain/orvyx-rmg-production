@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api } from '../../api'
 import { IconButton } from '../IconButton'
 import { Section, td, th, useAll, useSave } from './shared'
+import { OrderSuggestions } from './Suggestions'
 
 interface Process {
   process_key: string
@@ -119,6 +120,8 @@ export function LineSetupPlanner({ orderId, editable }: { orderId: number; edita
           </>
         )}
       </p>
+
+      <OrderSuggestions orderId={orderId} />
 
       {view.setups.map((s) => (
         <div key={s.id} className="rounded-lg border border-line p-3">

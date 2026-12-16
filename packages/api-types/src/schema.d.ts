@@ -3243,6 +3243,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggestions for an order's line setups */
+        get: operations["suggestion.order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggestions for a quotation: the normal rate and the lines needed at it */
+        get: operations["suggestion.quotation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/planner-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is learned and typed for a garment type */
+        get: operations["suggestion.values"];
+        /** Type a value over the learned one, or remove the typed value */
+        put: operations["suggestion.save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/units": {
         parameters: {
             query?: never;
@@ -13549,6 +13601,230 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "suggestion.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            garment_type: string;
+                            lines: ({
+                                chosen: number;
+                            } & {
+                                [key: string]: unknown;
+                            }) | null;
+                            setups: {
+                                id: number;
+                                line_code: string;
+                                target_per_hour: number | null;
+                                rate: {
+                                    value: number;
+                                    orders: string;
+                                    difference: number | null;
+                                } | null;
+                                processes: {
+                                    process_key: string;
+                                    name: string;
+                                    mmp: number | null;
+                                    orders: string | 0;
+                                    allocated: number;
+                                    needed: number | null;
+                                    difference: number | null;
+                                    balance: number | null;
+                                    capacity: number | null;
+                                    /** @description pieces x SMV / (operators x minutes). */
+                                    efficiency: number | null;
+                                    observed_efficiency: number | null;
+                                }[];
+                                capacity: number | null;
+                                bottleneck: string;
+                                cumulative: {
+                                    day: number;
+                                    date: string;
+                                    expected: number;
+                                    /** @enum {integer|null} */
+                                    actual: 0 | null;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "suggestion.quotation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            chosen_rate: number | null;
+                            chosen_lines: number | null;
+                        } & {
+                            [key: string]: unknown;
+                        }) | null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "suggestion.values": {
+        parameters: {
+            query: {
+                garment_type: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            processes: {
+                                process_key: string;
+                                name: string;
+                            }[];
+                            rate: {
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            } | null;
+                            mmp: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                            smv: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                            ramp: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "suggestion.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    garment_type: "woven_shirt" | "knit_tshirt" | "polo" | "sweater" | "pants" | "jeans" | "jacket";
+                    /** @enum {string} */
+                    kind: "rate" | "mmp" | "smv" | "ramp";
+                    subject: string;
+                    value: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            processes: {
+                                process_key: string;
+                                name: string;
+                            }[];
+                            rate: {
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            } | null;
+                            mmp: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                            smv: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                            ramp: {
+                                subject: string;
+                                value: number;
+                                learned: number | null;
+                                typed: string;
+                                orders: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "units.index": {

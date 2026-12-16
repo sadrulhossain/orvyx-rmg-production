@@ -11,6 +11,7 @@ import { BreakdownTable } from '../components/quotations/Breakdown'
 import { SheetEditor } from '../components/quotations/SheetEditor'
 import { money, type Quotation, type Totals } from '../lib/quotations'
 import { quotationConfig } from '../quotations'
+import { QuotationSuggestion } from '../components/orders/Suggestions'
 
 const TOTALS: [keyof Totals, string][] = [
   ['goods', 'Goods, per batch'],
@@ -116,6 +117,7 @@ export function QuotationDetailPage() {
             : `Lines needed: ${q.lines_needed} = ${q.order_quantity} / (${q.production_days} days x ${q.hours} hours x ${q.normal_rate} an hour).`}
           {q.capacity !== null && ` ${q.lines_required} lines give ${q.capacity} pieces.`}
         </p>
+        <QuotationSuggestion quotationId={q.id} />
       </Section>
 
       <SheetEditor key={JSON.stringify([q.goods, q.lumps, q.costs, q.colours, q.size_ratio, q.profit_amount, q.profit_percent, editable])} quotation={q} editable={editable} />

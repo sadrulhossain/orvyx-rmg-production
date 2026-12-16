@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\V1\ShortageController;
 use App\Http\Controllers\Api\V1\SizeController;
 use App\Http\Controllers\Api\V1\StationController;
 use App\Http\Controllers\Api\V1\StyleController;
+use App\Http\Controllers\Api\V1\SuggestionController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -242,6 +243,10 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('hourly-counts/{count}', [HourlyReportController::class, 'destroy']);
         Route::patch('orders/{order}/abnormal', [HourlyReportController::class, 'abnormal']);
         // Line setup entered by the planner
+        Route::get('orders/{order}/suggestions', [SuggestionController::class, 'order']);
+        Route::get('quotations/{quotation}/suggestions', [SuggestionController::class, 'quotation']);
+        Route::get('planner-values', [SuggestionController::class, 'values']);
+        Route::put('planner-values', [SuggestionController::class, 'save']);
         Route::get('orders/{order}/line-setup', [LineSetupPlannerController::class, 'show']);
         Route::put('orders/{order}/line-setup', [LineSetupPlannerController::class, 'save']);
         Route::get('orders/{order}/line-setup/available-lines', [LineSetupPlannerController::class, 'availableLines']);
