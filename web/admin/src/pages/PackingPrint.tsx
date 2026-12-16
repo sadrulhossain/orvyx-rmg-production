@@ -12,7 +12,7 @@ interface Document {
   style_code: string
   notes: string | null
   pieces: number
-  cartons: { id: number; number: number; pieces: number; contents: string }[]
+  cartons: { id: number; number: number; pieces: number; weight_kg: string | null; dimensions: string | null; rows: { colour: string; sizes: Record<string, number>; pieces: number }[] }[]
   delivery: { number: string; delivery_date: string; destination: string; vehicle: string | null; driver: string | null; notes: string | null } | null
 }
 
@@ -23,6 +23,8 @@ export function PackingPrintPage({ note = false }: { note?: boolean }) {
   const query = useData<Document>(['cartons', 'document', id], `/v1/packing-lists/${id}`)
   const doc = query.data
   const delivery = doc?.delivery
+  const sizes = [...new Set(doc?.cartons.flatMap((c) => c.rows.flatMap((r) => Object.keys(r.sizes))) ?? [])]
+  const measured = doc?.cartons.some((c) => c.weight_kg || c.dimensions) ?? false
   const cell = 'border border-black px-2 py-1 text-left'
 
   return (
@@ -75,22 +77,39 @@ export function PackingPrintPage({ note = false }: { note?: boolean }) {
               <thead>
                 <tr>
                   <th className={cell}>Carton</th>
-                  <th className={cell}>Contents</th>
+                  <th className={cell}>Colour</th>
+                  {sizes.map((s) => (
+                    <th key={s} className={cell}>
+                      {s}
+                    </th>
+                  ))}
                   <th className={cell}>Pieces</th>
+                  {measured && <th className={cell}>Weight, size</th>}
                 </tr>
               </thead>
               <tbody>
-                {doc.cartons.map((c) => (
-                  <tr key={c.id} className="break-inside-avoid">
-                    <td className={cell}>{c.number}</td>
-                    <td className={cell}>{c.contents}</td>
-                    <td className={cell}>{c.pieces}</td>
-                  </tr>
-                ))}
+                {doc.cartons.map((c) =>
+                  c.rows.map((r, i) => (
+                    <tr key={`${c.id}:${r.colour}`} className="break-inside-avoid">
+                      <td className={cell}>{i === 0 ? c.number : ''}</td>
+                      <td className={cell}>{r.colour}</td>
+                      {sizes.map((s) => (
+                        <td key={s} className={cell}>
+                          {r.sizes[s] ?? ''}
+                        </td>
+                      ))}
+                      <td className={cell}>{r.pieces}</td>
+                      {measured && <td className={cell}>{i === 0 ? [c.weight_kg && `${Number(c.weight_kg)} kg`, c.dimensions].filter(Boolean).join(', ') : ''}</td>}
+                    </tr>
+                  )),
+                )}
                 <tr className="font-bold">
                   <td className={cell}>{doc.cartons.length}</td>
-                  <td className={cell}>Total</td>
+                  <td className={cell} colSpan={sizes.length + 1}>
+                    Total
+                  </td>
                   <td className={cell}>{doc.pieces}</td>
+                  {measured && <td className={cell} />}
                 </tr>
               </tbody>
             </table>

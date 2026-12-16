@@ -238,6 +238,11 @@ return [
             'update' => 'Edit Quotations',
             'delete' => 'Delete Quotations',
         ],
+        'stations' => [
+            'view' => 'View the stations after sewing and their checks',
+            'record' => 'Record station counts and quality checks',
+            'assign' => 'Set who records each station',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -248,6 +253,7 @@ return [
     'grants' => [
         'admin' => [
             'dashboard.view',
+            'stations.view', 'stations.record', 'stations.assign',
             'users.view', 'users.create', 'users.update', 'users.delete',
             'roles.view', 'roles.create', 'roles.update', 'roles.delete',
             'menus.view', 'menus.update',
@@ -288,7 +294,7 @@ return [
             'reports.view', 'operators.view', 'operators.create', 'operators.update', 'operators.delete',
         ],
         'general_manager' => [
-            'dashboard.view',
+            'dashboard.view', 'stations.view',
             'buyers.view', 'material_categories.view', 'materials.view', 'units.view',
             'unit_conversions.view', 'sizes.view', 'colours.view', 'certifications.view',
             'styles.view', 'orders.view', 'orders.close', 'order_plans.view', 'material_readiness.view', 'quotations.view',
@@ -299,7 +305,7 @@ return [
             'reports.view', 'operators.view',
         ],
         'merchandiser' => [
-            'dashboard.view',
+            'dashboard.view', 'stations.view',
             'buyers.view', 'buyers.create', 'buyers.update', 'buyers.delete',
             'material_categories.view', 'material_categories.create', 'material_categories.update', 'material_categories.delete',
             'materials.view', 'materials.create', 'materials.update', 'materials.delete',
@@ -319,7 +325,7 @@ return [
             'reports.view',
         ],
         'planner' => [
-            'dashboard.view',
+            'dashboard.view', 'stations.view', 'stations.assign',
             'buyers.view', 'material_categories.view', 'materials.view', 'units.view',
             'unit_conversions.view', 'sizes.view', 'colours.view', 'certifications.view',
             'styles.view', 'orders.view',
@@ -349,12 +355,12 @@ return [
         ],
         'line_supervisor' => ['dashboard.view', 'line_loading.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete', 'quality.view', 'analytics.view', 'notifications.view'],
         'quality_inspector' => [
-            'dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
+            'dashboard.view', 'stations.view', 'stations.record', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
             'quality.view', 'quality.create', 'quality.delete', 'inspections.view', 'inspections.create', 'inspections.update', 'defect_codes.view',
             'analytics.view',
         ],
         'finishing_packing_incharge' => [
-            'dashboard.view', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
+            'dashboard.view', 'stations.view', 'stations.record', 'floor_tracking.view', 'floor_tracking.create', 'floor_tracking.delete',
             'cartons.view', 'cartons.create', 'cartons.update', 'cartons.delete', 'deliveries.view', 'deliveries.create', 'deliveries.update',
             'analytics.view', 'notifications.view',
         ],

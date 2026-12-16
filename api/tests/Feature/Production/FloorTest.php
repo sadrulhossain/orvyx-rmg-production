@@ -15,9 +15,21 @@ beforeEach(function () {
     $this->seed(ProductionModuleSeeder::class);
     $this->user = actingAsRole('floor', floorPermissions());
     $this->order = plannedOrder($this);
+    washBeforeCheck($this->order);
     $this->line = makeLine('L1', 'sewing');
     $this->day = now()->format('Y-m-d');
 });
+
+/** These tests wash the pieces before the end-of-line check, as some factories arrange their template. */
+function washBeforeCheck(int $order): void
+{
+    $stages = Order::findOrFail($order)->stages()->get()->keyBy('key');
+    $at = $stages['inline_qc']->sort;
+    Order::findOrFail($order)->stages()->where('sort', '>=', $at)->increment('sort');
+    $stages['washing']->update(['after' => ['assembly'], 'sort' => $at]);
+    $stages['inline_qc']->update(['after' => ['washing']]);
+    $stages['label_attach']->update(['after' => ['button_qc']]);
+}
 
 /** @return list<string> */
 function floorPermissions(): array

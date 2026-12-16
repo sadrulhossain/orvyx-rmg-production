@@ -16629,6 +16629,13 @@
                                                             "follows_rule": {
                                                                 "type": "boolean"
                                                             },
+                                                            "weight_kg": {},
+                                                            "dimensions": {},
+                                                            "rows": {
+                                                                "type": "array",
+                                                                "description": "Colour by colour with the pieces of each size, for the packing list.",
+                                                                "items": {}
+                                                            },
                                                             "contents": {
                                                                 "type": "string"
                                                             },
@@ -16639,6 +16646,9 @@
                                                             "number",
                                                             "pieces",
                                                             "follows_rule",
+                                                            "weight_kg",
+                                                            "dimensions",
+                                                            "rows",
                                                             "contents",
                                                             "packing_list_id"
                                                         ]
@@ -16789,6 +16799,23 @@
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 100
+                                    },
+                                    "batches": {
+                                        "type": "boolean",
+                                        "description": "One batch of each colour, by the order's size ratio, instead of typed lines."
+                                    },
+                                    "weight_kg": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "dimensions": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 60
                                     },
                                     "lines": {
                                         "type": "array",
@@ -16995,6 +17022,13 @@
                                                             "follows_rule": {
                                                                 "type": "boolean"
                                                             },
+                                                            "weight_kg": {},
+                                                            "dimensions": {},
+                                                            "rows": {
+                                                                "type": "array",
+                                                                "description": "Colour by colour with the pieces of each size, for the packing list.",
+                                                                "items": {}
+                                                            },
                                                             "contents": {
                                                                 "type": "string"
                                                             },
@@ -17005,6 +17039,9 @@
                                                             "number",
                                                             "pieces",
                                                             "follows_rule",
+                                                            "weight_kg",
+                                                            "dimensions",
+                                                            "rows",
                                                             "contents",
                                                             "packing_list_id"
                                                         ]
@@ -17337,6 +17374,13 @@
                                                             "follows_rule": {
                                                                 "type": "boolean"
                                                             },
+                                                            "weight_kg": {},
+                                                            "dimensions": {},
+                                                            "rows": {
+                                                                "type": "array",
+                                                                "description": "Colour by colour with the pieces of each size, for the packing list.",
+                                                                "items": {}
+                                                            },
                                                             "contents": {
                                                                 "type": "string"
                                                             },
@@ -17347,6 +17391,9 @@
                                                             "number",
                                                             "pieces",
                                                             "follows_rule",
+                                                            "weight_kg",
+                                                            "dimensions",
+                                                            "rows",
                                                             "contents",
                                                             "packing_list_id"
                                                         ]
@@ -17640,6 +17687,13 @@
                                                             "follows_rule": {
                                                                 "type": "boolean"
                                                             },
+                                                            "weight_kg": {},
+                                                            "dimensions": {},
+                                                            "rows": {
+                                                                "type": "array",
+                                                                "description": "Colour by colour with the pieces of each size, for the packing list.",
+                                                                "items": {}
+                                                            },
                                                             "contents": {
                                                                 "type": "string"
                                                             },
@@ -17650,6 +17704,9 @@
                                                             "number",
                                                             "pieces",
                                                             "follows_rule",
+                                                            "weight_kg",
+                                                            "dimensions",
+                                                            "rows",
                                                             "contents",
                                                             "packing_list_id"
                                                         ]
@@ -17917,6 +17974,13 @@
                                                             "follows_rule": {
                                                                 "type": "boolean"
                                                             },
+                                                            "weight_kg": {},
+                                                            "dimensions": {},
+                                                            "rows": {
+                                                                "type": "array",
+                                                                "description": "Colour by colour with the pieces of each size, for the packing list.",
+                                                                "items": {}
+                                                            },
                                                             "contents": {
                                                                 "type": "string"
                                                             }
@@ -17926,6 +17990,9 @@
                                                             "number",
                                                             "pieces",
                                                             "follows_rule",
+                                                            "weight_kg",
+                                                            "dimensions",
+                                                            "rows",
                                                             "contents"
                                                         ]
                                                     }
@@ -19250,7 +19317,7 @@
         "/v1/reports/{report}": {
             "get": {
                 "operationId": "report.show",
-                "description": "`report` is `production`, `quality` or `fabric`. Without dates: the last 30 days.",
+                "description": "`report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.",
                 "summary": "A report for a period",
                 "tags": [
                     "Report"
@@ -20507,6 +20574,708 @@
                         "in": "path",
                         "required": true,
                         "description": "The size ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/stations": {
+            "get": {
+                "operationId": "station.index",
+                "summary": "The stations and check points, who records each, and the orders to record",
+                "tags": [
+                    "Station"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "stations": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "check": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "on_line": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "user_id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "user_name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label",
+                                                            "check",
+                                                            "on_line",
+                                                            "user_id",
+                                                            "user_name"
+                                                        ]
+                                                    }
+                                                },
+                                                "orders": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "number": {
+                                                                "type": "string"
+                                                            },
+                                                            "stations": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "number",
+                                                            "stations"
+                                                        ]
+                                                    }
+                                                },
+                                                "lines": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Line"
+                                                    }
+                                                },
+                                                "users": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/User"
+                                                            }
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "stations",
+                                                "orders",
+                                                "lines",
+                                                "users"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/stations/{station}/user": {
+            "put": {
+                "operationId": "station.assign",
+                "summary": "Set the one user who records a station, or none",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "station",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "user_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/stations/{station}/orders/{order}": {
+            "get": {
+                "operationId": "station.show",
+                "summary": "What a station or check point recorded for an order",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "station",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "processes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "key": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "key",
+                                                            "label"
+                                                        ]
+                                                    }
+                                                },
+                                                "days": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "work_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "in": {
+                                                                "type": "integer"
+                                                            },
+                                                            "out": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "work_date",
+                                                            "in",
+                                                            "out"
+                                                        ]
+                                                    }
+                                                },
+                                                "checks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "work_date": {
+                                                                "type": "string"
+                                                            },
+                                                            "line_code": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "checked": {
+                                                                "type": "integer"
+                                                            },
+                                                            "good": {
+                                                                "type": "integer"
+                                                            },
+                                                            "defective": {
+                                                                "type": "integer"
+                                                            },
+                                                            "defects": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "process": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "quantity": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "reworked": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "recovered": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "scrapped": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "open": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "parts": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "string"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "process",
+                                                                        "quantity",
+                                                                        "reworked",
+                                                                        "recovered",
+                                                                        "scrapped",
+                                                                        "open",
+                                                                        "parts"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "work_date",
+                                                            "line_code",
+                                                            "checked",
+                                                            "good",
+                                                            "defective",
+                                                            "defects"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "processes",
+                                                "days",
+                                                "checks"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/stations/{station}/counts": {
+            "put": {
+                "operationId": "station.count",
+                "summary": "Record the pieces a station received and passed on a day; replaces that day's figures",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "station",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order_id": {
+                                        "type": "integer"
+                                    },
+                                    "work_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "in": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    },
+                                    "out": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    }
+                                },
+                                "required": [
+                                    "order_id",
+                                    "work_date",
+                                    "in",
+                                    "out"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/stations/{station}/checks": {
+            "post": {
+                "operationId": "station.check",
+                "summary": "Record the pieces checked and the defective ones by the process at fault",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "station",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order_id": {
+                                        "type": "integer"
+                                    },
+                                    "line_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "work_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "checked": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000000
+                                    },
+                                    "defects": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "process": {
+                                                    "type": "string",
+                                                    "maxLength": 40
+                                                },
+                                                "quantity": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 1000000
+                                                }
+                                            },
+                                            "required": [
+                                                "process",
+                                                "quantity"
+                                            ]
+                                        },
+                                        "maxItems": 40,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "order_id",
+                                    "work_date",
+                                    "checked"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/qc-defects/{defect}/outcomes": {
+            "post": {
+                "operationId": "station.resolve",
+                "summary": "Record how defective pieces ended: reworked, recovered or scrapped, with the faulty parts left",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "defect",
+                        "in": "path",
+                        "required": true,
+                        "description": "The defect ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "work_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "reworked": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    },
+                                    "recovered": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    },
+                                    "scrapped": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 1000000
+                                    },
+                                    "parts": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "part": {
+                                                    "type": "string",
+                                                    "maxLength": 100
+                                                },
+                                                "process": {
+                                                    "type": "string",
+                                                    "maxLength": 40
+                                                },
+                                                "quantity": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 1000000
+                                                }
+                                            },
+                                            "required": [
+                                                "part",
+                                                "process",
+                                                "quantity"
+                                            ]
+                                        },
+                                        "maxItems": 40
+                                    }
+                                },
+                                "required": [
+                                    "work_date"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/qc-checks/{check}": {
+            "delete": {
+                "operationId": "station.destroy",
+                "summary": "Remove a wrong check",
+                "tags": [
+                    "Station"
+                ],
+                "parameters": [
+                    {
+                        "name": "check",
+                        "in": "path",
+                        "required": true,
+                        "description": "The check ID",
                         "schema": {
                             "type": "integer"
                         }
@@ -23702,6 +24471,7 @@
                         "type": "string",
                         "enum": [
                             "solid",
+                            "batches",
                             "size_ratio",
                             "assorted"
                         ]

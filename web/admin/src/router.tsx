@@ -20,6 +20,7 @@ import { PlannerListPage } from './pages/PlannerList'
 import { ReportsPage } from './pages/Reports'
 import { WallPage } from './pages/Wall'
 import { OutsourcedPage } from './pages/Outsourced'
+import { StationsPage } from './pages/Stations'
 import { PackingListPage } from './pages/PackingList'
 import { PackingOrderPage } from './pages/PackingOrder'
 import { PackingPrintPage } from './pages/PackingPrint'
@@ -234,6 +235,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="outsourced_jobs.view">
             <OutsourcedPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'stations',
+        element: (
+          <RequirePermission permission="stations.view">
+            <StationsPage />
           </RequirePermission>
         ),
       },

@@ -25,7 +25,7 @@ export function Packing({ order, editable }: { order: Order; editable: boolean }
           method,
           pieces_per_carton: pieces || null,
           instructions: instructions || null,
-          size_ratio: method === 'solid' ? undefined : sizes.filter((s) => Number(ratio[s.id]) > 0).map((s) => ({ size_id: s.id, quantity: Number(ratio[s.id]) })),
+          size_ratio: method === 'solid' || method === 'batches' ? undefined : sizes.filter((s) => Number(ratio[s.id]) > 0).map((s) => ({ size_id: s.id, quantity: Number(ratio[s.id]) })),
         } as never,
       }),
     'Packing rule saved',
@@ -61,7 +61,7 @@ export function Packing({ order, editable }: { order: Order; editable: boolean }
           <FormField label="Method" name="method" type="select" value={method} options={catalogs?.packing_methods} onChange={(v) => setMethod(String(v))} />
           <FormField label="Pieces per carton" name="pieces_per_carton" value={pieces} onChange={(v) => setPieces(String(v).replace(/\D/g, ''))} />
         </div>
-        {method !== 'solid' && (
+        {method !== 'solid' && method !== 'batches' && (
           <fieldset className="flex flex-wrap gap-3">
             <legend className="mb-1 text-sm text-ink-muted">Size ratio</legend>
             {sizes.map((s) => (

@@ -24,7 +24,7 @@ interface View {
   sizes: { id: number; code: string }[]
   counts: { colour_id: number; size_id: number; ordered: number; packed: number }[]
   packing_lines: { id: number; code: string; name: string }[]
-  cartons: { id: number; number: number; pieces: number; follows_rule: boolean; contents: string; packing_list_id: number | null }[]
+  cartons: { id: number; number: number; pieces: number; follows_rule: boolean; contents: string; weight_kg: string | null; dimensions: string | null; packing_list_id: number | null }[]
   lists: { id: number; number: number; cartons: number; pieces: number; delivery: Delivery | null }[]
 }
 
@@ -170,6 +170,7 @@ export function PackingOrderPage() {
                   <td className={td}>
                     {c.contents}
                     {!c.follows_rule && view.rule && <span className="text-ink-muted"> (not to the rule)</span>}
+                    {(c.weight_kg || c.dimensions) && <span className="text-ink-muted">{` ${[c.weight_kg && `${Number(c.weight_kg)} kg`, c.dimensions].filter(Boolean).join(', ')}`}</span>}
                   </td>
                   <td className={td}>{c.pieces}</td>
                   <td className={td}>{view.lists.find((l) => l.id === c.packing_list_id)?.number ?? '-'}</td>
@@ -197,7 +198,9 @@ export function PackingOrderPage() {
 }
 
 function PackForm({ view }: { view: View }) {
-  const [values, setValues] = useState({ line_id: view.packing_lines.length === 1 ? String(view.packing_lines[0].id) : '', work_date: today(), hour: String(new Date().getHours()), count: '1' })
+  const [values, setValues] = useState({ line_id: view.packing_lines.length === 1 ? String(view.packing_lines[0].id) : '', work_date: today(), hour: String(new Date().getHours()), count: '1', weight_kg: '', dimensions: '' })
+  const batches = view.rule?.method === 'batches'
+  const [whole, setWhole] = useState(batches)
   const [fill, setFill] = useState({ colour_id: '', size_id: '' })
   const [matrix, setMatrix] = useState<Record<string, string>>({})
   const change = (next: Partial<typeof values>) => setValues((v) => ({ ...v, ...next }))
@@ -211,7 +214,7 @@ function PackForm({ view }: { view: View }) {
   }
 
   const save = useSave(
-    () => api.request('POST', `/v1/orders/${view.order.id}/cartons` as never, { body: { ...values, lines: fromMatrix(matrix, colourIds, sizeIds) } as never }),
+    () => api.request('POST', `/v1/orders/${view.order.id}/cartons` as never, { body: { ...(body(values) as object), ...(whole ? { batches: true } : { lines: fromMatrix(matrix, colourIds, sizeIds) }) } as never }),
     'Cartons packed',
     () => change({ count: '1' }),
   )
@@ -232,10 +235,18 @@ function PackForm({ view }: { view: View }) {
           <FormField label="Date" name="work_date" type="date" required value={values.work_date} onChange={(v) => change({ work_date: String(v) })} />
           <FormField label="Hour" name="hour" type="select" required value={values.hour} options={HOURS} onChange={(v) => change({ hour: String(v) })} />
           <FormField label="Number of cartons" name="count" required value={values.count} onChange={(v) => change({ count: digits(v) })} />
-          {view.rule && view.rule.method !== 'assorted' && <FormField label="Fill colour" name="fill_colour" type="select" value={fill.colour_id} options={view.colours.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => pick({ colour_id: String(v) })} />}
+          {view.rule && view.rule.method !== 'assorted' && !batches && <FormField label="Fill colour" name="fill_colour" type="select" value={fill.colour_id} options={view.colours.map((c) => ({ value: c.id, label: c.name }))} onChange={(v) => pick({ colour_id: String(v) })} />}
           {view.rule?.method === 'solid' && <FormField label="Fill size" name="fill_size" type="select" value={fill.size_id} options={view.sizes.map((s) => ({ value: s.id, label: s.code }))} onChange={(v) => pick({ size_id: String(v) })} />}
+          <FormField label="Weight, kg (optional)" name="weight_kg" value={values.weight_kg} onChange={(v) => change({ weight_kg: String(v) })} />
+          <FormField label="Size (optional)" name="dimensions" value={values.dimensions} onChange={(v) => change({ dimensions: String(v) })} />
         </div>
-        <fieldset className="overflow-x-auto">
+        {batches && (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} />
+            One batch of each colour, by the order's size ratio. Untick for a short carton.
+          </label>
+        )}
+        <fieldset className="overflow-x-auto" hidden={whole}>
           <legend className="mb-1 text-sm text-ink-muted">Pieces in each carton ({total(matrix, colourIds, sizeIds)})</legend>
           <table>
             <thead>

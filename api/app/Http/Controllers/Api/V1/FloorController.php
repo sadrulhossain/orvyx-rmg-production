@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\OrderStage;
 use App\Models\StageCount;
 use App\Services\FloorTracking;
+use App\Services\Stations;
 use App\Support\LineScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 
 class FloorController extends Controller
 {
-    public function __construct(private readonly FloorTracking $floor) {}
+    public function __construct(private readonly FloorTracking $floor, private readonly Stations $stations) {}
 
     /** What the floor screens choose from: the user's lines, open orders with their stages, and defect lists */
     public function options(Request $request): JsonResponse
@@ -98,7 +99,7 @@ class FloorController extends Controller
                 ]),
             // Counts made by quality are removed from the quality screen.
             'entries' => StageCount::query()->with(['order', 'bundle', 'operator'])->where('line_id', $line)->where('work_date', $data['date'])
-                ->whereNull('defect_entry_id')->whereNull('carton_id')->orderByDesc('id')->limit(200)->get()
+                ->whereNull('defect_entry_id')->whereNull('carton_id')->whereNull('qc_check_id')->orderByDesc('id')->limit(200)->get()
                 ->map(fn (StageCount $c) => [
                     'id' => $c->id,
                     'hour' => $c->hour,
@@ -157,6 +158,7 @@ class FloorController extends Controller
         ]);
 
         LineScope::require($request->user(), (int) $data['line_id']);
+        $this->stations->requireOwner($request->user(), $data['stage_key']);
 
         $in = (int) ($data['quantity_in'] ?? 0);
         $out = (int) ($data['quantity_out'] ?? 0);
@@ -211,7 +213,7 @@ class FloorController extends Controller
         Gate::authorize('floor_tracking.delete');
         LineScope::require($request->user(), $count->line_id);
 
-        if ($count->getAttribute('defect_entry_id') !== null || $count->getAttribute('outsourced_job_id') !== null || $count->getAttribute('carton_id') !== null) {
+        if ($count->getAttribute('defect_entry_id') !== null || $count->getAttribute('outsourced_job_id') !== null || $count->getAttribute('carton_id') !== null || $count->getAttribute('qc_check_id') !== null) {
             throw ValidationException::withMessages(['count' => 'Remove the defect entry, outsourced job or carton that made this count.']);
         }
 
