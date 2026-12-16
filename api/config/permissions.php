@@ -232,6 +232,12 @@ return [
             'update' => 'Edit Building Floors',
             'delete' => 'Delete Building Floors',
         ],
+        'quotations' => [
+            'view' => 'View Quotations',
+            'create' => 'Create Quotations',
+            'update' => 'Edit Quotations',
+            'delete' => 'Delete Quotations',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -257,6 +263,7 @@ return [
             'certifications.view', 'certifications.create', 'certifications.update', 'certifications.delete',
             'styles.view', 'styles.create', 'styles.update', 'styles.delete',
             'orders.view', 'orders.create', 'orders.update', 'orders.delete', 'orders.close',
+            'quotations.view', 'quotations.create', 'quotations.update', 'quotations.delete',
             'order_plans.view', 'order_plans.create', 'order_plans.update', 'order_plans.delete',
             'material_readiness.view', 'material_readiness.create', 'material_readiness.delete',
             'sections.view', 'sections.create', 'sections.update', 'sections.delete',
@@ -284,7 +291,7 @@ return [
             'dashboard.view',
             'buyers.view', 'material_categories.view', 'materials.view', 'units.view',
             'unit_conversions.view', 'sizes.view', 'colours.view', 'certifications.view',
-            'styles.view', 'orders.view', 'orders.close', 'order_plans.view', 'material_readiness.view',
+            'styles.view', 'orders.view', 'orders.close', 'order_plans.view', 'material_readiness.view', 'quotations.view',
             'sections.view', 'buildings.view', 'building_floors.view', 'lines.view', 'machines.view', 'operations.view', 'line_plans.view',
             'process_templates.view', 'line_loading.view', 'cutting.view',
             'defect_codes.view', 'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'line_staff.view', 'cartons.view', 'deliveries.view',
@@ -304,6 +311,7 @@ return [
             'styles.view', 'styles.create', 'styles.update', 'styles.delete',
             'orders.view', 'orders.create', 'orders.update', 'orders.delete',
             'order_plans.view', 'material_readiness.view',
+            'quotations.view', 'quotations.create', 'quotations.update', 'quotations.delete',
             'process_templates.view', 'line_loading.view',
             'line_plans.view',
             'floor_tracking.view', 'floor_tracking.all_lines', 'outsourced_jobs.view', 'quality.view', 'inspections.view', 'cartons.view', 'deliveries.view', 'deliveries.update',

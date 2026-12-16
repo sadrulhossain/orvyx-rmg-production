@@ -10,6 +10,8 @@ What to do, in the order a factory does it. A screen shows only what your role a
 5. **Operators**: a number and PIN for each worker who enters at a shared computer, and tick the accounts that are station computers.
 
 ## For each order
+
+**Pricing an order:** under Orders > Quotations add a quotation (style, quantity, production days, dollar rate). Price the goods, enter the cost heads and the profit, choose the colours and the size ratio, and save the cost sheet. Print it for the buyer. "Confirm as order" creates the order with the price and production days fixed.
 1. Create the **style** with its bill of materials and operation breakdown.
 2. Create the **order** with colour and size quantities and packing rules, then confirm it.
 3. Make the **order plan**; record material as it arrives; watch the shortage list.

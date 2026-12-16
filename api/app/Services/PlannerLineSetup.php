@@ -92,7 +92,8 @@ class PlannerLineSetup
         $hours = (int) Settings::get('production_hours_per_day');
         $first = $setups->map(fn (OrderLineSetup $s) => $s->start_date->format('Y-m-d'))->min();
         $last = $setups->map(fn (OrderLineSetup $s) => $s->end_date->format('Y-m-d'))->max();
-        $days = $setups->isEmpty() ? 0 : (int) abs(Carbon::parse($first)->diffInDays(Carbon::parse($last))) + 1;
+        // An order from a quotation is planned for the days it was priced for.
+        $days = $order->production_days ?? ($setups->isEmpty() ? 0 : (int) abs(Carbon::parse($first)->diffInDays(Carbon::parse($last))) + 1);
         $lines = $setups->count();
         $divisor = $days * $hours * $lines;
 

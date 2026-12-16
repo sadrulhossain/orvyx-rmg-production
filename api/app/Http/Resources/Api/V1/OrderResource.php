@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Models\Order;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,6 +25,9 @@ class OrderResource extends JsonResource
             'delivery_date' => $this->delivery_date->format('Y-m-d'),
             'currency' => $this->currency,
             'exchange_rate' => $this->exchange_rate,
+            // Agreed on the quotation and fixed: no request changes them. The price only for those who see quotations.
+            'unit_price' => $this->unit_price !== null && $request->user()?->can('quotations.view') ? Money::toAmount($this->unit_price) : null,
+            'production_days' => $this->production_days,
             'size_ratio' => $this->size_ratio ?? [],
             'is_abnormal' => $this->is_abnormal,
             'status' => $this->status,

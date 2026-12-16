@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProcessTemplateController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\QualityController;
+use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SectionController;
@@ -257,6 +258,11 @@ Route::prefix('v1')->group(function (): void {
         Route::post('line-plans/{plan}/operations/{operation}/operators', [LinePlanController::class, 'assignOperator']);
         Route::delete('line-plans/{plan}/operators/{assignment}', [LinePlanController::class, 'unassignOperator']);
         Route::delete('line-plan-templates/{template}', [LinePlanController::class, 'destroyTemplate']);
+        Route::put('quotations/{quotation}/sheet', [QuotationController::class, 'sheet']);
+        Route::post('quotations/{quotation}/bom/copy', [QuotationController::class, 'copyBom']);
+        Route::put('quotations/{quotation}/cost-defaults', [QuotationController::class, 'saveCostDefaults']);
+        Route::post('quotations/{quotation}/confirm', [QuotationController::class, 'confirm']);
+        Route::apiResource('quotations', QuotationController::class);
         // <make:module routes> new modules register their routes above this line
     });
 });

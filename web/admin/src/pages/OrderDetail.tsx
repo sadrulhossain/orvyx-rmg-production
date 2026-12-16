@@ -59,6 +59,12 @@ export function OrderDetailPage() {
             </Link>
             {order.buyer_po && `, PO ${order.buyer_po}`}, ordered {order.order_date}, delivery {order.delivery_date}, {order.quantity} pieces
           </p>
+          {order.production_days !== null && (
+            <p className="text-ink-muted">
+              {order.unit_price !== null && `Price ${Number(order.unit_price).toFixed(2)} ${order.currency} a piece, `}
+              {order.production_days} production days (fixed by the quotation)
+            </p>
+          )}
           {order.certification_codes.length > 0 && <p className="text-ink-muted">Certifications: {order.certification_codes.join(', ').toUpperCase()}</p>}
           {order.notes && <p>{order.notes}</p>}
         </div>

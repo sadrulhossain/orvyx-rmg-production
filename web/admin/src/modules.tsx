@@ -3,6 +3,7 @@ import type { CrudConfig } from './components/CrudPage'
 import { floor } from './floor'
 import { masterData } from './masterData'
 import { orderConfig, styleConfig } from './orders'
+import { quotationConfig } from './quotations'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -18,6 +19,7 @@ export function permissionOption(name: string) {
 export const modules: CrudConfig[] = [
   orderConfig,
   styleConfig,
+  quotationConfig,
   ...floor,
   ...masterData,
   {

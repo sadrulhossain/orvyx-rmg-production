@@ -18366,6 +18366,549 @@
                 }
             }
         },
+        "/v1/quotations/{quotation}/sheet": {
+            "put": {
+                "operationId": "quotation.sheet",
+                "summary": "Save the cost sheet, profit and breakdown",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveQuotationSheetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations/{quotation}/bom/copy": {
+            "post": {
+                "operationId": "quotation.copyBom",
+                "summary": "Replace the goods lines with the style's bill of materials, keeping the prices already typed",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations/{quotation}/cost-defaults": {
+            "put": {
+                "operationId": "quotation.saveCostDefaults",
+                "summary": "Keep this quotation's cost heads as the defaults of new quotations",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations/{quotation}/confirm": {
+            "post": {
+                "operationId": "quotation.confirm",
+                "description": "The price per piece and the production days are fixed on the order.",
+                "summary": "Confirm the quotation and make it an order",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConfirmQuotationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations": {
+            "get": {
+                "operationId": "quotations.index",
+                "summary": "List quotations",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "confirmed",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/QuotationResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "quotations.store",
+                "description": "Takes the style's buyer and bill of materials (without prices) and the saved cost heads.",
+                "summary": "Create a quotation",
+                "tags": [
+                    "Quotation"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreQuotationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/quotations/{quotation}": {
+            "get": {
+                "operationId": "quotations.show",
+                "summary": "Show a quotation with its cost sheet",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "quotations.update",
+                "summary": "Change the quantity, days, rate and other inputs of a draft quotation",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateQuotationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`QuotationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/QuotationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "goods",
+                                                        "lumps",
+                                                        "costs",
+                                                        "colours",
+                                                        "size_ratio",
+                                                        "breakdown"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "quotations.destroy",
+                "summary": "Delete a draft quotation",
+                "tags": [
+                    "Quotation"
+                ],
+                "parameters": [
+                    {
+                        "name": "quotation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quotation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/reports/{report}": {
             "get": {
                 "operationId": "report.show",
@@ -21119,6 +21662,38 @@
                 ],
                 "title": "ColourResource"
             },
+            "ConfirmQuotationRequest": {
+                "type": "object",
+                "description": "The order a confirmed quotation becomes.",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 40
+                    },
+                    "buyer_po": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "order_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "delivery_date": {
+                        "type": "string",
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "number",
+                    "order_date",
+                    "delivery_date"
+                ],
+                "title": "ConfirmQuotationRequest"
+            },
             "DefectCode": {
                 "type": "object",
                 "properties": {
@@ -21768,6 +22343,19 @@
                     "exchange_rate": {
                         "type": "string"
                     },
+                    "unit_price": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Agreed on the quotation and fixed: no request changes them. The price only for those who see quotations."
+                    },
+                    "production_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "size_ratio": {
                         "type": "array",
                         "items": {}
@@ -21888,6 +22476,8 @@
                     "delivery_date",
                     "currency",
                     "exchange_rate",
+                    "unit_price",
+                    "production_days",
                     "size_ratio",
                     "is_abnormal",
                     "status",
@@ -21897,6 +22487,344 @@
                     "editable"
                 ],
                 "title": "OrderResource"
+            },
+            "QuotationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {}
+                        ]
+                    },
+                    "number": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "status_label": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "style_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {}
+                        ]
+                    },
+                    "style_code": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "style_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "buyer_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {}
+                        ]
+                    },
+                    "buyer_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "order_id": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "order_number": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "currency": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "exchange_rate": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "order_quantity": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {}
+                        ]
+                    },
+                    "production_days": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {}
+                        ]
+                    },
+                    "total_lines": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "lines_required": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "machines_per_line": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "normal_rate": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "profit_amount": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "profit_percent": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "notes": {
+                        "anyOf": [
+                            {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            {}
+                        ]
+                    },
+                    "batches": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {}
+                        ]
+                    },
+                    "totals": {
+                        "anyOf": [
+                            {
+                                "type": "array"
+                            },
+                            {}
+                        ]
+                    },
+                    "totals_bdt": {
+                        "anyOf": [
+                            {
+                                "type": "array"
+                            },
+                            {}
+                        ]
+                    },
+                    "goods": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "lumps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "costs": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "amount": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "key",
+                                "label",
+                                "amount"
+                            ]
+                        }
+                    },
+                    "colours": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "colour_id",
+                                "quantity"
+                            ]
+                        }
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "pieces": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "pieces"
+                            ]
+                        }
+                    },
+                    "breakdown": {
+                        "type": "array",
+                        "items": {}
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "status",
+                    "status_label",
+                    "style_id",
+                    "style_code",
+                    "style_name",
+                    "buyer_id",
+                    "buyer_name",
+                    "order_id",
+                    "order_number",
+                    "currency",
+                    "exchange_rate",
+                    "order_quantity",
+                    "production_days",
+                    "total_lines",
+                    "lines_required",
+                    "machines_per_line",
+                    "normal_rate",
+                    "profit_amount",
+                    "profit_percent",
+                    "notes",
+                    "batches",
+                    "totals",
+                    "totals_bdt"
+                ],
+                "additionalProperties": {},
+                "title": "QuotationResource"
             },
             "ReorderMenusRequest": {
                 "type": "object",
@@ -22533,6 +23461,181 @@
                 ],
                 "title": "SaveProcessTemplateRequest"
             },
+            "SaveQuotationSheetRequest": {
+                "type": "object",
+                "description": "The cost sheet of one batch, and the colour and size breakdown of the quantity.",
+                "properties": {
+                    "goods": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "material_id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "type": "string",
+                                    "maxLength": 150
+                                },
+                                "unit_label": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 20
+                                },
+                                "quantity": {
+                                    "type": "number"
+                                },
+                                "unit_price": {
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "description",
+                                "quantity",
+                                "unit_price"
+                            ]
+                        },
+                        "maxItems": 200
+                    },
+                    "lumps": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "description": {
+                                    "type": "string",
+                                    "maxLength": 150
+                                },
+                                "amount": {
+                                    "type": "number"
+                                }
+                            },
+                            "required": [
+                                "description",
+                                "amount"
+                            ]
+                        },
+                        "maxItems": 50
+                    },
+                    "costs": {
+                        "type": "object",
+                        "properties": {
+                            "building": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "machinery": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "utility": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "salary": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "commercial": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "transport": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "risk": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "profit_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "profit_percent": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "colours": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "colour_id": {
+                                    "type": "integer"
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1,
+                                    "maximum": 10000000
+                                }
+                            },
+                            "required": [
+                                "colour_id"
+                            ]
+                        },
+                        "maxItems": 50,
+                        "uniqueItems": true
+                    },
+                    "size_ratio": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "size_id": {
+                                    "type": "integer"
+                                },
+                                "pieces": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000
+                                }
+                            },
+                            "required": [
+                                "size_id",
+                                "pieces"
+                            ]
+                        },
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "goods",
+                    "lumps",
+                    "costs",
+                    "colours",
+                    "size_ratio"
+                ],
+                "title": "SaveQuotationSheetRequest"
+            },
             "SectionResource": {
                 "type": "object",
                 "properties": {
@@ -23147,6 +24250,86 @@
                     "style_id"
                 ],
                 "title": "StoreOrderRequest"
+            },
+            "StoreQuotationRequest": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 40
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "BDT"
+                        ]
+                    },
+                    "exchange_rate": {
+                        "type": "number"
+                    },
+                    "order_quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                    },
+                    "production_days": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "total_lines": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "lines_required": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "machines_per_line": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "normal_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "style_id": {
+                        "type": "integer",
+                        "description": "The buyer follows the style."
+                    }
+                },
+                "required": [
+                    "number",
+                    "order_quantity",
+                    "production_days",
+                    "style_id"
+                ],
+                "title": "StoreQuotationRequest"
             },
             "StoreRoleRequest": {
                 "type": "object",
@@ -24100,6 +25283,76 @@
                 },
                 "title": "UpdateProfileRequest"
             },
+            "UpdateQuotationRequest": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "pattern": "^[A-Z0-9][A-Z0-9_.\\/-]*$",
+                        "maxLength": 40
+                    },
+                    "currency": {
+                        "type": "string",
+                        "enum": [
+                            "USD",
+                            "BDT"
+                        ]
+                    },
+                    "exchange_rate": {
+                        "type": "number"
+                    },
+                    "order_quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                    },
+                    "production_days": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "total_lines": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "lines_required": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "machines_per_line": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 1000
+                    },
+                    "normal_rate": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    }
+                },
+                "title": "UpdateQuotationRequest"
+            },
             "UpdateRoleRequest": {
                 "type": "object",
                 "properties": {
@@ -24325,6 +25578,20 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 24
+                    },
+                    "quotation_cost_defaults": {
+                        "type": "object",
+                        "properties": {
+                            "currency": {
+                                "type": "string"
+                            },
+                            "exchange_rate": {
+                                "type": "string"
+                            },
+                            "heads": {
+                                "type": "string"
+                            }
+                        }
                     },
                     "social_links": {
                         "type": "object",
