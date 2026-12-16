@@ -23,10 +23,8 @@ beforeEach(function () {
 
     // 20 red M shirts have passed the final check.
     Order::query()->whereKey($this->order)->update(['status' => 'in_production']);
-    foreach (['cutting', 'collar', 'cuff', 'sleeve', 'front', 'back', 'assembly', 'washing', 'inline_qc', 'pressing'] as $key) {
-        Order::find($this->order)->stages()->where('key', $key)->update(['enabled' => false]);
-    }
-    StageCount::create(['order_id' => $this->order, 'stage_key' => 'final_qc', 'work_date' => $this->day, 'hour' => 8, 'quantity_in' => 20, 'quantity_out' => 20]);
+    Order::find($this->order)->stages()->whereNotIn('key', ['iron_qc', 'packing'])->update(['enabled' => false]);
+    StageCount::create(['order_id' => $this->order, 'stage_key' => 'iron_qc', 'work_date' => $this->day, 'hour' => 8, 'quantity_in' => 20, 'quantity_out' => 20]);
 });
 
 /** @param  array<string, mixed>  $extra */

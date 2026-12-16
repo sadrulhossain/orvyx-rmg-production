@@ -108,7 +108,11 @@ class PackingController extends Controller
             'work_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:tomorrow'],
             'hour' => ['required', 'integer', 'between:0,23'],
             'count' => ['required', 'integer', 'between:1,100'],
-            'lines' => ['required', 'array', 'min:1', 'max:60'],
+            // One batch of each colour, by the order's size ratio, instead of typed lines.
+            'batches' => ['boolean'],
+            'weight_kg' => ['nullable', 'numeric', 'gt:0', 'lt:10000', 'decimal:0,3'],
+            'dimensions' => ['nullable', 'string', 'max:60'],
+            'lines' => ['exclude_if:batches,true', 'required', 'array', 'min:1', 'max:60'],
             'lines.*.colour_id' => ['required', 'integer', Rule::exists('order_lines', 'colour_id')->where('order_id', $order->id)],
             'lines.*.size_id' => ['required', 'integer', Rule::exists('order_lines', 'size_id')->where('order_id', $order->id)],
             'lines.*.quantity' => ['required', 'integer', 'between:1,10000'],
@@ -117,7 +121,7 @@ class PackingController extends Controller
         LineScope::require($request->user(), (int) $data['line_id']);
 
         /** @var list<array{colour_id: int|string, size_id: int|string, quantity: int|string}> $contents */
-        $contents = $data['lines'];
+        $contents = $data['lines'] ?? [];
 
         // One row per colour and size.
         $data['lines'] = collect($contents)->groupBy(fn (array $l) => "{$l['colour_id']}:{$l['size_id']}")
@@ -216,7 +220,7 @@ class PackingController extends Controller
         return response()->noContent();
     }
 
-    /** @return array{id: int, number: int, pieces: int, follows_rule: bool, contents: string} */
+    /** @return array{id: int, number: int, pieces: int, follows_rule: bool, contents: string, weight_kg: mixed, dimensions: mixed, rows: list<array{colour: string, sizes: array<string, int>, pieces: int}>} */
     private function carton(Carton $carton): array
     {
         return [
@@ -224,6 +228,15 @@ class PackingController extends Controller
             'number' => $carton->number,
             'pieces' => $carton->pieces,
             'follows_rule' => $carton->follows_rule,
+            'weight_kg' => $carton->getAttribute('weight_kg'),
+            'dimensions' => $carton->getAttribute('dimensions'),
+            // Colour by colour with the pieces of each size, for the packing list.
+            'rows' => array_values($carton->lines->sortBy(['colour.name', 'size.sort_order'])->groupBy('colour_id')
+                ->map(fn ($rows) => [
+                    'colour' => (string) $rows->first()->colour->getAttribute('name'),
+                    'sizes' => $rows->mapWithKeys(fn (CartonLine $l) => [(string) $l->size->getAttribute('code') => (int) $l->quantity])->all(),
+                    'pieces' => (int) $rows->sum('quantity'),
+                ])->all()),
             'contents' => $carton->lines->sortBy(['colour.name', 'size.sort_order'])
                 ->map(fn (CartonLine $l) => "{$l->colour->getAttribute('name')} {$l->size->getAttribute('code')} x {$l->quantity}")->implode(', '),
         ];

@@ -21,7 +21,7 @@ class ReportController extends Controller
     /**
      * A report for a period
      *
-     * `report` is `production`, `quality` or `fabric`. Without dates: the last 30 days.
+     * `report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.
      */
     public function show(Request $request, string $report): JsonResponse
     {

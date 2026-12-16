@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 /** Tables for a period, the same on screen and in the CSV file. */
 class Reports
 {
-    public const NAMES = ['production', 'quality', 'fabric'];
+    public const NAMES = ['production', 'quality', 'fabric', 'stations', 'rework'];
 
-    public function __construct(private readonly Cutting $cutting) {}
+    public function __construct(private readonly Cutting $cutting, private readonly FloorTracking $floor) {}
 
     /** @return array{columns: list<string>, rows: list<list<string|int|float|null>>} */
     public function build(string $name, string $from, string $to): array
@@ -18,6 +18,8 @@ class Reports
         return match ($name) {
             'production' => $this->production($from, $to),
             'quality' => $this->quality($from, $to),
+            'stations' => $this->stations(),
+            'rework' => $this->rework($from, $to),
             default => $this->fabric($from, $to),
         };
     }
@@ -65,6 +67,59 @@ class Reports
         return [
             'columns' => ['Order', 'Line', 'Stage', 'Defect', 'What was done', 'Pieces'],
             'rows' => array_values(array_map(fn (object $r) => array_values([...(array) $r, 'action' => $labels[$r->action] ?? $r->action]), $rows)),
+        ];
+    }
+
+    /**
+     * Work in progress by station today, whatever the period.
+     *
+     * @return array{columns: list<string>, rows: list<list<string|int|float|null>>}
+     */
+    private function stations(): array
+    {
+        $keys = array_keys([...config('stations.stations'), ...config('stations.qc_points'), 'packing' => '']);
+        $rows = [];
+
+        foreach (Order::query()->where('status', 'in_production')->orderBy('number')->get() as $order) {
+            foreach ($this->floor->progress($order) as $s) {
+                if (in_array($s['key'], $keys, true)) {
+                    $rows[] = [(string) $order->getAttribute('number'), $s['label'], $s['in'], $s['out'], $s['rejected'], $s['wip']];
+                }
+            }
+        }
+
+        return ['columns' => ['Order', 'Station', 'Received', 'Passed', 'Scrapped', 'In progress'], 'rows' => $rows];
+    }
+
+    /**
+     * Defects and how they ended, by line and station, for the checks made in the period.
+     *
+     * @return array{columns: list<string>, rows: list<list<string|int|float|null>>}
+     */
+    private function rework(string $from, string $to): array
+    {
+        $labels = (array) config('stations.qc_points');
+        $rows = DB::select(<<<'SQL'
+            select coalesce(l.code, '') as line, c.stage_key, o.number,
+                   sum(c.checked)::int as checked, sum(c.defective)::int as defective,
+                   coalesce(sum(d.reworked), 0)::int as reworked, coalesce(sum(d.recovered), 0)::int as recovered,
+                   coalesce(sum(d.scrapped), 0)::int as scrapped,
+                   (sum(c.defective) - coalesce(sum(d.reworked + d.recovered + d.scrapped), 0))::int as open
+            from qc_checks c
+            join orders o on o.id = c.order_id
+            left join lines l on l.id = c.line_id
+            left join (
+                select qc_check_id, sum(reworked) as reworked, sum(recovered) as recovered, sum(scrapped) as scrapped
+                from qc_defects group by qc_check_id
+            ) d on d.qc_check_id = c.id
+            where c.work_date between ? and ?
+            group by l.code, c.stage_key, o.number
+            order by 1, 2, 3
+            SQL, [$from, $to]);
+
+        return [
+            'columns' => ['Line', 'Station', 'Order', 'Checked', 'Defective', 'Reworked', 'Recovered', 'Scrapped', 'Open'],
+            'rows' => array_values(array_map(fn (object $r) => array_values([...(array) $r, 'stage_key' => $labels[$r->stage_key] ?? $r->stage_key]), $rows)),
         ];
     }
 

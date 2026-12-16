@@ -24,6 +24,8 @@ What to do, in the order a factory does it. A screen shows only what your role a
 8. **Packing**: pack cartons, make the packing list, then the delivery note.
 
 ## Every day
+
+**After sewing:** on "Finishing stations" each station types the pieces in and out per order and day; each check point types the pieces checked and the defective ones by the process at fault, then how they ended.
 - **Planner list**: what needs action, urgent first.
 - **Live dashboard** and **wall board**: lines against target. Figures are only as fresh as the entries; check "last entry".
 - **Reports**: production, quality and fabric utilisation for up to 92 days, with CSV export.

@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $work_date
  */
-#[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'work_date', 'hour', 'quantity_in', 'quantity_out', 'quantity_rejected', 'quantity_reworked', 'defect_entry_id', 'outsourced_job_id', 'carton_id', 'user_id'])]
+#[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'work_date', 'hour', 'quantity_in', 'quantity_out', 'quantity_rejected', 'quantity_reworked', 'defect_entry_id', 'outsourced_job_id', 'qc_check_id', 'carton_id', 'user_id'])]
 class StageCount extends Model
 {
     use AttributedToOperator, Auditable;

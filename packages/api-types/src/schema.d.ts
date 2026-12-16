@@ -2767,7 +2767,7 @@ export interface paths {
         };
         /**
          * A report for a period
-         * @description `report` is `production`, `quality` or `fabric`. Without dates: the last 30 days.
+         * @description `report` is `production`, `quality`, `fabric`, `stations` or `rework`. Without dates: the last 30 days.
          */
         get: operations["report.show"];
         put?: never;
@@ -3062,6 +3062,125 @@ export interface paths {
         post?: never;
         /** Delete a size */
         delete: operations["sizes.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The stations and check points, who records each, and the orders to record */
+        get: operations["station.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stations/{station}/user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the one user who records a station, or none */
+        put: operations["station.assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stations/{station}/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a station or check point recorded for an order */
+        get: operations["station.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stations/{station}/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the pieces a station received and passed on a day; replaces that day's figures */
+        put: operations["station.count"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stations/{station}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the pieces checked and the defective ones by the process at fault */
+        post: operations["station.check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/qc-defects/{defect}/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record how defective pieces ended: reworked, recovered or scrapped, with the faulty parts left */
+        post: operations["station.resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/qc-checks/{check}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a wrong check */
+        delete: operations["station.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3748,7 +3867,7 @@ export interface components {
         /** SavePackingRuleRequest */
         SavePackingRuleRequest: {
             /** @enum {string} */
-            method: "solid" | "size_ratio" | "assorted";
+            method: "solid" | "batches" | "size_ratio" | "assorted";
             pieces_per_carton: number;
             size_ratio: {
                 size_id: number;
@@ -11241,6 +11360,10 @@ export interface operations {
                                 number: number;
                                 pieces: number;
                                 follows_rule: boolean;
+                                weight_kg: unknown;
+                                dimensions: unknown;
+                                /** @description Colour by colour with the pieces of each size, for the packing list. */
+                                rows: unknown[];
                                 contents: string;
                                 packing_list_id: unknown;
                             }[];
@@ -11288,6 +11411,10 @@ export interface operations {
                     work_date: string;
                     hour: number;
                     count: number;
+                    /** @description One batch of each colour, by the order's size ratio, instead of typed lines. */
+                    batches?: boolean;
+                    weight_kg?: number | null;
+                    dimensions?: string | null;
                     lines: {
                         colour_id: number;
                         size_id: number;
@@ -11340,6 +11467,10 @@ export interface operations {
                                 number: number;
                                 pieces: number;
                                 follows_rule: boolean;
+                                weight_kg: unknown;
+                                dimensions: unknown;
+                                /** @description Colour by colour with the pieces of each size, for the packing list. */
+                                rows: unknown[];
                                 contents: string;
                                 packing_list_id: unknown;
                             }[];
@@ -11449,6 +11580,10 @@ export interface operations {
                                 number: number;
                                 pieces: number;
                                 follows_rule: boolean;
+                                weight_kg: unknown;
+                                dimensions: unknown;
+                                /** @description Colour by colour with the pieces of each size, for the packing list. */
+                                rows: unknown[];
                                 contents: string;
                                 packing_list_id: unknown;
                             }[];
@@ -11533,6 +11668,10 @@ export interface operations {
                                 number: number;
                                 pieces: number;
                                 follows_rule: boolean;
+                                weight_kg: unknown;
+                                dimensions: unknown;
+                                /** @description Colour by colour with the pieces of each size, for the packing list. */
+                                rows: unknown[];
                                 contents: string;
                                 packing_list_id: unknown;
                             }[];
@@ -11632,6 +11771,10 @@ export interface operations {
                                 number: number;
                                 pieces: number;
                                 follows_rule: boolean;
+                                weight_kg: unknown;
+                                dimensions: unknown;
+                                /** @description Colour by colour with the pieces of each size, for the packing list. */
+                                rows: unknown[];
                                 contents: string;
                             }[];
                             delivery: {
@@ -12955,6 +13098,271 @@ export interface operations {
             path: {
                 /** @description The size ID */
                 size: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "station.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            stations: {
+                                key: string;
+                                label: string;
+                                check: boolean;
+                                on_line: boolean;
+                                user_id: string | null;
+                                user_name: string | null;
+                            }[];
+                            orders: {
+                                id: number;
+                                number: string;
+                                stations: string[];
+                            }[];
+                            lines: components["schemas"]["Line"][];
+                            users: components["schemas"]["User"][] | string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "station.assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    user_id: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "station.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station: string;
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            processes: {
+                                key: string;
+                                label: string;
+                            }[];
+                            days: {
+                                work_date: string;
+                                in: number;
+                                out: number;
+                            }[];
+                            checks: {
+                                id: number;
+                                work_date: string;
+                                line_code: string | null;
+                                checked: number;
+                                good: number;
+                                defective: number;
+                                defects: {
+                                    id: number;
+                                    process: string;
+                                    quantity: number;
+                                    reworked: number;
+                                    recovered: number;
+                                    scrapped: number;
+                                    open: number;
+                                    parts: string[];
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "station.count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    /** Format: date */
+                    work_date: string;
+                    in: number;
+                    out: number;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "station.check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                station: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    order_id: number;
+                    line_id?: number | null;
+                    /** Format: date */
+                    work_date: string;
+                    checked: number;
+                    defects?: {
+                        process: string;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "station.resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The defect ID */
+                defect: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date */
+                    work_date: string;
+                    reworked?: number | null;
+                    recovered?: number | null;
+                    scrapped?: number | null;
+                    parts?: {
+                        part: string;
+                        process: string;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "station.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The check ID */
+                check: number;
             };
             cookie?: never;
         };

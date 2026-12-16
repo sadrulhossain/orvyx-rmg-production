@@ -19,7 +19,7 @@ class SavePackingRuleRequest extends FormRequest
         return [
             'method' => ['required', Rule::in(array_keys(config('orders.packing_methods')))],
             'pieces_per_carton' => ['required', 'integer', 'min:1', 'max:10000'],
-            'size_ratio' => ['exclude_if:method,solid', 'required', 'array', 'min:1'],
+            'size_ratio' => [Rule::excludeIf(in_array($this->input('method'), ['solid', 'batches'], true)), 'required', 'array', 'min:1'],
             'size_ratio.*.size_id' => ['required', 'integer', 'distinct', 'exists:sizes,id'],
             'size_ratio.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
             'instructions' => ['nullable', 'string', 'max:1000'],
@@ -30,7 +30,7 @@ class SavePackingRuleRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty() || $this->input('method') === 'solid') {
+            if ($validator->errors()->isNotEmpty() || in_array($this->input('method'), ['solid', 'batches'], true)) {
                 return;
             }
 

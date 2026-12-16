@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['order_id', 'number', 'line_id', 'packing_list_id', 'pieces', 'follows_rule'])]
+#[Fillable(['order_id', 'number', 'line_id', 'packing_list_id', 'pieces', 'follows_rule', 'weight_kg', 'dimensions'])]
 class Carton extends Model
 {
     use Auditable;

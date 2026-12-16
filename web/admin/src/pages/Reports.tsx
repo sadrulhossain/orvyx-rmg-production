@@ -16,6 +16,8 @@ const REPORTS = [
   { value: 'production', label: 'Production' },
   { value: 'quality', label: 'Quality' },
   { value: 'fabric', label: 'Fabric utilisation' },
+  { value: 'stations', label: 'Work in progress by station (now)' },
+  { value: 'rework', label: 'Defects, rework and recovery' },
 ]
 
 export function ReportsPage() {

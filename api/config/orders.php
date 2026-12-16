@@ -13,6 +13,7 @@ return [
 
     'packing_methods' => [
         'solid' => 'One colour, one size per carton',
+        'batches' => 'One batch of each colour',
         'size_ratio' => 'One colour, sizes by ratio',
         'assorted' => 'Assorted colours and sizes by ratio',
     ],

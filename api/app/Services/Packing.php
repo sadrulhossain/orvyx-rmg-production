@@ -33,7 +33,7 @@ class Packing
                 $this->refuse('line_id', 'Choose an active packing line.');
             }
 
-            $lines = array_values($data['lines']);
+            $lines = empty($data['batches']) ? array_values($data['lines']) : $this->batchOfEach($order);
             $count = (int) $data['count'];
             $this->requireWithinOrder($order, $lines, $count);
 
@@ -42,7 +42,8 @@ class Packing
             $number = (int) $order->cartons()->max('number');
 
             for ($i = 0; $i < $count; $i++) {
-                $carton = $order->cartons()->create(['number' => ++$number, 'line_id' => $line->id, 'pieces' => $pieces, 'follows_rule' => $follows]);
+                $carton = $order->cartons()->create(['number' => ++$number, 'line_id' => $line->id, 'pieces' => $pieces, 'follows_rule' => $follows,
+                    'weight_kg' => $data['weight_kg'] ?? null, 'dimensions' => $data['dimensions'] ?? null]);
 
                 foreach ($lines as $content) {
                     $carton->lines()->create($content);
@@ -187,11 +188,16 @@ class Packing
     {
         $rule = $order->packingRule()->first();
 
-        if ($rule === null || array_sum(array_column($lines, 'quantity')) !== $rule->pieces_per_carton) {
+        // A batch of each colour sets its own carton size.
+        if ($rule === null || ($rule->method !== 'batches' && array_sum(array_column($lines, 'quantity')) !== $rule->pieces_per_carton)) {
             return false;
         }
 
         $colours = count(array_unique(array_column($lines, 'colour_id')));
+
+        if ($rule->method === 'batches') {
+            return $this->sorted($lines) === $this->sorted($this->batchOfEach($order));
+        }
 
         if ($rule->method === 'solid') {
             return count($lines) === 1;
@@ -207,6 +213,47 @@ class Packing
         $actual = collect($lines)->groupBy('size_id')->map(fn ($rows) => (int) $rows->sum('quantity'))->sortKeys()->all();
 
         return $expected === $actual;
+    }
+
+    /**
+     * One batch of each colour of the order, by the size ratio: 4 colours give 48 pieces.
+     *
+     * @return list<array{colour_id: int, size_id: int, quantity: int}>
+     */
+    public function batchOfEach(Order $order): array
+    {
+        $ratio = (array) $order->getAttribute('size_ratio');
+
+        if ($ratio === []) {
+            $this->refuse('batches', 'Split the order by colour and size ratio first.');
+        }
+
+        $lines = [];
+
+        foreach ($order->lines()->distinct()->orderBy('colour_id')->pluck('colour_id') as $colour) {
+            foreach ($ratio as $size => $pieces) {
+                $lines[] = ['colour_id' => (int) $colour, 'size_id' => (int) $size, 'quantity' => (int) $pieces];
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  list<array{colour_id: int, size_id: int, quantity: int}>  $lines
+     * @return array<string, int>
+     */
+    private function sorted(array $lines): array
+    {
+        $by = [];
+
+        foreach ($lines as $l) {
+            $by["{$l['colour_id']}:{$l['size_id']}"] = (int) $l['quantity'];
+        }
+
+        ksort($by);
+
+        return $by;
     }
 
     private function refuse(string $field, string $message): never

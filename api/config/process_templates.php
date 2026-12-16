@@ -19,12 +19,33 @@ $stage = fn (string $label, string $type, array $after = [], array $extra = []):
 
 $optional = ['optional' => true, 'outsourceable' => true];
 
-$finish = fn (array $after, string $sewing): array => [
-    'inline_qc' => $stage('End-of-line quality check', 'quality', $after, ['rework_to' => $sewing]),
-    'pressing' => $stage('Pressing and finishing', 'finishing', ['inline_qc']),
-    'final_qc' => $stage('Final quality check', 'quality', ['pressing'], ['rework_to' => 'pressing']),
-    'packing' => $stage('Packing', 'packing', ['final_qc']),
-];
+// The stations after sewing, each switched on or off per order. Garments that wash earlier pass $wash = false.
+$finish = function (array $after, string $sewing, bool $wash = true) use ($stage, $optional): array {
+    $switch = ['optional' => true];
+    $stages = ['inline_qc' => $stage('End-of-line quality check', 'quality', $after, ['rework_to' => $sewing])];
+    $last = 'inline_qc';
+    $add = function (string $key, string $label, string $type, array $extra) use (&$stages, &$last, $stage): void {
+        $stages[$key] = $stage($label, $type, [$last], $extra);
+        $last = $key;
+    };
+
+    $add('thread_cutting', 'Thread cutting', 'finishing', $switch);
+    $add('thread_qc', 'Check after thread cutting', 'quality', [...$switch, 'rework_to' => 'thread_cutting']);
+    $add('button_attach', 'Button attach', 'finishing', $switch);
+    $add('button_qc', 'Check after button attach', 'quality', [...$switch, 'rework_to' => 'button_attach']);
+
+    if ($wash) {
+        $add('washing', 'Wash and dry', 'processing', $optional);
+    }
+
+    $add('label_attach', 'Label attach', 'finishing', $switch);
+    $add('label_qc', 'Check after label attach', 'quality', [...$switch, 'rework_to' => 'label_attach']);
+    $add('ironing', 'Ironing', 'finishing', $switch);
+    $add('iron_qc', 'Check after ironing', 'quality', [...$switch, 'rework_to' => 'ironing']);
+    $add('packing', 'Packaging', 'packing', []);
+
+    return $stages;
+};
 
 $knitTop = fn (string $label, array $parts): array => [
     'label' => $label,
@@ -47,7 +68,7 @@ $bottom = fn (string $label, array $after = []): array => [
         'back_prep' => $stage('Back and yoke', 'sub_assembly', ['cutting']),
         'assembly' => $stage('Leg assembly and waistband', 'sewing', ['front_prep', 'back_prep']),
         ...$after,
-        ...$finish([array_key_last($after) ?? 'assembly'], 'assembly'),
+        ...$finish([array_key_last($after) ?? 'assembly'], 'assembly', $after === []),
     ],
 ];
 
@@ -74,8 +95,7 @@ return [
                 'front' => $stage('Front', 'sub_assembly', ['cutting']),
                 'back' => $stage('Back', 'sub_assembly', ['cutting']),
                 'assembly' => $stage('Assembly', 'sewing', ['collar', 'cuff', 'sleeve', 'front', 'back']),
-                'washing' => $stage('Washing', 'processing', ['assembly'], $optional),
-                ...$finish(['washing'], 'assembly'),
+                ...$finish(['assembly'], 'assembly'),
             ],
         ],
 
@@ -95,7 +115,7 @@ return [
                 'linking' => $stage('Linking', 'sewing', ['knitting']),
                 'trimming' => $stage('Trimming and mending', 'sewing', ['linking']),
                 'washing' => $stage('Washing', 'processing', ['trimming'], $optional),
-                ...$finish(['washing'], 'linking'),
+                ...$finish(['washing'], 'linking', false),
             ],
         ],
 
