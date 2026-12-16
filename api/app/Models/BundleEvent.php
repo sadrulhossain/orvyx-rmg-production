@@ -6,7 +6,7 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['bundle_id', 'type', 'quantity', 'fabric_used', 'note'])]
+#[Fillable(['bundle_id', 'type', 'quantity', 'fabric_used', 'note', 'piece_numbers'])]
 class BundleEvent extends Model
 {
     use Auditable;
@@ -14,6 +14,6 @@ class BundleEvent extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['quantity' => 'integer', 'fabric_used' => 'decimal:4'];
+        return ['quantity' => 'integer', 'fabric_used' => 'decimal:4', 'piece_numbers' => 'array'];
     }
 }

@@ -80,6 +80,8 @@ class QualityController extends Controller
             'operation_id' => ['nullable', 'integer', 'exists:operations,id'],
             'operator_ref' => ['nullable', 'string', 'max:40'],
             'quantity' => ['required', 'integer', 'between:1,100000'],
+            'piece_numbers' => ['nullable', 'array', 'max:10000'],
+            'piece_numbers.*' => ['integer', 'min:1'],
             'action' => ['required', Rule::in(array_keys(config('production.defect_actions')))],
             'reject_grade' => ['nullable', 'required_if:action,rejected', Rule::in(array_keys(config('defect_codes.reject_grades')))],
         ]);

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'defect_code', 'severity', 'operation_id', 'operator_ref', 'quantity', 'action', 'reject_grade', 'work_date', 'hour', 'user_id'])]
+#[Fillable(['order_id', 'stage_key', 'line_id', 'bundle_id', 'defect_code', 'severity', 'operation_id', 'operator_ref', 'quantity', 'action', 'reject_grade', 'work_date', 'hour', 'user_id', 'piece_numbers'])]
 class DefectEntry extends Model
 {
     use AttributedToOperator, Auditable;
@@ -23,6 +23,7 @@ class DefectEntry extends Model
             'quantity' => 'integer',
             'hour' => 'integer',
             'work_date' => 'date:Y-m-d',
+            'piece_numbers' => 'array',
         ];
     }
 

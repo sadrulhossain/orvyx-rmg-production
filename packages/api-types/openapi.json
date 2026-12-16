@@ -2056,14 +2056,41 @@
                                                         "style_code": {
                                                             "type": "string"
                                                         },
-                                                        "bundle_size": {}
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "by": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "number",
                                                         "status",
                                                         "style_code",
-                                                        "bundle_size"
+                                                        "approval"
                                                     ]
                                                 },
                                                 "materials": {
@@ -2203,6 +2230,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "fabric_cut": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "lay_date": {
                                                                 "type": "string"
                                                             },
@@ -2262,6 +2295,7 @@
                                                             "ratio",
                                                             "marker_length",
                                                             "marker_efficiency",
+                                                            "fabric_cut",
                                                             "lay_date",
                                                             "notes",
                                                             "rolls",
@@ -2365,14 +2399,41 @@
                                                         "style_code": {
                                                             "type": "string"
                                                         },
-                                                        "bundle_size": {}
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "by": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "number",
                                                         "status",
                                                         "style_code",
-                                                        "bundle_size"
+                                                        "approval"
                                                     ]
                                                 },
                                                 "materials": {
@@ -2512,6 +2573,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "fabric_cut": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "lay_date": {
                                                                 "type": "string"
                                                             },
@@ -2571,6 +2638,7 @@
                                                             "ratio",
                                                             "marker_length",
                                                             "marker_efficiency",
+                                                            "fabric_cut",
                                                             "lay_date",
                                                             "notes",
                                                             "rolls",
@@ -2677,14 +2745,41 @@
                                                         "style_code": {
                                                             "type": "string"
                                                         },
-                                                        "bundle_size": {}
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "by": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "number",
                                                         "status",
                                                         "style_code",
-                                                        "bundle_size"
+                                                        "approval"
                                                     ]
                                                 },
                                                 "materials": {
@@ -2824,6 +2919,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "fabric_cut": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "lay_date": {
                                                                 "type": "string"
                                                             },
@@ -2883,6 +2984,7 @@
                                                             "ratio",
                                                             "marker_length",
                                                             "marker_efficiency",
+                                                            "fabric_cut",
                                                             "lay_date",
                                                             "notes",
                                                             "rolls",
@@ -3011,14 +3113,41 @@
                                                         "style_code": {
                                                             "type": "string"
                                                         },
-                                                        "bundle_size": {}
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "by": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "number",
                                                         "status",
                                                         "style_code",
-                                                        "bundle_size"
+                                                        "approval"
                                                     ]
                                                 },
                                                 "materials": {
@@ -3158,6 +3287,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "fabric_cut": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "lay_date": {
                                                                 "type": "string"
                                                             },
@@ -3217,6 +3352,7 @@
                                                             "ratio",
                                                             "marker_length",
                                                             "marker_efficiency",
+                                                            "fabric_cut",
                                                             "lay_date",
                                                             "notes",
                                                             "rolls",
@@ -3310,14 +3446,41 @@
                                                         "style_code": {
                                                             "type": "string"
                                                         },
-                                                        "bundle_size": {}
+                                                        "approval": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "date": {
+                                                                    "type": "string"
+                                                                },
+                                                                "reference": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "by": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "date",
+                                                                "reference",
+                                                                "by"
+                                                            ]
+                                                        }
                                                     },
                                                     "required": [
                                                         "id",
                                                         "number",
                                                         "status",
                                                         "style_code",
-                                                        "bundle_size"
+                                                        "approval"
                                                     ]
                                                 },
                                                 "materials": {
@@ -3457,6 +3620,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "fabric_cut": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "lay_date": {
                                                                 "type": "string"
                                                             },
@@ -3516,6 +3685,7 @@
                                                             "ratio",
                                                             "marker_length",
                                                             "marker_efficiency",
+                                                            "fabric_cut",
                                                             "lay_date",
                                                             "notes",
                                                             "rolls",
@@ -3629,6 +3799,12 @@
                                                     "shade_lot": {
                                                         "type": "string"
                                                     },
+                                                    "first_piece": {
+                                                        "type": "integer"
+                                                    },
+                                                    "last_piece": {
+                                                        "type": "integer"
+                                                    },
                                                     "quantity": {
                                                         "type": "integer"
                                                     },
@@ -3644,6 +3820,8 @@
                                                     "colour",
                                                     "size",
                                                     "shade_lot",
+                                                    "first_piece",
+                                                    "last_piece",
                                                     "quantity",
                                                     "replaced"
                                                 ]
@@ -3708,6 +3886,18 @@
                                     "note": {
                                         "type": "string",
                                         "maxLength": 255
+                                    },
+                                    "piece_numbers": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "description": "Which pieces were found defective.",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "maxItems": 10000
                                     }
                                 },
                                 "required": [
@@ -13938,6 +14128,143 @@
                 }
             }
         },
+        "/v1/orders/{order}/approval": {
+            "put": {
+                "operationId": "order.approve",
+                "summary": "Record the buyer's approval; cutting cannot start without it",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveApprovalRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "order.unapprove",
+                "summary": "Take back an approval entered by mistake, while nothing is cut",
+                "tags": [
+                    "Order"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/OrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "certification_codes",
+                                                        "lines",
+                                                        "bom_lines",
+                                                        "packing_rule",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/orders/{order}/lines": {
             "put": {
                 "operationId": "order.lines",
@@ -18127,6 +18454,17 @@
                                         "type": "integer",
                                         "minimum": 1,
                                         "maximum": 100000
+                                    },
+                                    "piece_numbers": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "maxItems": 10000
                                     },
                                     "action": {
                                         "type": "string",
@@ -22363,6 +22701,24 @@
                     "is_abnormal": {
                         "type": "boolean"
                     },
+                    "approval_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approval_reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "approved_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "status": {
                         "type": "string"
                     },
@@ -22480,6 +22836,9 @@
                     "production_days",
                     "size_ratio",
                     "is_abnormal",
+                    "approval_date",
+                    "approval_reference",
+                    "approved_by",
                     "status",
                     "status_label",
                     "notes",
@@ -22872,6 +23231,31 @@
                 ],
                 "title": "RoleResource"
             },
+            "SaveApprovalRequest": {
+                "type": "object",
+                "description": "The buyer's approval of an order.",
+                "properties": {
+                    "approval_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "approval_reference": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "approved_by": {
+                        "type": "string",
+                        "description": "Who gave it, on the buyer's side.",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "approval_date",
+                    "approval_reference",
+                    "approved_by"
+                ],
+                "title": "SaveApprovalRequest"
+            },
             "SaveBomRequest": {
                 "type": "object",
                 "description": "The whole bill of materials of a style or an order.",
@@ -23000,10 +23384,15 @@
                 "type": "object",
                 "properties": {
                     "line_id": {
+                        "type": "integer",
+                        "description": "The cutting table."
+                    },
+                    "fabric_cut": {
                         "type": [
-                            "integer",
+                            "number",
                             "null"
-                        ]
+                        ],
+                        "description": "Left out: marker length x plies."
                     },
                     "material_id": {
                         "type": "integer"
@@ -23089,6 +23478,7 @@
                     }
                 },
                 "required": [
+                    "line_id",
                     "material_id",
                     "colour_id",
                     "ratio",

@@ -13,8 +13,9 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $order_date
  * @property Carbon $delivery_date
+ * @property Carbon|null $approval_date
  */
-#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_po', 'order_date', 'delivery_date', 'currency', 'exchange_rate', 'unit_price', 'production_days', 'size_ratio', 'status', 'notes', 'is_abnormal'])]
+#[Fillable(['number', 'buyer_id', 'style_id', 'buyer_po', 'order_date', 'delivery_date', 'currency', 'exchange_rate', 'unit_price', 'production_days', 'size_ratio', 'status', 'notes', 'is_abnormal', 'approval_date', 'approval_reference', 'approved_by'])]
 class Order extends Model
 {
     use Auditable;
@@ -25,7 +26,7 @@ class Order extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['buyer_id' => 'integer', 'style_id' => 'integer', 'order_date' => 'date:Y-m-d', 'delivery_date' => 'date:Y-m-d', 'exchange_rate' => 'decimal:6', 'unit_price' => 'integer', 'production_days' => 'integer', 'size_ratio' => 'array', 'is_abnormal' => 'boolean'];
+        return ['buyer_id' => 'integer', 'style_id' => 'integer', 'order_date' => 'date:Y-m-d', 'delivery_date' => 'date:Y-m-d', 'exchange_rate' => 'decimal:6', 'unit_price' => 'integer', 'production_days' => 'integer', 'size_ratio' => 'array', 'is_abnormal' => 'boolean', 'approval_date' => 'date:Y-m-d'];
     }
 
     /** @return BelongsTo<Buyer, $this> */

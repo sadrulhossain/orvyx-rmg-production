@@ -6,6 +6,7 @@ import { body, ContextFields, digits, emptyContext, focusField, hourLabel, useDa
 import { FormField } from '../components/FormField'
 import { IconButton } from '../components/IconButton'
 import { Section, td, th, useSave } from '../components/orders/shared'
+import { pieceList } from '../lib/orders'
 
 interface Entry {
   id: number
@@ -33,7 +34,7 @@ interface Rework {
   quantity: number
 }
 
-const emptyDefect = () => ({ ...emptyContext(), defect_code: '', operation_id: '', operator_ref: '', quantity: '1', action: 'rework', reject_grade: '' })
+const emptyDefect = () => ({ ...emptyContext(), piece_numbers: '', defect_code: '', operation_id: '', operator_ref: '', quantity: '1', action: 'rework', reject_grade: '' })
 
 export function QualityPage() {
   const can = useAuth((s) => s.can)
@@ -118,10 +119,10 @@ function DefectForm({ options, values, setValues }: { options: FloorOptions; val
   const form = useRef<HTMLFormElement>(null)
   const change = (next: Partial<Defect>) => setValues((v) => ({ ...v, ...next }))
   const save = useSave(
-    () => api.request('POST', '/v1/quality/defects' as never, { body: body(values) }),
+    () => api.request('POST', '/v1/quality/defects' as never, { body: { ...(body(values) as object), piece_numbers: pieceList(values.piece_numbers) } as never }),
     'Defect recorded',
     () => {
-      change({ bundle_code: '', defect_code: '', quantity: '1' })
+      change({ bundle_code: '', defect_code: '', piece_numbers: '', quantity: '1' })
       focusField(form.current, 'bundle_code')
     },
   )
@@ -143,6 +144,7 @@ function DefectForm({ options, values, setValues }: { options: FloorOptions; val
           <FormField label="Operation" name="operation_id" type="select" value={values.operation_id} options={options.operations.map((o) => ({ value: o.id, label: `${o.code} - ${o.name}` }))} onChange={(v) => change({ operation_id: String(v) })} />
           <FormField label="Operator number" name="operator_ref" value={values.operator_ref} onChange={(v) => change({ operator_ref: String(v) })} />
           <FormField label="Pieces" name="quantity" required value={values.quantity} onChange={(v) => change({ quantity: digits(v) })} />
+          <FormField label="Piece numbers (optional, with a bundle)" name="piece_numbers" value={values.piece_numbers} onChange={(v) => change({ piece_numbers: String(v) })} />
           <FormField label="Outcome" name="action" type="select" required value={values.action} options={options.actions} onChange={(v) => change({ action: String(v), reject_grade: '' })} />
           {values.action === 'rejected' && <FormField label="Reject grade" name="reject_grade" type="select" required value={values.reject_grade} options={options.reject_grades} onChange={(v) => change({ reject_grade: String(v) })} />}
         </div>

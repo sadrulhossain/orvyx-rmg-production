@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Bundle;
 use App\Models\Lay;
 use App\Models\Order;
 use App\Support\Audit;
@@ -26,22 +27,31 @@ class Cutting
                 throw ValidationException::withMessages(['lay' => 'This lay is already cut.']);
             }
 
-            $size = $order->plan()->value('batch_size') ?? config('production.batch_size');
             $number = (int) $order->bundles()->max('number');
             $now = now();
             $rows = [];
 
-            // A bundle never mixes shades: pieces are totalled per shade lot, then split.
-            foreach ($lay->rolls->groupBy('shade_lot') as $shade => $rolls) {
+            $this->requireApproval($order);
+
+            // One bundle for each piece position of a size on the marker, holding that piece from every ply.
+            // A bundle never mixes shades: each shade lot is its own run of ply numbers.
+            $first = 1;
+
+            foreach ($lay->rolls->sortBy('id')->groupBy('shade_lot') as $shade => $rolls) {
+                $plies = (int) $rolls->sum('plies');
+
                 foreach ($lay->ratio as $marker) {
-                    for ($left = $rolls->sum('plies') * $marker['pieces']; $left > 0; $left -= $size) {
+                    for ($position = 1; $position <= $marker['pieces']; $position++) {
                         $rows[] = [
                             'order_id' => $order->id, 'lay_id' => $lay->id, 'number' => ++$number,
-                            'colour_id' => $lay->colour_id, 'size_id' => $marker['size_id'], 'shade_lot' => (string) $shade,
-                            'quantity' => min($left, $size), 'created_at' => $now, 'updated_at' => $now,
+                            'colour_id' => $lay->colour_id, 'size_id' => $marker['size_id'], 'marker_position' => $position,
+                            'shade_lot' => (string) $shade, 'first_piece' => $first, 'quantity' => $plies,
+                            'created_at' => $now, 'updated_at' => $now,
                         ];
                     }
                 }
+
+                $first += $plies;
 
                 if (count($rows) > config('orders.max_batches')) {
                     throw ValidationException::withMessages(['lay' => 'This lay would make too many bundles. Split it.']);
@@ -101,6 +111,46 @@ class Cutting
         }
     }
 
+    /** Cutting starts only once the buyer has approved; nothing else is checked. */
+    public function requireApproval(Order $order): void
+    {
+        if ($order->approval_date === null) {
+            throw ValidationException::withMessages(['order' => 'Record the buyer approval on the order before cutting.']);
+        }
+    }
+
+    /**
+     * Numbers of the defective pieces must be pieces of the bundle, one for each piece reported.
+     *
+     * @param  list<int|string>|null  $numbers
+     * @return list<int>|null
+     */
+    public static function pieceNumbers(?Bundle $bundle, ?array $numbers, int $quantity): ?array
+    {
+        if ($numbers === null || $numbers === []) {
+            return null;
+        }
+
+        $refuse = fn (string $message) => throw ValidationException::withMessages(['piece_numbers' => $message]);
+
+        if ($bundle === null) {
+            $refuse('Piece numbers need a bundle.');
+        }
+
+        $numbers = array_values(array_unique(array_map('intval', $numbers)));
+        sort($numbers);
+
+        if (count($numbers) !== $quantity) {
+            $refuse("Give {$quantity} different piece numbers, one for each defective piece.");
+        }
+
+        if ($numbers[0] < $bundle->first_piece || end($numbers) > $bundle->lastPiece()) {
+            $refuse("This bundle holds pieces {$bundle->first_piece} to {$bundle->lastPiece()}.");
+        }
+
+        return $numbers;
+    }
+
     /**
      * Pieces cut against ordered, per colour and size.
      *
@@ -143,6 +193,15 @@ class Cutting
                 where l.order_id = ? and l.status = 'cut'
                 group by l.material_id
             ),
+            cut_length as (
+                select material_id, sum(coalesce(fabric_cut, marker_length * (select sum(plies) from lay_rolls where lay_id = lays.id))) as quantity
+                from lays
+                where order_id = ? and status = 'cut'
+                group by material_id
+            ),
+            allowance as (
+                select material_id, max(wastage_percent) as percent from order_bom_lines where order_id = ? group by material_id
+            ),
             replaced as (
                 select l.material_id, sum(e.fabric_used) as quantity
                 from lays l join bundles u on u.lay_id = l.id join bundle_events e on e.bundle_id = u.id
@@ -152,14 +211,20 @@ class Cutting
             select m.id as material_id, m.code, m.name, n.code as unit_code,
                    coalesce(a.quantity, 0)::numeric(18,4) as allowed,
                    (coalesce(d.quantity, 0) + coalesce(p.quantity, 0))::numeric(18,4) as used,
-                   (coalesce(a.quantity, 0) - coalesce(d.quantity, 0) - coalesce(p.quantity, 0))::numeric(18,4) as balance
+                   (coalesce(a.quantity, 0) - coalesce(d.quantity, 0) - coalesce(p.quantity, 0))::numeric(18,4) as balance,
+                   coalesce(c.quantity, 0)::numeric(18,4) as cut,
+                   round((coalesce(d.quantity, 0) + coalesce(p.quantity, 0) - coalesce(c.quantity, 0)) * 100
+                       / nullif(coalesce(d.quantity, 0) + coalesce(p.quantity, 0), 0), 2)::numeric(7,2) as wastage_percent,
+                   coalesce(w.percent, 0)::numeric(5,2) as allowance_percent
             from cut_fabric f
             join materials m on m.id = f.material_id
             join units n on n.id = m.unit_id
             left join allowed a on a.material_id = m.id
             left join used d on d.material_id = m.id
             left join replaced p on p.material_id = m.id
+            left join cut_length c on c.material_id = m.id
+            left join allowance w on w.material_id = m.id
             order by m.code
-            SQL, [$order->id, $order->id, $order->id, $order->id]);
+            SQL, [$order->id, $order->id, $order->id, $order->id, $order->id, $order->id]);
     }
 }

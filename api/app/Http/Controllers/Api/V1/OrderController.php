@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\SaveApprovalRequest;
 use App\Http\Requests\Api\V1\SaveBomRequest;
 use App\Http\Requests\Api\V1\SaveOrderLinesRequest;
 use App\Http\Requests\Api\V1\SaveOrderSplitRequest;
@@ -217,6 +218,30 @@ class OrderController extends Controller
         return $this->detail($order->refresh());
     }
 
+    /** Record the buyer's approval; cutting cannot start without it */
+    public function approve(SaveApprovalRequest $request, Order $order): OrderResource
+    {
+        $this->requireOpen($order);
+        $order->update($request->validated());
+
+        return $this->detail($order);
+    }
+
+    /** Take back an approval entered by mistake, while nothing is cut */
+    public function unapprove(Order $order): OrderResource
+    {
+        Gate::authorize('update', $order);
+        $this->requireOpen($order);
+
+        if ($order->lays()->where('status', 'cut')->exists()) {
+            throw ValidationException::withMessages(['order' => 'Fabric of this order is already cut.']);
+        }
+
+        $order->update(['approval_date' => null, 'approval_reference' => null, 'approved_by' => null]);
+
+        return $this->detail($order);
+    }
+
     /** Delete a draft order */
     public function destroy(Order $order, DocumentStore $documents): Response
     {
@@ -235,6 +260,13 @@ class OrderController extends Controller
     private function detail(Order $order): OrderResource
     {
         return new OrderResource($order->load(self::DETAIL)->loadSum('lines', 'quantity'));
+    }
+
+    private function requireOpen(Order $order): void
+    {
+        if (! $order->isOpen()) {
+            throw ValidationException::withMessages(['order' => 'A closed or cancelled order cannot be changed.']);
+        }
     }
 
     private function requireEditable(Order $order): void

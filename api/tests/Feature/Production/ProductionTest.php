@@ -6,6 +6,7 @@ use App\Models\Machine;
 use App\Models\Operation;
 use App\Models\Order;
 use App\Models\Section;
+use App\Models\User;
 use App\Services\LineLoading;
 use Database\Seeders\ProductionModuleSeeder;
 use Database\Seeders\RolesSeeder;
@@ -35,8 +36,19 @@ function plannedOrder(object $test): int
     $id = makeOrder($test, $f, [[$f['red'], $f['m'], 30], [$f['red'], $f['xl'], 13]]);
     $test->patchJson("/api/v1/orders/{$id}/status", ['status' => 'confirmed'])->assertOk();
     $test->putJson("/api/v1/orders/{$id}/plan", ['batch_size' => 12, 'material_need_by' => '2026-12-15', 'cutting_start' => '2026-12-20'])->assertOk();
+    approveOrder($test, $id);
 
     return $id;
+}
+
+function approveOrder(object $test, int $id): void
+{
+    $test->putJson("/api/v1/orders/{$id}/approval", ['approval_date' => '2026-12-01', 'approval_reference' => 'APP-1', 'approved_by' => 'Buyer QA'])->assertOk();
+}
+
+function cuttingTable(string $code = 'CT9'): int
+{
+    return Line::query()->where('code', $code)->value('id') ?? makeLine($code, 'cutting')->id;
 }
 
 function makeLine(string $code, string $type, int $operators = 20): Line
@@ -144,7 +156,7 @@ it('loads a stage on a matching line from the style standard times', function ()
 it('cuts a lay into bundles of one size and one shade and tracks the fabric', function () {
     $order = plannedOrder($this);
     $lay = [
-        'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 3.2, 'lay_date' => '2026-12-20',
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 3, 'lay_date' => '2026-12-20',
         'ratio' => [['size_id' => $this->f['m'], 'pieces' => 2], ['size_id' => $this->f['xl'], 'pieces' => 1]],
         'rolls' => [
             ['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 10, 'fabric_used' => 33],
@@ -159,16 +171,16 @@ it('cuts a lay into bundles of one size and one shade and tracks the fabric', fu
     $this->postJson("/api/v1/lays/{$id}/cut")->assertUnprocessable();
     $this->putJson("/api/v1/lays/{$id}", $lay)->assertUnprocessable();
 
-    // Shade A: 20 M (12+8) and 10 XL; shade B: 10 M and 5 XL.
-    expect(Bundle::orderBy('number')->get()->map(fn (Bundle $b) => "{$b->shade_lot}:{$b->quantity}")->all())
-        ->toBe(['A:12', 'A:8', 'A:10', 'B:10', 'B:5']);
+    // One bundle per marker position and shade: pieces 1-10 are shade A, 11-15 shade B.
+    expect(Bundle::orderBy('number')->get()->map(fn (Bundle $b) => "{$b->shade_lot}:{$b->first_piece}-{$b->lastPiece()}")->all())
+        ->toBe(['A:1-10', 'A:1-10', 'A:1-10', 'B:11-15', 'B:11-15', 'B:11-15']);
 
     $view = $this->getJson("/api/v1/orders/{$order}/cutting")->assertOk();
     // Allowed for 45 pieces: 45 x 1.5 x 1.04 = 70.2; used 50.
     expect($view->json('data.fabric.0'))->toMatchArray(['allowed' => '70.2000', 'used' => '50.0000', 'balance' => '20.2000'])
         ->and(collect($view->json('data.counts'))->firstWhere('size_id', $this->f['m']))->toMatchArray(['ordered' => 30, 'cut' => 30]);
 
-    $bundle = $this->getJson("/api/v1/orders/{$order}/bundles?lay_id={$id}")->assertJsonCount(5, 'data')->assertJsonPath('data.0.code', 'PO-1#1')->json('data.0.id');
+    $bundle = $this->getJson("/api/v1/orders/{$order}/bundles?lay_id={$id}")->assertJsonCount(6, 'data')->assertJsonPath('data.0.code', 'PO-1#1')->json('data.0.id');
 
     $this->postJson("/api/v1/bundles/{$bundle}/replacements", ['quantity' => 2, 'fabric_used' => 3, 'note' => 'Oil stain'])->assertCreated();
     $this->getJson("/api/v1/orders/{$order}/cutting")->assertJsonPath('data.fabric.0.used', '53.0000');
@@ -181,7 +193,7 @@ it('cuts a lay into bundles of one size and one shade and tracks the fabric', fu
 it('takes back a cut with nothing recorded against it', function () {
     $order = plannedOrder($this);
     $id = $this->postJson("/api/v1/orders/{$order}/lays", [
-        'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-20',
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-20',
         'ratio' => [['size_id' => $this->f['m'], 'pieces' => 1]],
         'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 30, 'fabric_used' => 45]],
     ])->json('data.lays.0.id');
@@ -210,7 +222,7 @@ it('frees the lines and freezes the lays of a cancelled order', function () {
     $line = makeLine('L1', 'sewing');
     $this->postJson('/api/v1/line-allocations', ['order_id' => $order, 'line_id' => $line->id, 'stage_key' => 'assembly', 'quantity' => 10, 'start_date' => '2026-12-20', 'hourly_target' => 5])->assertCreated();
     $lay = [
-        'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-20',
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-20',
         'ratio' => [['size_id' => $this->f['m'], 'pieces' => 1]],
         'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 5, 'fabric_used' => 8]],
     ];
@@ -220,4 +232,84 @@ it('frees the lines and freezes the lays of a cancelled order', function () {
 
     $this->getJson('/api/v1/line-allocations?from=2026-12-01')->assertJsonCount(0, 'data.lines.0.allocations');
     $this->putJson("/api/v1/lays/{$id}", $lay)->assertUnprocessable();
+});
+
+it('makes a bundle per piece position on the marker, numbered by ply', function () {
+    $order = plannedOrder($this);
+    $lay = [
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 2, 'lay_date' => '2026-12-20',
+        'ratio' => [['size_id' => $this->f['m'], 'pieces' => 2]],
+        'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 70, 'fabric_used' => 150]],
+    ];
+    $id = $this->postJson("/api/v1/orders/{$order}/lays", $lay)->assertCreated()->assertJsonPath('data.lays.0.fabric_cut', '140.0000')->json('data.lays.0.id');
+    $this->postJson("/api/v1/lays/{$id}/cut")->assertOk();
+
+    $this->getJson("/api/v1/orders/{$order}/bundles")->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.first_piece', 1)->assertJsonPath('data.0.last_piece', 70)
+        ->assertJsonPath('data.1.first_piece', 1)->assertJsonPath('data.1.last_piece', 70);
+    expect((int) Bundle::sum('quantity'))->toBe(140);
+
+    // Defective pieces are named by number: inside the bundle, one for each.
+    $bundle = Bundle::query()->value('id');
+    $entry = ['quantity' => 2, 'fabric_used' => 1, 'note' => 'Hole'];
+    foreach ([[3], [3, 71]] as $numbers) {
+        $this->postJson("/api/v1/bundles/{$bundle}/replacements", [...$entry, 'piece_numbers' => $numbers])
+            ->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['piece_numbers']]]);
+    }
+    $this->postJson("/api/v1/bundles/{$bundle}/replacements", [...$entry, 'piece_numbers' => [9, 3]])->assertCreated();
+    expect(Bundle::find($bundle)->events()->value('piece_numbers'))->toBe([3, 9]);
+});
+
+it('refuses cut entry until the buyer approval is recorded', function () {
+    $order = plannedOrder($this);
+    $this->deleteJson("/api/v1/orders/{$order}/approval")->assertOk()->assertJsonPath('data.approval_date', null);
+    $lay = [
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1, 'lay_date' => '2026-12-20',
+        'ratio' => [['size_id' => $this->f['m'], 'pieces' => 1]],
+        'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 5, 'fabric_used' => 8]],
+    ];
+
+    $this->postJson("/api/v1/orders/{$order}/lays", $lay)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['order']]]);
+    $this->putJson("/api/v1/orders/{$order}/approval", [])->assertUnprocessable()
+        ->assertJsonStructure(['error' => ['details' => ['approval_date', 'approval_reference', 'approved_by']]]);
+    approveOrder($this, $order);
+    $id = $this->postJson("/api/v1/orders/{$order}/lays", $lay)->assertCreated()->json('data.lays.0.id');
+    $this->postJson("/api/v1/lays/{$id}/cut")->assertOk();
+    $this->deleteJson("/api/v1/orders/{$order}/approval")->assertUnprocessable();
+});
+
+it('reports fabric wastage against the bill of materials allowance', function () {
+    $order = plannedOrder($this);
+    $lay = [
+        'line_id' => cuttingTable(), 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 3, 'lay_date' => '2026-12-20',
+        'ratio' => [['size_id' => $this->f['m'], 'pieces' => 2]],
+        'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 10, 'fabric_used' => 32]],
+    ];
+
+    $this->postJson("/api/v1/orders/{$order}/lays", [...$lay, 'fabric_cut' => 33])->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['fabric_cut']]]);
+    $id = $this->postJson("/api/v1/orders/{$order}/lays", $lay)->assertCreated()->json('data.lays.0.id');
+    $this->postJson("/api/v1/lays/{$id}/cut")->assertOk();
+
+    // (32 - 30) / 32 = 6.25 percent against an allowance of 4.
+    expect($this->getJson("/api/v1/orders/{$order}/cutting")->json('data.fabric.0'))
+        ->toMatchArray(['used' => '32.0000', 'cut' => '30.0000', 'wastage_percent' => '6.25', 'allowance_percent' => '4.00']);
+});
+
+it('keeps one cutting user per table', function () {
+    $order = plannedOrder($this);
+    $table = cuttingTable();
+    $mine = User::factory()->create();
+    $other = User::factory()->create();
+    $lay = [
+        'line_id' => $table, 'material_id' => $this->f['fabric'], 'colour_id' => $this->f['red'], 'marker_length' => 1, 'lay_date' => '2026-12-20',
+        'ratio' => [['size_id' => $this->f['m'], 'pieces' => 1]],
+        'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 5, 'fabric_used' => 8]],
+    ];
+
+    actingAsRole('staffer', ['line_staff.view', 'line_staff.update']);
+    $this->putJson("/api/v1/line-staff/{$table}", ['user_ids' => [$mine->id, $other->id]])->assertUnprocessable();
+    $this->putJson("/api/v1/line-staff/{$table}", ['user_ids' => [$mine->id]])->assertOk();
+
+    actingAsRole('cutter', ['cutting.view', 'cutting.create']);
+    $this->postJson("/api/v1/orders/{$order}/lays", $lay)->assertForbidden();
 });

@@ -6,6 +6,7 @@ import { useAuth } from '../auth/store'
 import { ConfirmDialog, Modal } from '../components/ConfirmDialog'
 import { CrudForm, type Row } from '../components/CrudPage'
 import { IconButton } from '../components/IconButton'
+import { Approval } from '../components/orders/Approval'
 import { BomEditor } from '../components/orders/BomEditor'
 import { Documents } from '../components/orders/Documents'
 import { LineSetupPlanner } from '../components/orders/LineSetupPlanner'
@@ -89,6 +90,7 @@ export function OrderDetailPage() {
         </div>
       </header>
 
+      <Approval key={`a${order.approval_date}${order.approval_reference}${order.approved_by}`} order={order} editable={canUpdate && open} />
       {changeable && <SplitQuantities key={`s${JSON.stringify(order.size_ratio)}${order.quantity}`} order={order} />}
       <Quantities key={`q${JSON.stringify(order.lines)}${changeable}`} order={order} editable={changeable} />
       <BomEditor

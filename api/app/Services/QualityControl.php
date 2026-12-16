@@ -36,6 +36,7 @@ class QualityControl
                 'reject_grade' => $data['action'] === 'rejected' ? $data['reject_grade'] : null,
                 'severity' => DefectCode::query()->where('code', $data['defect_code'])->value('severity'),
                 'bundle_id' => $bundle?->id,
+                'piece_numbers' => Cutting::pieceNumbers($bundle, $data['piece_numbers'] ?? null, (int) $data['quantity']),
                 'user_id' => $userId,
             ]);
 

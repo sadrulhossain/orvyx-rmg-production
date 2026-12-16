@@ -119,6 +119,8 @@ Route::prefix('v1')->group(function (): void {
         Route::put('styles/{style}/bom', [StyleController::class, 'bom']);
         Route::post('styles/{style}/documents', [DocumentController::class, 'storeForStyle']);
         Route::apiResource('styles', StyleController::class);
+        Route::put('orders/{order}/approval', [OrderController::class, 'approve']);
+        Route::delete('orders/{order}/approval', [OrderController::class, 'unapprove']);
         Route::put('orders/{order}/lines', [OrderController::class, 'lines']);
         Route::put('orders/{order}/split', [OrderController::class, 'split']);
         Route::put('orders/{order}/bom', [OrderController::class, 'bom']);

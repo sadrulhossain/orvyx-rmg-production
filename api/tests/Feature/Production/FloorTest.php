@@ -33,11 +33,12 @@ function floorPermissions(): array
     ];
 }
 
-/** Cuts 20 red M shirts into bundles of 12 and 8; returns the lay. */
+/** Cuts 20 red M shirts into one bundle (one marker position, 20 plies); returns the lay. */
 function cutShirts(object $test): int
 {
+    approveOrder($test, $test->order);
     $id = $test->postJson("/api/v1/orders/{$test->order}/lays", [
-        'material_id' => $test->f['fabric'], 'colour_id' => $test->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-08',
+        'line_id' => cuttingTable(), 'material_id' => $test->f['fabric'], 'colour_id' => $test->f['red'], 'marker_length' => 1.5, 'lay_date' => '2026-12-08',
         'ratio' => [['size_id' => $test->f['m'], 'pieces' => 1]],
         'rolls' => [['roll_number' => 'R1', 'shade_lot' => 'A', 'plies' => 20, 'fabric_used' => 30]],
     ])->json('data.lays.0.id');
@@ -138,7 +139,7 @@ it('counts a bundle through a stage once', function () {
     $prep = makeLine('P1', 'sub_assembly');
     $at = ['line_id' => $prep->id, 'bundle_code' => 'PO-1#1'];
 
-    count_($this, 'collar', 12, 12, $at)->assertCreated();
+    count_($this, 'collar', 20, 20, $at)->assertCreated();
     count_($this, 'collar', 1, 0, $at)->assertUnprocessable()->assertJsonStructure(['error' => ['details' => ['bundle_code']]]);
     count_($this, 'collar', 1, 0, [...$at, 'bundle_code' => 'PO-1#9'])->assertUnprocessable();
 });
