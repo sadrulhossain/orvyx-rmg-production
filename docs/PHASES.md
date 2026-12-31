@@ -21,6 +21,7 @@ Tick a phase only when it is finished and committed. Each phase has its own bran
 | [x] | RP14 | Cutting | `feature/phase-rp14-cutting` |
 | [x] | RP15 | Finishing, QC and packing | `feature/phase-rp15-finishing-qc-packing` |
 | [x] | RP16 | Learning and suggestions (after the first real orders) | `feature/phase-rp16-learning-suggestions` |
+| [x] | RP17 | Security fix: update the PHP packages with open advisories so `composer audit` passes | `feature/phase-rp17-security-bump` |
 
 ## Foundation additions
 

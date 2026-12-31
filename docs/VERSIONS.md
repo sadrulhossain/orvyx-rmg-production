@@ -21,7 +21,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | dedoc/scramble | 0.13.53 | 0.13.53 | https://packagist.org/packages/dedoc/scramble#v0.13.53 | 2026-11-12 | n/a (composer) |
 | laravel/passport | 13.11.0 | 13.11.0 | https://packagist.org/packages/laravel/passport#v13.11.0 | 2026-11-12 | n/a (composer) |
 | spatie/laravel-permission | 8.5.0 | 8.5.0 | https://packagist.org/packages/spatie/laravel-permission#8.5.0 | 2026-11-12 | n/a (composer) |
-| phpseclib/phpseclib | 4.0.4 | 4.0.4 | https://packagist.org/packages/phpseclib/phpseclib#4.0.4 | 2026-11-20 | n/a (composer, via Passport) |
+| phpseclib/phpseclib | 4.0.5 | 4.0.5 | https://packagist.org/packages/phpseclib/phpseclib#4.0.5 | 2026-12-31 | n/a (composer, via Passport) |
 | pnpm | 12.18.0 | 12.18.0 | https://www.npmjs.com/package/pnpm/v/12.18.0 | 2026-11-12 | n/a (corepack, `packageManager` in root package.json) |
 | tailwindcss | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/tailwindcss/v/4.3.5 | 2026-11-12 | n/a (npm) |
 | @tailwindcss/vite | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/@tailwindcss/vite/v/4.3.5 | 2026-11-12 | n/a (npm) |
@@ -41,4 +41,5 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 - 2026-12-07: laravel/framework 13.45.0 and Symfony 8.2.0 for the advisories of 2026-11-25; `composer audit` and `pnpm audit` clean.
 - 2026-12-14: laravel/framework 13.46.0, lcobucci/jwt 5.7.0 and phpseclib 4.0.4 for the open advisories; `composer audit` clean.
 - 2026-12-16: Symfony 8.2.2 for the advisories published that day; `composer audit` clean.
+- 2026-12-31: phpseclib 4.0.5, guzzle 8.9.1, email-validator 4.0.7, commonmark 2.13.2, carbon 3.17.0 and nette/utils 4.1.7 for the open advisories; `composer audit` clean.
 - Floors equal pins and are enforced by `node scripts/check-floors.mjs`.
