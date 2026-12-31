@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Security: updated phpseclib, guzzle, email-validator, commonmark, carbon and nette/utils for open advisories.
+- Cache, sessions and queue moved to Redis. Before upgrading, add `REDIS_VERSION`, `PHPREDIS_VERSION` and `REDIS_PASSWORD` to `.env.prod`; see docs/UPGRADE.md.
 - RP7: production, quality and fabric utilisation reports with CSV; operator PINs for shared station computers; sign-in, sign-out and failed sign-in in the audit log; demo data; user guide. Production images apply Alpine updates; nginx 1.30.7 (set `NGINX_VERSION` in your env file).
 - RP6: live section and line dashboard with an hourly chart, wall board, planner list, and in-app and email alerts. New settings: factory time zone and alert emails.
 - RP5: cartons by the packing rule, packing lists, delivery notes (both printable), buyer returns; orders move to packed and delivered from these screens.

@@ -24,5 +24,9 @@ zcat "$dir/uploads.tar.gz" | $COMPOSE exec -T php sh -c 'tar -C "$UPLOADS_CONTAI
 echo "restore: oauth keys"
 zcat "$dir/oauth-keys.tar.gz" | $COMPOSE exec -T php sh -c 'tar -C /var/www/api/storage -xf - && chown www-data:www-data /var/www/api/storage/oauth-*.key && chmod 600 /var/www/api/storage/oauth-*.key'
 
+# Cache, sessions and queued jobs belong to the data that was just replaced.
+echo "restore: flush redis"
+$COMPOSE exec -T redis redis-cli FLUSHALL </dev/null >/dev/null
+
 $COMPOSE restart php php-queue php-scheduler
 echo "restore: done"

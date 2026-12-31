@@ -6,6 +6,8 @@ Log of architecture decisions. Format: `## NNN - Title` / Date / Decision.
 Laravel serves routes under `/api/v1` (plus the sign-in pages). Every exception renders as `{"error": {"code", "message", "details"?}}` via `App\Exceptions\JsonErrorRenderer`; 5xx messages are hidden unless `APP_DEBUG`. Scramble serves the API reference at `/docs/api` (local only).
 
 ## 002 - PostgreSQL 18, no Redis
+Superseded by 032.
+
 Cache, sessions and queue use the database drivers. Dashboards poll; there are no websockets. Tests run in the php container against `<POSTGRES_DB>_testing`, never the dev database.
 
 ## 003 - Sign-in: Authorization Code + PKCE (Passport 13)
@@ -94,3 +96,6 @@ Passport 13.11.0 requires exactly 4.0.1, which has advisory PKSA-h7cz-q7zq-mdkt.
 
 ## 031 - Learning and suggestions
 2026-12-16. Values are learned on request per garment type from the hourly counts and line setups of packed, delivered or closed orders not marked abnormal; nothing is stored or sent outside. A line is past its ramp-up from the first day whose hourly rate (regular hours) reaches 90% of its best day (`config/learning.php`). Normal output is the average over orders of the rate after ramp-up; machine-minutes per piece of a process (machines x 60 / rate) is the lowest over the orders, using the line setup as it now stands. Ramp day d is the d-th day with entries, as a percent of the line's share / setup days, averaged over orders; lines needed with ramp counts each day as that percent against the line's own steady level, at most 1. The planner can type a rate, machine-minutes, standard minutes or a ramp percent over them (`planner_values`). Suggestions show on the planner's line setup and the quotation beside the chosen values and change nothing. With standard minutes entered, each process shows pieces x SMV / (its operators x regular minutes entered) and the observed SMV / machine-minutes.
+
+## 032 - Cache, sessions and queue on Redis
+2026-12-31, at the client's request. One Redis service with the phpredis extension, no published port, a password in production, the append-only file on its own volume. Failed jobs and job batches stay in PostgreSQL. Jobs are queued after the database commit. Redis is not backed up: nothing in it is a record, and restoring old queued jobs could send mail twice. `restore.sh` flushes it.

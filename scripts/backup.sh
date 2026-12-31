@@ -1,6 +1,6 @@
 #!/bin/sh
 # Backup: database dump + uploads + OAuth keys into backups/<timestamp>/, old backups pruned.
-# PostgreSQL is the database (pg_dump); the stack has no Redis, so there is nothing else to dump.
+# PostgreSQL is the database (pg_dump). Redis holds only cache, sessions and queued jobs, so it is not backed up.
 # Defaults to the production stack. Set COMPOSE to back up another one, e.g. COMPOSE="docker compose" for dev.
 #   sh scripts/backup.sh            # KEEP_DAYS=14 BACKUP_DIR=backups
 set -eu

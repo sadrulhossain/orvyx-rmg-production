@@ -27,7 +27,7 @@ each service lists its own `environment:` (no `env_file`). Commit only `*.exampl
 
 `php*` = php, php-queue, php-scheduler.
 
-Read from `api/.env` (not compose; see `api/.env.example`, `config/access.php`): `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (seeder skips if empty), `OAUTH_ADMIN_CLIENT_ID` (fixed UUID), `OAUTH_ADMIN_REDIRECT_URI`. Fixed in compose for php*: `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` = database, `LOG_CHANNEL` = stderr, `DB_CONNECTION` = pgsql.
+Read from `api/.env` (not compose; see `api/.env.example`, `config/access.php`): `SUPERADMIN_NAME`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (seeder skips if empty), `OAUTH_ADMIN_CLIENT_ID` (fixed UUID), `OAUTH_ADMIN_REDIRECT_URI`. Fixed in compose for php*: `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` = redis, `REDIS_HOST` = redis, `LOG_CHANNEL` = stderr, `DB_CONNECTION` = pgsql.
 
 ## Production (docker-compose.prod.yml, `.env.prod`)
 
@@ -41,6 +41,7 @@ Template: `.env.prod.example`.
 | HTTP_PORT / HTTPS_PORT | nginx | published ports, default 80 / 443. The only published ports of the stack |
 | TLS_CERT_DIR | nginx | host directory with `fullchain.pem` and `privkey.pem`, mounted read-only; one certificate for the three names |
 | POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD | postgres, php* | passwords required; the database is not published |
+| REDIS_PASSWORD | redis, php* | required; Redis is not published |
 | UPLOADS_CONTAINER_PATH / UPLOADS_MAX_MB | php*, nginx | uploads volume mount path (same in all three) and size limit |
 | SUPERADMIN_NAME / SUPERADMIN_EMAIL / SUPERADMIN_PASSWORD | php* | read by the seeder; email and password required |
 | OAUTH_ADMIN_CLIENT_ID | php*, nginx build | public PKCE client id, baked into the admin build; the redirect URI is derived (`https://admin.<domain>/auth/callback`) |
@@ -48,4 +49,4 @@ Template: `.env.prod.example`.
 | LOG_LEVEL | php* | default `warning`; logs go to the container's stderr (rotated, 3 x 10 MB) |
 | CORS_ALLOWED_ORIGINS, TRUSTED_PROXY_CIDR | php*, nginx | see the dev table above and docs/SECURITY.md |
 
-Set by compose, not by you: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, cache/session/queue on the database.
+Set by compose, not by you: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, cache/session/queue on Redis.

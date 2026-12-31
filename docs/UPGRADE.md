@@ -28,6 +28,15 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec php php arti
 
 Finish with the checks from DEPLOY.md step 5, sign in to the admin and open the Audit log: your own sign-in changes should appear as soon as you edit something.
 
+### Moving to Redis (once)
+
+Before the upgrade, add `REDIS_VERSION`, `PHPREDIS_VERSION` and `REDIS_PASSWORD` to `.env.prod` (see `.env.prod.example`).
+After it, the API sign-in page asks for the password again. Run the jobs still waiting in the old database queue:
+
+```sh
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec php-queue php artisan queue:work database --stop-when-empty
+```
+
 ## Upgrade pinned software
 
 The single source of truth is [VERSIONS.md](VERSIONS.md): a **pin** (what we build against) and a **floor** (never go below). The routine, in a branch:
