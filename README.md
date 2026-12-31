@@ -1,6 +1,6 @@
 # RMG Production
 
-Garment factory production, from the order plan to packing and delivery. A Laravel API and a React admin app; PostgreSQL for data, cache, queue and sessions. English only, one factory per installation. Scope: [docs/OVERVIEW.md](docs/OVERVIEW.md); progress: [docs/PHASES.md](docs/PHASES.md).
+Garment factory production, from the order plan to packing and delivery. A Laravel API and a React admin app; PostgreSQL for data; cache, queue and sessions are in Redis. English only, one factory per installation. Scope: [docs/OVERVIEW.md](docs/OVERVIEW.md); progress: [docs/PHASES.md](docs/PHASES.md).
 
 ## Quick start (development)
 

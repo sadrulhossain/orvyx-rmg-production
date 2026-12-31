@@ -6,6 +6,7 @@ FROM composer:${COMPOSER_VERSION} AS composer
 
 # opcache is built into PHP 8.5 (no extension to install); docker/prod/opcache.ini tunes it.
 FROM php:${PHP_VERSION}-fpm-alpine
+ARG PHPREDIS_VERSION
 ARG UPLOADS_CONTAINER_PATH=/var/www/uploads
 
 # apk upgrade: Alpine security fixes released after the base image was built.
@@ -14,6 +15,8 @@ RUN apk upgrade --no-cache \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS libwebp-dev libjpeg-turbo-dev libpng-dev postgresql-dev \
  && docker-php-ext-configure gd --with-webp --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pcntl \
+ && pecl install "redis-${PHPREDIS_VERSION}" \
+ && docker-php-ext-enable redis \
  && apk del .build
 
 COPY docker/php/security.ini $PHP_INI_DIR/conf.d/zz-security.ini

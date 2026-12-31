@@ -3,12 +3,15 @@ ARG COMPOSER_VERSION
 FROM composer:${COMPOSER_VERSION} AS composer
 
 FROM php:${PHP_VERSION}-fpm-alpine
+ARG PHPREDIS_VERSION
 ARG UPLOADS_CONTAINER_PATH
 
 RUN apk add --no-cache git unzip libwebp libjpeg-turbo libpng libpq \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS libwebp-dev libjpeg-turbo-dev libpng-dev postgresql-dev \
  && docker-php-ext-configure gd --with-webp --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql pcntl \
+ && pecl install "redis-${PHPREDIS_VERSION}" \
+ && docker-php-ext-enable redis \
  && apk del .build
 
 # Uploads volume mount point: owned by www-data so a fresh named volume is writable.

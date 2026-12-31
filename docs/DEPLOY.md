@@ -11,7 +11,7 @@ The production stack is `docker-compose.prod.yml` with its own env file. The dev
 | `php`, `php-queue`, `php-scheduler` | built from `docker/prod/php.Dockerfile` | code and vendor baked in, opcache, migrations on start |
 | `postgres` | `postgres:<pin>` | **no published port**, data in the `postgres-data` volume |
 
-No Mailpit, no dev servers, no Redis (the app uses PostgreSQL for cache, sessions and queue). Every service has a restart policy, a healthcheck and rotated logs.
+No Mailpit and no dev servers. Redis holds cache, sessions and the queue. Every service has a restart policy, a healthcheck and rotated logs.
 
 ## 1. DNS
 
@@ -80,7 +80,7 @@ Schedule it and copy the result off the server:
 15 2 * * *  cd /opt/app && sh scripts/backup.sh >> backups/backup.log 2>&1
 ```
 
-The script checks that the dump is complete and the archives are valid, and fails loudly otherwise. It dumps PostgreSQL with `pg_dump` (the stack has no Redis).
+The script checks that the dump is complete and the archives are valid, and fails loudly otherwise. It dumps PostgreSQL with `pg_dump`. Redis is not backed up, and a restore empties it.
 `.env.prod` is deliberately not in the backup. **Test a restore** on a spare server before you need it:
 
 ```sh

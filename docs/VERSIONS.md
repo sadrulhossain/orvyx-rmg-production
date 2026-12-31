@@ -10,6 +10,8 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | Node.js 24 LTS "Krypton" | 24.22.3 | 24.22.3 | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 | `node:24.22.3-alpine` exists (pulled 2026-11-12) |
 | nginx | 1.30.7 | 1.30.7 | https://nginx.org/en/CHANGES-1.30 | 2026-12-08 | `nginx:1.30.7-alpine` exists |
 | PostgreSQL | 18.6 | 18.6 | https://hub.docker.com/_/postgres/tags?name=18.6-alpine | 2026-11-22 | `postgres:18.6-alpine` exists (18.7 also exists; bump deliberately) |
+| Redis | 8.12.2 | 8.12.2 | https://hub.docker.com/_/redis/tags?name=8.12.2-alpine | 2026-12-31 | `redis:8.12.2-alpine` exists |
+| phpredis (PECL extension in the php images) | 6.4.0 | 6.4.0 | https://pecl.php.net/package/redis/6.4.0 | 2026-12-31 | n/a (pecl) |
 | Mailpit | v1.33.1 | v1.33.1 | https://github.com/axllent/mailpit/releases/tag/v1.33.1 | 2026-11-12 | `axllent/mailpit:v1.33.1` exists |
 | Vite | 8.3.8 | 8.3.8 | https://www.npmjs.com/package/vite/v/8.3.8 | 2026-11-12 | n/a (npm) |
 | React / React DOM | 19.3.1 | 19.3.1 | https://www.npmjs.com/package/react/v/19.3.1 | 2026-11-12 | n/a (npm) |

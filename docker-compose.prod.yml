@@ -1,7 +1,7 @@
 # Production stack. Not a profile of the dev file: the dev stack bind-mounts source and runs dev servers, this one runs
 # built images only. Use it with its own env file:
 #   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --wait
-# Published ports: 80 and 443 (nginx) only. PostgreSQL has no published port; there is no Redis, no Mailpit, no dev server.
+# Published ports: 80 and 443 (nginx) only. PostgreSQL and Redis have no published port; there is no Mailpit and no dev server.
 name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-production}
 
 x-logging: &logging
@@ -25,10 +25,13 @@ x-php: &php
     - LOCALE_SUPPORTED=${LOCALE_SUPPORTED:-en}
     - LOG_CHANNEL=stderr
     - LOG_LEVEL=${LOG_LEVEL:-warning}
-    - CACHE_STORE=database
-    - SESSION_DRIVER=database
+    - CACHE_STORE=redis
+    - SESSION_DRIVER=redis
     - SESSION_SECURE_COOKIE=true
-    - QUEUE_CONNECTION=database
+    - QUEUE_CONNECTION=redis
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+    - REDIS_PASSWORD=${REDIS_PASSWORD:?set REDIS_PASSWORD}
     - DB_CONNECTION=pgsql
     - DB_HOST=postgres
     - DB_PORT=5432
@@ -56,6 +59,25 @@ x-php: &php
     - uploads-data:${UPLOADS_CONTAINER_PATH}
 
 services:
+  redis:
+    image: redis:${REDIS_VERSION}-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-production}-redis
+    restart: always
+    logging: *logging
+    # No `ports:` on purpose. The append-only file keeps sessions and queued jobs over a restart.
+    command: ["sh", "-c", 'exec docker-entrypoint.sh redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      # redis-cli (healthcheck, restore.sh) signs in with this.
+      - REDISCLI_AUTH=${REDIS_PASSWORD}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
   postgres:
     image: postgres:${POSTGRES_VERSION}-alpine
     container_name: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-production}-postgres
@@ -85,6 +107,7 @@ services:
       args:
         PHP_VERSION: ${PHP_VERSION}
         COMPOSER_VERSION: ${COMPOSER_VERSION}
+        PHPREDIS_VERSION: ${PHPREDIS_VERSION}
         UPLOADS_CONTAINER_PATH: ${UPLOADS_CONTAINER_PATH}
     command: ["php-start.sh"]
     healthcheck:
@@ -95,6 +118,7 @@ services:
       start_period: 60s
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   php-queue:
     <<: *php
@@ -108,6 +132,7 @@ services:
       retries: 3
     depends_on:
       php: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   php-scheduler:
     <<: *php
@@ -121,6 +146,7 @@ services:
       retries: 3
     depends_on:
       php: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   nginx:
     image: ${COMPOSE_PROJECT_NAME:-orvyx-rmg-production}-nginx:${NGINX_VERSION}
@@ -158,5 +184,6 @@ services:
 
 volumes:
   postgres-data:
+  redis-data:
   api-storage:
   uploads-data:

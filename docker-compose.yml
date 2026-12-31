@@ -6,6 +6,7 @@ x-php: &php
     args:
       PHP_VERSION: ${PHP_VERSION}
       COMPOSER_VERSION: ${COMPOSER_VERSION}
+      PHPREDIS_VERSION: ${PHPREDIS_VERSION}
       UPLOADS_CONTAINER_PATH: ${UPLOADS_CONTAINER_PATH}
   restart: unless-stopped
   working_dir: /var/www/api
@@ -24,9 +25,11 @@ x-php: &php
     - LOCALE_FALLBACK=${LOCALE_FALLBACK}
     - LOCALE_SUPPORTED=${LOCALE_SUPPORTED}
     - LOG_CHANNEL=stderr
-    - CACHE_STORE=database
-    - SESSION_DRIVER=database
-    - QUEUE_CONNECTION=database
+    - CACHE_STORE=redis
+    - SESSION_DRIVER=redis
+    - QUEUE_CONNECTION=redis
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
     - DB_CONNECTION=pgsql
     - DB_HOST=postgres
     - DB_PORT=5432
@@ -50,6 +53,7 @@ services:
       retries: 5
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   php-queue:
     <<: *php
@@ -58,6 +62,7 @@ services:
     command: ["artisan-or-idle.sh", "queue:work", "--sleep=3", "--tries=3"]
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   php-scheduler:
     <<: *php
@@ -66,6 +71,7 @@ services:
     command: ["artisan-or-idle.sh", "schedule:work"]
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
 
   node:
     image: node:${NODE_VERSION}-alpine
@@ -163,6 +169,20 @@ services:
       timeout: 3s
       retries: 20
 
+  # Cache, sessions and queue. Only containers on this network reach it: no published port.
+  redis:
+    image: redis:${REDIS_VERSION}-alpine
+    container_name: ${COMPOSE_PROJECT_NAME}-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   mailpit:
     image: axllent/mailpit:${MAILPIT_VERSION}
     container_name: ${COMPOSE_PROJECT_NAME}-mailpit
@@ -180,6 +200,7 @@ services:
 volumes:
   api-vendor:
   postgres-data:
+  redis-data:
   root-node-modules:
   admin-node-modules:
   api-types-node-modules:
